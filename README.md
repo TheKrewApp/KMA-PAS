@@ -49,4 +49,4 @@ poetry self add poetry-plugin-shell
 poetry install
 ```
 
-::include{file="CONTRIBUTION.md"}
+::include{file=CONTRIBUTION.md}
