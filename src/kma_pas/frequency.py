@@ -16,11 +16,11 @@ def freq_abs(data: pd.Series) -> Dict[str, int]:
     return data.value_counts().sort_index().to_dict()
 
 
-def freq_rel(data: pd.Series) -> Dict[str, float]:
+def freq_rel(data: pd.Series, round: int = 2) -> Dict[str, float]:
     """Calculate relative frequency of elements in the list."""
     # normalize=True gives fractions (0.5), multiply by 100 for %
     counts = data.value_counts(normalize=True).sort_index() * 100
-    return counts.round(2).to_dict()
+    return counts.round(round).to_dict()
 
 
 def freq_cum(data: pd.Series) -> Dict[str, int]:

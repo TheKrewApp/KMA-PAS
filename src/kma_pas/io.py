@@ -42,3 +42,8 @@ def save_json(data: Any, filepath: str):
     with open(filepath, "w", encoding="utf-8") as f:
         json.dump(data, f, cls=NumpyEncoder, indent=2)
     print(f"✅ Exported to {filepath}")
+
+def save_csv(data: pd.DataFrame, filepath: str):
+    """Saves DataFrame to CSV."""
+    data.to_csv(filepath, index=False, encoding="utf-8")
+    print(f"✅ Exported to {filepath}")
