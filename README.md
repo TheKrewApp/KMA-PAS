@@ -3,13 +3,13 @@
 ## Dependencies
 
 - Python 3.13+
-- Poetry
+- [Poetry](https://python-poetry.org/docs/#installing-with-pipx)
 - Poetry plugins:
   - poetry-plugin-shell
 
 ## Poetry Installation
 
-1. Linux
+### Linux
 
 > [!NOTE]
 > I recommend installing PyENV first to not cause breaking changes to your system Python installation.
@@ -33,7 +33,7 @@ then add the shell plugin:
 poetry self add poetry-plugin-shell
 ```
 
-2. Windows
+### Windows
 
 ```powershell
 (Invoke-WebRequest -Uri https://install.python-poetry.org -UseBasicParsing).Content | py -
