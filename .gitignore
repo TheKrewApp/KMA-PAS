@@ -8,3 +8,7 @@ __pycache__/
 
 # C extensions
 *.so
+
+# Internal
+*.csv
+*.csv#
