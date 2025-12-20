@@ -49,4 +49,20 @@ poetry self add poetry-plugin-shell
 poetry install
 ```
 
+## Development Environment
+
+```bash
+poetry shell
+```
+
+## Running
+
+### App
+
+```bash
+poetry run python lessons/lessonX.py # replace X with lesson number
+# or
+poetry run python main.py # if main.py is configured to run a specific lesson or is the exam file
+```
+
 ::include{file=CONTRIBUTION.md}

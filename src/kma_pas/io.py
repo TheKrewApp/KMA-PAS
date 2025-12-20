@@ -1,0 +1,44 @@
+import rdata
+import json
+import pandas as pd
+import numpy as np
+from typing import Any, Dict
+
+"""
+I/O utilities for loading RData files and saving JSON.
+
+Functions:
+- load_rdata: Load RData files into pandas DataFrames.
+- save_json: Save data to JSON, handling Numpy types.
+"""
+
+
+
+def load_rdata(filepath: str) -> Dict[str, pd.DataFrame]:
+    """Loads RData and returns a dict of DataFrames."""
+    try:
+        parsed = rdata.parser.parse_file(filepath)
+        converted = rdata.conversion.convert(parsed, default_encoding="cp1250")
+        if isinstance(converted, pd.DataFrame):
+            return {"data": converted}
+        return {k: v for k, v in converted.items() if isinstance(v, pd.DataFrame)}
+    except Exception as e:
+        print(f"❌ Error loading {filepath}: {e}")
+        return {}
+
+
+def save_json(data: Any, filepath: str):
+    """Saves dict to JSON, handling Numpy types automatically."""
+    class NumpyEncoder(json.JSONEncoder):
+        def default(self, o):
+            if isinstance(o, (np.integer, np.int64)): # type: ignore
+                return int(o)
+            if isinstance(o, (np.floating, np.float64)):
+                return float(o)
+            if isinstance(o, np.ndarray):
+                return o.tolist()
+            return super().default(o)
+
+    with open(filepath, "w", encoding="utf-8") as f:
+        json.dump(data, f, cls=NumpyEncoder, indent=2)
+    print(f"✅ Exported to {filepath}")

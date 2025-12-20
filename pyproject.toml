@@ -1,9 +1,10 @@
 [project]
 name = "kma-pas"
 version = "0.1.0"
-description = ""
+description = "KMA-PAS: Exam preparation library for UJEP KMA PAS course"
 authors = [
-    {name = "Martin Kopecky",email = "kopecky@thekrew.app"}
+    {name = "Martin Kopecky",email = "contact@thekrew.app"},
+    {name = "Matěj Bureš", email = "example@example.com"}
 ]
 readme = "README.md"
 requires-python = ">=3.13"
@@ -12,8 +13,7 @@ dependencies = [
     "pandas (>=2.3.3,<3.0.0)",
     "scipy (>=1.16.3,<2.0.0)",
     "statsmodels (>=0.14.6,<0.15.0)",
-    "pyreadr (>=0.5.4,<0.6.0)"
-
+    "rdata (>=1.0.0,<2.0.0)",
 ]
 
 [tool.poetry]
