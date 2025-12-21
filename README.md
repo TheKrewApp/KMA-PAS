@@ -65,4 +65,8 @@ poetry run python lessons/lessonX.py # replace X with lesson number
 poetry run python main.py # if main.py is configured to run a specific lesson or is the exam file
 ```
 
+## Documentation
+
+Documentation can be found in [docs](DOCS.md) document.
+
 ::include{file=CONTRIBUTING.md}
