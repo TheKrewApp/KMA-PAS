@@ -1,6 +1,7 @@
-from typing import List, Union
+from typing import List, Tuple, Union
+from matplotlib.axes import Axes
+from matplotlib.figure import Figure
 import matplotlib.pyplot as plt
-from numpy.typing import ArrayLike
 
 """
 Module to create common types of graphs using matplotlib.
@@ -15,70 +16,68 @@ functions:
 - plot_distribution: Create a distribution plot.
 """
 
-def plot_bar(category: List[str] , values: List[Union[int, float]], title: str = "", xlabel: str = "", ylabel: str = "", figsize: tuple = (10, 6), color: str = 'blue', edgecolor: str = 'black'):
+def setup_plots(nrows: int, ncols: int, figsize: Tuple[int, int]) -> Tuple[Figure, Tuple]:
+    """Setup the plotting environment and return figure and axes."""
+    fig, axes = plt.subplots(nrows, ncols, figsize=figsize)
+    return fig, axes
+
+def show_plots():
+    """Display all created plots."""
+    plt.show()
+
+
+
+def plot_bar(ax: Axes, category: List[str] , values: List[Union[int, float]], title: str = "", xlabel: str = "", ylabel: str = "",  colors: List[str] = ["blue"], edgecolor: str = 'black'):
     """Create a bar graph."""
-    plt.figure(figsize=figsize)
-    plt.bar(category, values, color=color, edgecolor=edgecolor)
-    plt.title(title)
-    plt.xlabel(xlabel)
-    plt.ylabel(ylabel)
-    plt.show()
+    ax.bar(category, values, color=colors, edgecolor=edgecolor)
+    ax.set_title(title)
+    ax.set_xlabel(xlabel)
+    ax.set_ylabel(ylabel)
 
 
-def plot_pie(sizes: List[Union[int, float]] , labels: List[str], title: str = "", figsize: tuple = (8, 8), color: List[str] = [], edgecolor: str = 'black'):
+def plot_pie(ax: Axes, sizes: List[Union[int, float]] , labels: List[str], title: str = "", colors: List[str] = [], edgecolor: str = 'black'):
     """Create a pie chart."""
-    plt.figure(figsize=figsize)
-    plt.pie(sizes, labels=labels, autopct='%1.1f%%', colors=color, wedgeprops={'edgecolor': edgecolor})
-    plt.title(title)
-    plt.show()
+    ax.pie(sizes, labels=labels, autopct='%1.1f%%', colors=colors, wedgeprops={'edgecolor': edgecolor})
+    ax.set_title(title)
 
 
-def plot_histogram(data: List[Union[int, float]], bins: int = 10, title: str = "", xlabel: str = "", ylabel: str = "Frequency", figsize: tuple = (10, 6), color: str = 'blue', edgecolor: str = 'black'):
+def plot_histogram(ax:Axes, data: List[Union[int, float]], bins: int = 10, title: str = "", xlabel: str = "", ylabel: str = "Frequency", color: str = 'blue', edgecolor: str = 'black'):
     """Create a histogram."""
-    plt.figure(figsize=figsize)
-    plt.hist(data, bins=bins, color=color, edgecolor=edgecolor)
-    plt.title(title)
-    plt.xlabel(xlabel)
-    plt.ylabel(ylabel)
-    plt.show()
+    ax.hist(data, bins=bins, color=color, edgecolor=edgecolor)
+    ax.set_title(title)
+    ax.set_xlabel(xlabel)
+    ax.set_ylabel(ylabel)
 
 
-def plot_line(x: List[Union[int, float]], y: List[Union[int, float]], title: str = "", xlabel: str = "", ylabel: str = "", figsize: tuple = (10, 6), color: str = 'blue', linestyle: str = '-'):
+def plot_line(ax:Axes, x: List[Union[int, float]], y: List[Union[int, float]], title: str = "", xlabel: str = "", ylabel: str = "",  color: str = 'blue', linestyle: str = '-'):
     """Create a line graph."""
-    plt.figure(figsize=figsize)
-    plt.plot(x, y, color=color, linestyle=linestyle)
-    plt.title(title)
-    plt.xlabel(xlabel)
-    plt.ylabel(ylabel)
-    plt.show()
+    ax.plot(x, y, color=color, linestyle=linestyle)
+    ax.set_title(title)
+    ax.set_xlabel(xlabel)
+    ax.set_ylabel(ylabel)
 
 
-def plot_scatter(x: List[int], y: List[int], title: str = "", xlabel: str = "", ylabel: str = "", figsize: tuple = (10, 6), color: str = 'blue'):
+def plot_scatter(ax:Axes, x: List[int], y: List[int], title: str = "", xlabel: str = "", ylabel: str = "",  color: str = 'blue'):
     """Create a scatter plot."""
-    plt.figure(figsize=figsize)
-    plt.scatter(x, y, color=color)
-    plt.title(title)
-    plt.xlabel(xlabel)
-    plt.ylabel(ylabel)
-    plt.show()
+    ax.scatter(x, y, color=color)
+    ax.set_title(title)
+    ax.set_xlabel(xlabel)
+    ax.set_ylabel(ylabel)
 
 
-def plot_box(data: List[Union[int, float]], title: str = "", ylabel: str = "", figsize: tuple = (8, 6), color: str = 'blue'):
+def plot_box(ax: Axes, data: List[Union[int, float]], title: str = "", ylabel: str = "",  color: str = 'blue'):
     """Create a box plot."""
-    plt.figure(figsize=figsize)
-    plt.boxplot(data, patch_artist=True, boxprops=dict(facecolor=color))
-    plt.title(title)
-    plt.ylabel(ylabel)
-    plt.show()
+    ax.boxplot(data, patch_artist=True, boxprops=dict(facecolor=color))
+    ax.set_title(title)
+    ax.set_ylabel(ylabel)
 
 
-def plot_distribution(data: List[Union[int, float]], bins: int = 10, title: str = "", xlabel: str = "", ylabel: str = "Density", figsize: tuple = (10, 6), color: str = 'blue', edgecolor: str = 'black'):
+def plot_distribution(ax: Axes, data: List[Union[int, float]], bins: int = 10, title: str = "", xlabel: str = "", ylabel: str = "Density",  color: str = 'blue', edgecolor: str = 'black'):
     """Create a distribution plot."""
-    plt.figure(figsize=figsize)
-    plt.hist(data, bins=bins, density=True, color=color, edgecolor=edgecolor)
-    plt.title(title)
-    plt.xlabel(xlabel)
-    plt.ylabel(ylabel)
-    plt.show()
+    ax.hist(data, bins=bins, density=True, color=color, edgecolor=edgecolor)
+    ax.set_title(title)
+    ax.set_xlabel(xlabel)
+    ax.set_ylabel(ylabel)
+
 
 
