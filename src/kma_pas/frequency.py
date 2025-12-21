@@ -1,5 +1,4 @@
 import pandas as pd
-from typing import Dict
 
 """
 Module to analyze the frequency of elements in a list.
@@ -11,38 +10,42 @@ functions:
 """
 
 
-def freq_abs(data: pd.Series) -> Dict[str, int]:
+def freq_abs(data: pd.Series, dropna: bool = False) -> pd.Series:
     """Calculate absolute frequency of elements in the list."""
-    return data.value_counts(sort=False).to_dict()
+    return data.value_counts(sort=False, dropna=dropna).sort_index()
 
 
-def freq_rel(data: pd.Series, round: int = 2, percentil: bool = True) -> Dict[str, float]:
+def freq_rel(
+    data: pd.Series, round: int = 2, percentile: bool = True, dropna: bool = False
+) -> pd.Series:
     """Calculate relative frequency of elements in the list."""
     # normalize=True gives fractions (0.5), multiply by 100 for %
-    if percentil:
-        counts = data.value_counts(normalize=True).sort_index() * 100
+    if percentile:
+        counts = data.value_counts(normalize=True, dropna=dropna).sort_index() * 100
     else:
-        counts = data.value_counts(normalize=True).sort_index()
-    return counts.round(round).to_dict()
+        counts = data.value_counts(normalize=True, dropna=dropna).sort_index()
+    return counts.round(round)
 
 
-def freq_cum_abs(data: pd.Series) -> Dict[str, int]:
+def freq_cum_abs(data: pd.Series, dropna: bool = False) -> pd.Series:
     """Calculate cumulative absolute frequency of elements in the list."""
-    abs_freq = freq_abs(data)
-    cum_freq = {}
+    abs_freq = freq_abs(data, dropna=dropna)
+    cum_freq = pd.Series(dtype=int)
     cumulative = 0
     for k in abs_freq.keys():
         cumulative += abs_freq[k]
         cum_freq[k] = cumulative
     return cum_freq
 
-def freq_cum_rel(data: pd.Series, round: int = 2, percentil: bool = True) -> Dict[str, float]:
+
+def freq_cum_rel(
+    data: pd.Series, round: int = 2, percentile: bool = True, dropna: bool = False
+) -> pd.Series:
     """Calculate cumulative relative frequency of elements in the list."""
-    rel_freq = freq_rel(data, round=round, percentil=percentil)
-    cum_freq_rel = {}
+    rel_freq = freq_rel(data, round=round, percentile=percentile, dropna=dropna)
+    cum_freq_rel = pd.Series(dtype=float)
     cumulative = 0.0
     for k in rel_freq.keys():
         cumulative += rel_freq[k]
         cum_freq_rel[k] = cumulative
     return cum_freq_rel
-
