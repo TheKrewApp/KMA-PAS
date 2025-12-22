@@ -31,8 +31,6 @@ poetry run pytest
 
 ---
 
-::include{file=docs/api.md}
-
 ## Dependencies
 
 - **numpy** (>=2.3.5, <3.0.0)
@@ -91,3 +89,7 @@ Project is licensed under the [GPL-3.0 License](LICENSE).
 - API design is inspired by R programming patterns to ease transition for R users
 - All plotting functions automatically handle NaN values
 - Character encoding defaults to UTF-8 for all I/O operations
+
+# API Documentation
+
+::include{file=docs/api.md}
