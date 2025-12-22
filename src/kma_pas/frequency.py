@@ -6,7 +6,8 @@ Module to analyze the frequency of elements in a list.
 functions:
 - freq_abs: Calculate absolute frequency of elements.
 - freq_rel: Calculate relative frequency of elements.
-- freq_cum: Calculate cumulative frequency of elements.
+- freq_cum_abs: Calculate cumulative absolute frequency of elements.
+- freq_cum_rel: Calculate cumulative relative frequency of elements.
 """
 
 
@@ -19,7 +20,6 @@ def freq_rel(
     data: pd.Series, round: int = 2, percentile: bool = True, dropna: bool = False
 ) -> pd.Series:
     """Calculate relative frequency of elements in the list."""
-    # normalize=True gives fractions (0.5), multiply by 100 for %
     if percentile:
         counts = data.value_counts(normalize=True, dropna=dropna).sort_index() * 100
     else:

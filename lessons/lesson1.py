@@ -8,8 +8,6 @@ from kma_pas.graphs import (
     plot_histogram,
     plot_scatter,
     setup_plots,
-    show_plots,
-    plot_pie,
 )
 from kma_pas.io import load_rdata
 
