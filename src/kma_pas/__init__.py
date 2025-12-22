@@ -12,5 +12,26 @@ from .graphs import (
     plot_distribution,
     setup_plots,
     show_plots,
+    plot_box_grouped,
+    plot_frequency_polygon,
 )
-from .utilities import unique, table, prop_table, cbind, droplevels, min, max
+from .utilities import (
+    min,
+    max,
+    mean,
+    median,
+    sd,
+    IQR,
+    MAD,
+    quantile,
+    fivenum,
+    var,
+    summary,
+    skew,
+    kurt,
+    coef_var,
+    histogram,
+    scale,
+)
+from .table import unique, table, prop_table, cbind, droplevels
+from .internal import clean_series

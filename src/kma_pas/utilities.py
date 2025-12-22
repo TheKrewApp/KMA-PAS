@@ -1,53 +1,18 @@
-from typing import List, Tuple
+from typing import List, Tuple, Literal
 import pandas as pd
+import numpy as np
+
+from kma_pas.internal import clean_series
 
 """
 Module with utility functions to mimic functionalities from R language.
 
 Functions:
-- unique: Get unique elements from a Series.
-- table: Create a frequency table (like R's table()).
-- prop_table: Create a proportion table (like R's prop.table()).
-- cbind: Combine Series as columns (like R's cbind()).
-- droplevels: Drop selected levels from a categorical Series. If not selected drop unused levels from all.
 - min: Return the minimum value from the Series.
 - max: Return the maximum value from the Series.
+- histogram: Generate histogram data.
+- quantile: Calculate quantiles of the Series.
 """
-
-
-def unique(data: pd.Series, dropna: bool = True) -> pd.Series:
-    """Return unique elements from the Series."""
-    d = data.drop_duplicates().reset_index(drop=True, inplace=False)
-    if dropna:
-        return d.dropna().reset_index(drop=True, inplace=False)
-    return d
-
-
-def table(data: pd.Series) -> pd.Series:
-    """Create a frequency table (like R's table())."""
-    return data.value_counts().sort_index()
-
-
-def prop_table(data: pd.Series, percetile: bool = True) -> pd.Series:
-    """Create a proportion table (like R's prop.table())."""
-    return data.value_counts(normalize=True).sort_index() * (100 if percetile else 1)
-
-
-def cbind(data: List[Tuple[str, pd.Series]]) -> pd.DataFrame:
-    """Combine Series as columns (like R's cbind())."""
-    return pd.DataFrame({name: series for name, series in data})
-
-
-def droplevels(data: pd.Series, categories: List[str]) -> pd.Series:
-    """Drop selected levels from a categorical Series. If not selected drop unused levels from all."""
-
-    if not pd.api.types.is_categorical_dtype(data):
-        data = data.astype("category")
-    if categories:
-        data = data.cat.remove_categories(categories)
-    else:
-        data = data.cat.remove_unused_categories()
-    return data
 
 
 def min(data: pd.Series) -> float:
@@ -70,3 +35,272 @@ def max(data: pd.Series) -> float:
     else:
         clean_data = data.dropna()
     return float(clean_data.max())
+
+
+def _pretty_breaks(data: pd.Series, n: int | None = None) -> np.ndarray:
+    """Create pretty bin edges like R's hist() default."""
+    data_clean = data.dropna()
+
+    if n is None:
+        n = int(np.ceil(np.log2(len(data_clean)) + 1))
+
+    data_min = data_clean.min()
+    data_max = data_clean.max()
+
+    range_size = data_max - data_min
+    raw_width = range_size / n
+
+    magnitude = 10 ** np.floor(np.log10(raw_width))
+    normalized = raw_width / magnitude
+
+    if normalized <= 1:
+        nice_width = 1 * magnitude
+    elif normalized <= 2:
+        nice_width = 2 * magnitude
+    elif normalized <= 5:
+        nice_width = 5 * magnitude
+    else:
+        nice_width = 10 * magnitude
+
+    start = np.floor(data_min / nice_width) * nice_width
+    end = np.ceil(data_max / nice_width) * nice_width
+
+    return np.arange(start, end + nice_width, nice_width)
+
+
+def histogram(
+    data: pd.Series, bins: int | str = 5, dropna: bool = True, right: bool = True
+) -> Tuple[np.ndarray, np.ndarray]:
+    """Generate histogram data.
+
+    Args:
+        data: Input data series
+        bins: Number of bins or binning strategy
+        dropna: Whether to drop NA values
+        right: If True, bins are right-closed (a, b] like R. If False, left-closed [a, b)
+    """
+    allowed_bins = [
+        "auto",
+        "sturges",
+        "fd",
+        "doane",
+        "scott",
+        "rice",
+        "sqrt",
+        "uniform",
+        "pretty",
+    ]
+
+    if type(bins) is str and bins not in allowed_bins:
+        raise ValueError(
+            "bins must be an integer or one of the allowed strings. ["
+            + ", ".join(allowed_bins)
+            + "]"
+        )
+
+    if dropna:
+        data = data.dropna()
+
+    # Get bin edges
+    if bins == "pretty":
+        bin_edges = _pretty_breaks(data, n=None)
+    elif isinstance(bins, str):
+        _, bin_edges = np.histogram(data, bins=bins)
+    elif isinstance(bins, int):
+        _, bin_edges = np.histogram(data, bins=bins)
+    else:
+        bin_edges = np.array(bins)
+
+    # Use digitize for explicit control over interval sides
+    if right:
+        # Right-closed: (a, b]
+        indices = np.digitize(data, bin_edges, right=True)
+        counts = np.bincount(indices, minlength=len(bin_edges) + 1)[1:-1]
+    else:
+        # Left-closed: [a, b) - NumPy default
+        counts, bin_edges = np.histogram(data, bins=bin_edges)
+
+    return counts, bin_edges
+
+
+def quantile(
+    data: pd.Series,
+    prob: float | list[float],
+    interpolation: Literal[
+        "linear", "lower", "higher", "midpoint", "nearest"
+    ] = "linear",
+) -> float | pd.Series:
+    """Calculate quantiles of the Series."""
+    clean_data = clean_series(data)
+    return clean_data.quantile(q=prob, interpolation=interpolation)
+
+
+def median(data: pd.Series) -> float:
+    """Return the median value from the Series."""
+    clean_data = clean_series(data)
+    return float(clean_data.median())
+
+
+def fivenum(data: pd.Series) -> pd.Series:
+    """Return Tukey's five-number summary: min, Q1, median, Q3, max."""
+    clean_data = clean_series(data)
+    return pd.Series(
+        [
+            clean_data.min(),
+            quantile(clean_data, 0.25),
+            clean_data.median(),
+            quantile(clean_data, 0.75),
+            clean_data.max(),
+        ],
+        index=["min", "Q1", "median", "Q3", "max"],
+    )
+
+
+def mean(data: pd.Series) -> float:
+    """Return the mean value from the Series."""
+    clean_data = clean_series(data)
+    return float(clean_data.mean())
+
+
+def summary(data: pd.Series) -> pd.Series:
+    """Return a summary of statistics for the Series."""
+    clean_data = clean_series(data)
+    summary_stats = {
+        "min": clean_data.min(),
+        "Q1": quantile(clean_data, 0.25),
+        "median": clean_data.median(),
+        "mean": clean_data.mean(),
+        "Q3": quantile(clean_data, 0.75),
+        "max": clean_data.max(),
+        "std": clean_data.std(),
+        "var": clean_data.var(),
+        "count": clean_data.count(),
+    }
+    return pd.Series(summary_stats)
+
+
+def var(data: pd.Series) -> float:
+    """Return the variance of the Series."""
+    clean_data = clean_series(data)
+    return float(clean_data.var())
+
+
+def sd(data: pd.Series) -> float:
+    """Return the standard deviation of the Series."""
+    clean_data = clean_series(data)
+    return float(clean_data.std())
+
+
+def IQR(data: pd.Series) -> float:
+    """Return the interquartile range (IQR) of the Series."""
+    clean_data = clean_series(data)
+    Q1 = quantile(clean_data, 0.25)
+    Q3 = quantile(clean_data, 0.75)
+    return float(Q3 - Q1)
+
+
+def MAD(data: pd.Series, constant: float = 1.4826) -> float:
+    """Return the median absolute deviation (MAD) of the Series.
+
+    Args:
+        data: Input data series
+        constant: Scaling constant (default 1.4826 matches R's mad() for normal distribution)
+
+    Note:
+        R uses constant=1.4826 by default to make MAD consistent with standard deviation
+        for normally distributed data. Set constant=1 for raw MAD without scaling.
+    """
+    clean_data = clean_series(data)
+    median_value = clean_data.median()
+    mad = (clean_data - median_value).abs().median() * constant
+    return float(mad)
+
+
+def coef_var(data: pd.Series) -> float:
+    """Return the coefficient of variation (CV) of the Series."""
+    clean_data = clean_series(data)
+    mean_value = clean_data.mean()
+    std_dev = clean_data.std()
+    if mean_value == 0:
+        return float("nan")
+    cv = std_dev / mean_value
+    return float(cv)
+
+
+def scale(data: pd.Series) -> Tuple[pd.Series, float, float]:
+    """Return a standardized Series (z-scores)."""
+    clean_data = clean_series(data)
+    mean_value = clean_data.mean()
+    std_dev = clean_data.std()
+    standardized = (clean_data - mean_value) / std_dev
+    return standardized, float(mean_value), float(std_dev)
+
+
+def skew(data: pd.Series, method: int = 3) -> float:
+    """Return the skewness of the Series (DescTools::Skew formula).
+    
+    Args:
+        data: Input data series
+        method: Calculation method (default 3, matches DescTools default)
+                1: g_1 = m_3 / m_2^(3/2) (Stata, textbooks)
+                2: G_1 = g_1 * sqrt(n(n-1)) / (n-2) (SAS, SPSS)
+                3: b_1 = g_1 * ((n-1)/n)^(3/2) (MINITAB, BMDP, DescTools default)
+    """
+    clean_data = clean_series(data)
+    n = len(clean_data)
+    mean_value = clean_data.mean()
+    
+    deviations = clean_data - mean_value
+    m2 = (deviations ** 2).sum() / n
+    m3 = (deviations ** 3).sum() / n
+    
+    # Method 1: g_1
+    g1 = m3 / (m2 ** 1.5)
+    
+    if method == 1:
+        return float(g1)
+    elif method == 2:
+        # G_1 = g_1 * sqrt(n(n-1)) / (n-2)
+        G1 = g1 * np.sqrt(n * (n - 1)) / (n - 2)
+        return float(G1)
+    elif method == 3:
+        # b_1 = g_1 * ((n-1)/n)^(3/2)
+        b1 = g1 * (((n - 1) / n) ** 1.5)
+        return float(b1)
+    else:
+        raise ValueError("method must be 1, 2, or 3")
+
+
+def kurt(data: pd.Series, method: int = 3) -> float:
+    """Return the excess kurtosis of the Series (DescTools::Kurt formula).
+    
+    Args:
+        data: Input data series
+        method: Calculation method (default 3, matches DescTools default)
+                1: g_2 = m_4 / m_2^2 - 3 (Stata, textbooks)
+                2: G_2 = ((n+1) g_2 + 6) * (n-1) / ((n-2)(n-3)) (SAS, SPSS)
+                3: b_2 = (g_2 + 3) * (1 - 1/n)^2 - 3 (MINITAB, BMDP, DescTools default)
+    """
+    clean_data = clean_series(data)
+    n = len(clean_data)
+    mean_value = clean_data.mean()
+    
+    deviations = clean_data - mean_value
+    m2 = (deviations ** 2).sum() / n
+    m4 = (deviations ** 4).sum() / n
+    
+    # Method 1: g_2
+    g2 = m4 / (m2 ** 2) - 3
+    
+    if method == 1:
+        return float(g2)
+    elif method == 2:
+        # G_2 = ((n+1) g_2 + 6) * (n-1) / ((n-2)(n-3))
+        G2 = ((n + 1) * g2 + 6) * (n - 1) / ((n - 2) * (n - 3))
+        return float(G2)
+    elif method == 3:
+        # b_2 = (g_2 + 3) * (1 - 1/n)^2 - 3
+        b2 = (g2 + 3) * ((1 - 1 / n) ** 2) - 3
+        return float(b2)
+    else:
+        raise ValueError("method must be 1, 2, or 3")
