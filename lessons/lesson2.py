@@ -175,7 +175,7 @@ if __name__ == "__main__":
         ylabel="Frekvence",
     )
 
-    counts, bin_edges = histogram(hp, bins="pretty")
+    counts, bin_edges = histogram(hp)
     print("Bin edges:", bin_edges)
     print("Counts:", counts)
 
@@ -260,9 +260,10 @@ if __name__ == "__main__":
     print(f"Skew: {sk}")
     print(f"Kurt: {ku}")
 
+    # =======================================================
     # Reaction tests
-    delkaP10 = l + 10
-    delkaT10 = l * 10
+    delkaP10 = l.copy() + 10
+    delkaT10 = l.copy() * 10
     delkaO = l.copy()
 
     delka = pd.Series({"Mean": mean(l), "SD": sd(l), "Skew": skew(l), "Kurt": kurt(l)})
@@ -294,9 +295,11 @@ if __name__ == "__main__":
 
     print(cbinded_reaction)
 
+    # =======================================================
+
     fig3, axes3 = setup_plots(ncols=3, nrows=1, figsize=(20, 10))
 
-    bins = 9
+    bins = 8
 
     plot_histogram(
         ax=axes3[0],
