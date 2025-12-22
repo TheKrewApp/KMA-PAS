@@ -1,0 +1,648 @@
+# Table of Contents
+
+* [kma\_pas](#kma_pas)
+* [kma\_pas.io](#kma_pas.io)
+  * [load\_rdata](#kma_pas.io.load_rdata)
+  * [load\_json\_df](#kma_pas.io.load_json_df)
+  * [load\_csv](#kma_pas.io.load_csv)
+  * [save\_rdata](#kma_pas.io.save_rdata)
+  * [save\_json](#kma_pas.io.save_json)
+  * [save\_csv](#kma_pas.io.save_csv)
+* [kma\_pas.frequency](#kma_pas.frequency)
+  * [freq\_abs](#kma_pas.frequency.freq_abs)
+  * [freq\_rel](#kma_pas.frequency.freq_rel)
+  * [freq\_cum\_abs](#kma_pas.frequency.freq_cum_abs)
+  * [freq\_cum\_rel](#kma_pas.frequency.freq_cum_rel)
+* [kma\_pas.graphs](#kma_pas.graphs)
+  * [setup\_plots](#kma_pas.graphs.setup_plots)
+  * [show\_plots](#kma_pas.graphs.show_plots)
+  * [plot\_bar](#kma_pas.graphs.plot_bar)
+  * [plot\_pie](#kma_pas.graphs.plot_pie)
+  * [plot\_histogram](#kma_pas.graphs.plot_histogram)
+  * [plot\_line](#kma_pas.graphs.plot_line)
+  * [plot\_scatter](#kma_pas.graphs.plot_scatter)
+  * [plot\_box](#kma_pas.graphs.plot_box)
+  * [plot\_box\_grouped](#kma_pas.graphs.plot_box_grouped)
+  * [plot\_distribution](#kma_pas.graphs.plot_distribution)
+  * [plot\_frequency\_polygon](#kma_pas.graphs.plot_frequency_polygon)
+* [kma\_pas.table](#kma_pas.table)
+  * [unique](#kma_pas.table.unique)
+  * [table](#kma_pas.table.table)
+  * [prop\_table](#kma_pas.table.prop_table)
+  * [cbind](#kma_pas.table.cbind)
+  * [droplevels](#kma_pas.table.droplevels)
+* [kma\_pas.utilities](#kma_pas.utilities)
+  * [min](#kma_pas.utilities.min)
+  * [max](#kma_pas.utilities.max)
+  * [histogram](#kma_pas.utilities.histogram)
+  * [quantile](#kma_pas.utilities.quantile)
+  * [median](#kma_pas.utilities.median)
+  * [fivenum](#kma_pas.utilities.fivenum)
+  * [mean](#kma_pas.utilities.mean)
+  * [summary](#kma_pas.utilities.summary)
+  * [var](#kma_pas.utilities.var)
+  * [sd](#kma_pas.utilities.sd)
+  * [IQR](#kma_pas.utilities.IQR)
+  * [MAD](#kma_pas.utilities.MAD)
+  * [coef\_var](#kma_pas.utilities.coef_var)
+  * [scale](#kma_pas.utilities.scale)
+  * [skew](#kma_pas.utilities.skew)
+  * [kurt](#kma_pas.utilities.kurt)
+  * [modus](#kma_pas.utilities.modus)
+
+<a id="kma_pas"></a>
+
+# kma\_pas
+
+<a id="kma_pas.io"></a>
+
+# kma\_pas.io
+
+<a id="kma_pas.io.load_rdata"></a>
+
+#### load\_rdata
+
+```python
+def load_rdata(filepath: str) -> Dict[str, pd.DataFrame]
+```
+
+Loads RData and returns a dict of DataFrames.
+
+<a id="kma_pas.io.load_json_df"></a>
+
+#### load\_json\_df
+
+```python
+def load_json_df(filepath: str) -> pd.DataFrame
+```
+
+Loads JSON file into a DataFrame.
+
+<a id="kma_pas.io.load_csv"></a>
+
+#### load\_csv
+
+```python
+def load_csv(filepath: str) -> pd.DataFrame
+```
+
+Loads CSV file into a DataFrame.
+
+<a id="kma_pas.io.save_rdata"></a>
+
+#### save\_rdata
+
+```python
+def save_rdata(data: Dict[str, pd.DataFrame], filepath: str)
+```
+
+Saves dict of DataFrames to RData file.
+
+<a id="kma_pas.io.save_json"></a>
+
+#### save\_json
+
+```python
+def save_json(data: Any, filepath: str)
+```
+
+Saves dict to JSON, handling Numpy types automatically.
+
+<a id="kma_pas.io.save_csv"></a>
+
+#### save\_csv
+
+```python
+def save_csv(data: pd.DataFrame, filepath: str)
+```
+
+Saves DataFrame to CSV.
+
+<a id="kma_pas.frequency"></a>
+
+# kma\_pas.frequency
+
+<a id="kma_pas.frequency.freq_abs"></a>
+
+#### freq\_abs
+
+```python
+def freq_abs(data: pd.Series, dropna: bool = False) -> pd.Series
+```
+
+Calculate absolute frequency of elements in the list.
+
+<a id="kma_pas.frequency.freq_rel"></a>
+
+#### freq\_rel
+
+```python
+def freq_rel(data: pd.Series,
+             round: int = 2,
+             percentile: bool = True,
+             dropna: bool = False) -> pd.Series
+```
+
+Calculate relative frequency of elements in the list.
+
+<a id="kma_pas.frequency.freq_cum_abs"></a>
+
+#### freq\_cum\_abs
+
+```python
+def freq_cum_abs(data: pd.Series, dropna: bool = False) -> pd.Series
+```
+
+Calculate cumulative absolute frequency of elements in the list.
+
+<a id="kma_pas.frequency.freq_cum_rel"></a>
+
+#### freq\_cum\_rel
+
+```python
+def freq_cum_rel(data: pd.Series,
+                 round: int = 2,
+                 percentile: bool = True,
+                 dropna: bool = False) -> pd.Series
+```
+
+Calculate cumulative relative frequency of elements in the list.
+
+<a id="kma_pas.graphs"></a>
+
+# kma\_pas.graphs
+
+<a id="kma_pas.graphs.setup_plots"></a>
+
+#### setup\_plots
+
+```python
+def setup_plots(nrows: int = 2,
+                ncols: int = 3,
+                figsize: Tuple[int, int] = (10, 6),
+                maximize: bool = True) -> Tuple[Figure, Tuple]
+```
+
+Setup the plotting environment and return figure and axes.
+
+<a id="kma_pas.graphs.show_plots"></a>
+
+#### show\_plots
+
+```python
+def show_plots()
+```
+
+Display all created plots.
+
+<a id="kma_pas.graphs.plot_bar"></a>
+
+#### plot\_bar
+
+```python
+def plot_bar(ax: Axes,
+             labels: Sequence[Union[str, int]],
+             values: pd.Series | Sequence[Union[int, float]],
+             title: str = "",
+             xlabel: str = "",
+             ylabel: str = "",
+             colors: List[str] = ["blue"],
+             edgecolor: str = "black",
+             show_values: bool = False)
+```
+
+Create a bar graph.
+
+<a id="kma_pas.graphs.plot_pie"></a>
+
+#### plot\_pie
+
+```python
+def plot_pie(ax: Axes,
+             labels: Sequence[Union[str, int]],
+             values: pd.Series | Sequence[Union[int, float]],
+             title: str = "",
+             colors: List[str] = [],
+             edgecolor: str = "black",
+             show_values: bool = False)
+```
+
+Create a pie chart.
+
+<a id="kma_pas.graphs.plot_histogram"></a>
+
+#### plot\_histogram
+
+```python
+def plot_histogram(ax: Axes,
+                   data: List[Union[int, float]] | pd.Series,
+                   bins: int | Sequence[float] = 5,
+                   title: str = "",
+                   xlabel: str = "",
+                   ylabel: str = "Frequency",
+                   color: str = "lightblue",
+                   edgecolor: str = "black")
+```
+
+Create a histogram.
+
+<a id="kma_pas.graphs.plot_line"></a>
+
+#### plot\_line
+
+```python
+def plot_line(ax: Axes,
+              x: List[Union[int, float]] | pd.Series,
+              y: List[Union[int, float]] | pd.Series,
+              title: str = "",
+              xlabel: str = "",
+              ylabel: str = "",
+              color: str = "blue",
+              linestyle: str = "-")
+```
+
+Create a line graph.
+
+<a id="kma_pas.graphs.plot_scatter"></a>
+
+#### plot\_scatter
+
+```python
+def plot_scatter(ax: Axes,
+                 x: List[int] | pd.Series,
+                 y: List[int] | pd.Series,
+                 title: str = "",
+                 xlabel: str = "",
+                 ylabel: str = "",
+                 color: str = "blue")
+```
+
+Create a scatter plot.
+
+<a id="kma_pas.graphs.plot_box"></a>
+
+#### plot\_box
+
+```python
+def plot_box(ax: Axes,
+             data: List[Union[int, float]] | pd.Series | List[pd.Series],
+             range: Tuple[float, float] | float | int = 1.5,
+             title: str = "",
+             ylabel: str = "",
+             xlabel: str = "",
+             facecolor: str = "yellow",
+             facecolors: List[str] = [],
+             edgecolor: str = "orange",
+             labels: List[str] = [])
+```
+
+Create a box plot.
+
+**Arguments**:
+
+- `data` - Single series or list of series for multiple box plots
+- `range` - Whisker length as multiple of IQR (default 1.5, like R's range)
+- `title` - Plot title
+- `ylabel` - Y-axis label
+- `xlabel` - X-axis label
+- `facecolor` - Default face color for single box or all boxes
+- `facecolors` - List of face colors for each box plot (when data is a list)
+- `edgecolor` - Edge color for boxes
+- `labels` - Labels for each box plot (when data is a list)
+
+<a id="kma_pas.graphs.plot_box_grouped"></a>
+
+#### plot\_box\_grouped
+
+```python
+def plot_box_grouped(ax: Axes,
+                     data: pd.Series,
+                     groups: pd.Series,
+                     title: str = "",
+                     ylabel: str = "",
+                     xlabel: str = "",
+                     facecolors: List[str] = [],
+                     facecolor: str = "yellow",
+                     edgecolor: str = "orange",
+                     range: float = 1.5)
+```
+
+Create grouped box plots (like R's boxplot(y ~ x)).
+
+**Arguments**:
+
+- `data` - Numeric data to plot (like Length)
+- `groups` - Categorical grouping variable (like Origin)
+- `title` - Plot title
+- `ylabel` - Y-axis label
+- `xlabel` - X-axis label
+- `facecolors` - List of colors for each group's box
+- `facecolor` - Default face color if facecolors not provided
+- `edgecolor` - Edge color for boxes
+- `range` - Whisker length as multiple of IQR (default 1.5, like R's range)
+
+<a id="kma_pas.graphs.plot_distribution"></a>
+
+#### plot\_distribution
+
+```python
+def plot_distribution(ax: Axes,
+                      data: List[Union[int, float]] | pd.Series,
+                      bins: int = 10,
+                      title: str = "",
+                      xlabel: str = "",
+                      ylabel: str = "Density",
+                      color: str = "blue",
+                      edgecolor: str = "black")
+```
+
+Create a distribution plot.
+
+<a id="kma_pas.graphs.plot_frequency_polygon"></a>
+
+#### plot\_frequency\_polygon
+
+```python
+def plot_frequency_polygon(ax: Axes,
+                           labels: Sequence[Union[str, int]],
+                           values: pd.Series | Sequence[Union[int, float]],
+                           title: str = "",
+                           xlabel: str = "",
+                           ylabel: str = "",
+                           color: str = "blue",
+                           stem_color: str = "black",
+                           marker: str = " ")
+```
+
+Create a frequency polygon.
+
+<a id="kma_pas.table"></a>
+
+# kma\_pas.table
+
+<a id="kma_pas.table.unique"></a>
+
+#### unique
+
+```python
+def unique(data: pd.Series, dropna: bool = True) -> pd.Series
+```
+
+Return unique elements from the Series.
+
+<a id="kma_pas.table.table"></a>
+
+#### table
+
+```python
+def table(data: pd.Series) -> pd.Series
+```
+
+Create a frequency table (like R's table()).
+
+<a id="kma_pas.table.prop_table"></a>
+
+#### prop\_table
+
+```python
+def prop_table(data: pd.Series, percetile: bool = True) -> pd.Series
+```
+
+Create a proportion table (like R's prop.table()).
+
+<a id="kma_pas.table.cbind"></a>
+
+#### cbind
+
+```python
+def cbind(data: List[Tuple[str, pd.Series]]) -> pd.DataFrame
+```
+
+Combine Series as columns (like R's cbind()).
+
+<a id="kma_pas.table.droplevels"></a>
+
+#### droplevels
+
+```python
+def droplevels(data: pd.Series, categories: List[str]) -> pd.Series
+```
+
+Drop selected levels from a categorical Series. If not selected drop unused levels from all.
+
+<a id="kma_pas.utilities"></a>
+
+# kma\_pas.utilities
+
+<a id="kma_pas.utilities.min"></a>
+
+#### min
+
+```python
+def min(data: pd.Series) -> float
+```
+
+Return the minimum value from the Series.
+
+<a id="kma_pas.utilities.max"></a>
+
+#### max
+
+```python
+def max(data: pd.Series) -> float
+```
+
+Return the maximum value from the Series.
+
+<a id="kma_pas.utilities.histogram"></a>
+
+#### histogram
+
+```python
+def histogram(data: pd.Series,
+              bins: int | str = 5,
+              dropna: bool = True,
+              right: bool = True) -> Tuple[np.ndarray, np.ndarray]
+```
+
+Generate histogram data.
+
+**Arguments**:
+
+- `data` - Input data series
+- `bins` - Number of bins or binning strategy
+- `dropna` - Whether to drop NA values
+- `right` - If True, bins are right-closed (a, b] like R. If False, left-closed [a, b)
+
+<a id="kma_pas.utilities.quantile"></a>
+
+#### quantile
+
+```python
+def quantile(
+    data: pd.Series,
+    prob: float | list[float],
+    interpolation: Literal["linear", "lower", "higher", "midpoint",
+                           "nearest"] = "linear"
+) -> float | pd.Series
+```
+
+Calculate quantiles of the Series.
+
+<a id="kma_pas.utilities.median"></a>
+
+#### median
+
+```python
+def median(data: pd.Series) -> float
+```
+
+Return the median value from the Series.
+
+<a id="kma_pas.utilities.fivenum"></a>
+
+#### fivenum
+
+```python
+def fivenum(data: pd.Series) -> pd.Series
+```
+
+Return Tukey's five-number summary: min, Q1, median, Q3, max.
+
+<a id="kma_pas.utilities.mean"></a>
+
+#### mean
+
+```python
+def mean(data: pd.Series) -> float
+```
+
+Return the mean value from the Series.
+
+<a id="kma_pas.utilities.summary"></a>
+
+#### summary
+
+```python
+def summary(data: pd.Series) -> pd.Series
+```
+
+Return a summary of statistics for the Series.
+
+<a id="kma_pas.utilities.var"></a>
+
+#### var
+
+```python
+def var(data: pd.Series) -> float
+```
+
+Return the variance of the Series.
+
+<a id="kma_pas.utilities.sd"></a>
+
+#### sd
+
+```python
+def sd(data: pd.Series) -> float
+```
+
+Return the standard deviation of the Series.
+
+<a id="kma_pas.utilities.IQR"></a>
+
+#### IQR
+
+```python
+def IQR(data: pd.Series) -> float
+```
+
+Return the interquartile range (IQR) of the Series.
+
+<a id="kma_pas.utilities.MAD"></a>
+
+#### MAD
+
+```python
+def MAD(data: pd.Series, constant: float = 1.4826) -> float
+```
+
+Return the median absolute deviation (MAD) of the Series.
+
+**Arguments**:
+
+- `data` - Input data series
+- `constant` - Scaling constant (default 1.4826 matches R's mad() for normal distribution)
+  
+
+**Notes**:
+
+  R uses constant=1.4826 by default to make MAD consistent with standard deviation
+  for normally distributed data. Set constant=1 for raw MAD without scaling.
+
+<a id="kma_pas.utilities.coef_var"></a>
+
+#### coef\_var
+
+```python
+def coef_var(data: pd.Series) -> float
+```
+
+Return the coefficient of variation (CV) of the Series.
+
+<a id="kma_pas.utilities.scale"></a>
+
+#### scale
+
+```python
+def scale(data: pd.Series) -> Tuple[pd.Series, float, float]
+```
+
+Return a standardized Series (z-scores).
+
+<a id="kma_pas.utilities.skew"></a>
+
+#### skew
+
+```python
+def skew(data: pd.Series, method: int = 3) -> float
+```
+
+Return the skewness of the Series (DescTools::Skew formula).
+
+**Arguments**:
+
+- `data` - Input data series
+- `method` - Calculation method (default 3, matches DescTools default)
+- `1` - g_1 = m_3 / m_2^(3/2) (Stata, textbooks)
+- `2` - G_1 = g_1 * sqrt(n(n-1)) / (n-2) (SAS, SPSS)
+- `3` - b_1 = g_1 * ((n-1)/n)^(3/2) (MINITAB, BMDP, DescTools default)
+
+<a id="kma_pas.utilities.kurt"></a>
+
+#### kurt
+
+```python
+def kurt(data: pd.Series, method: int = 3) -> float
+```
+
+Return the excess kurtosis of the Series (DescTools::Kurt formula).
+
+**Arguments**:
+
+- `data` - Input data series
+- `method` - Calculation method (default 3, matches DescTools default)
+- `1` - g_2 = m_4 / m_2^2 - 3 (Stata, textbooks)
+- `2` - G_2 = ((n+1) g_2 + 6) * (n-1) / ((n-2)(n-3)) (SAS, SPSS)
+- `3` - b_2 = (g_2 + 3) * (1 - 1/n)^2 - 3 (MINITAB, BMDP, DescTools default)
+
+<a id="kma_pas.utilities.modus"></a>
+
+#### modus
+
+```python
+def modus(data: pd.Series) -> pd.Series
+```
+
+Return the mode(s) of the Series.
+
