@@ -17,6 +17,7 @@ from kma_pas.utilities import (
     scale,
     skew,
     kurt,
+    modus,
 )
 
 
@@ -336,3 +337,47 @@ def test_kurt_normal_distribution():
     result = kurt(data)
     # Normal distribution should have near-zero excess kurtosis
     assert abs(result) < 0.5
+
+
+def test_modus_single_mode():
+    """Test modus with single mode."""
+    data = pd.Series([1, 2, 2, 3, 3, 3, 4])
+    result = modus(data)
+    assert isinstance(result, pd.Series)
+    assert len(result) == 1
+    assert result[0] == 3
+
+
+def test_modus_multiple_modes():
+    """Test modus with multiple modes (bimodal)."""
+    data = pd.Series([1, 1, 2, 2, 3])
+    result = modus(data)
+    assert isinstance(result, pd.Series)
+    assert len(result) == 2
+    assert 1 in result.values
+    assert 2 in result.values
+
+
+def test_modus_all_unique():
+    """Test modus when all values are unique."""
+    data = pd.Series([1, 2, 3, 4, 5])
+    result = modus(data)
+    # When all are equally frequent, all are modes
+    assert isinstance(result, pd.Series)
+    assert len(result) == 5
+
+
+def test_modus_with_na():
+    """Test modus with NA values."""
+    data = pd.Series([1, 2, 2, np.nan, 3, 2, np.nan])
+    result = modus(data)
+    assert isinstance(result, pd.Series)
+    assert result[0] == 2
+
+
+def test_modus_strings():
+    """Test modus with string data."""
+    data = pd.Series(["a", "b", "b", "c", "b", "a"])
+    result = modus(data)
+    assert isinstance(result, pd.Series)
+    assert result[0] == "b"

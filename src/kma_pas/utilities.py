@@ -12,6 +12,19 @@ Functions:
 - max: Return the maximum value from the Series.
 - histogram: Generate histogram data.
 - quantile: Calculate quantiles of the Series.
+- median: Return the median value from the Series.
+- fivenum: Return Tukey's five-number summary.
+- mean: Return the mean value from the Series.
+- summary: Return a summary of statistics for the Series.
+- var: Return the variance of the Series.
+- sd: Return the standard deviation of the Series.
+- IQR: Return the interquartile range (IQR) of the Series.
+- MAD: Return the median absolute deviation (MAD) of the Series.
+- coef_var: Return the coefficient of variation (CV) of the Series.
+- scale: Return a standardized Series (z-scores).
+- skew: Return the skewness of the Series.
+- kurt: Return the excess kurtosis of the Series.
+- modus: Return the mode(s) of the Series.
 """
 
 
@@ -238,7 +251,7 @@ def scale(data: pd.Series) -> Tuple[pd.Series, float, float]:
 
 def skew(data: pd.Series, method: int = 3) -> float:
     """Return the skewness of the Series (DescTools::Skew formula).
-    
+
     Args:
         data: Input data series
         method: Calculation method (default 3, matches DescTools default)
@@ -249,14 +262,14 @@ def skew(data: pd.Series, method: int = 3) -> float:
     clean_data = clean_series(data)
     n = len(clean_data)
     mean_value = clean_data.mean()
-    
+
     deviations = clean_data - mean_value
-    m2 = (deviations ** 2).sum() / n
-    m3 = (deviations ** 3).sum() / n
-    
+    m2 = (deviations**2).sum() / n
+    m3 = (deviations**3).sum() / n
+
     # Method 1: g_1
-    g1 = m3 / (m2 ** 1.5)
-    
+    g1 = m3 / (m2**1.5)
+
     if method == 1:
         return float(g1)
     elif method == 2:
@@ -273,7 +286,7 @@ def skew(data: pd.Series, method: int = 3) -> float:
 
 def kurt(data: pd.Series, method: int = 3) -> float:
     """Return the excess kurtosis of the Series (DescTools::Kurt formula).
-    
+
     Args:
         data: Input data series
         method: Calculation method (default 3, matches DescTools default)
@@ -284,14 +297,14 @@ def kurt(data: pd.Series, method: int = 3) -> float:
     clean_data = clean_series(data)
     n = len(clean_data)
     mean_value = clean_data.mean()
-    
+
     deviations = clean_data - mean_value
-    m2 = (deviations ** 2).sum() / n
-    m4 = (deviations ** 4).sum() / n
-    
+    m2 = (deviations**2).sum() / n
+    m4 = (deviations**4).sum() / n
+
     # Method 1: g_2
-    g2 = m4 / (m2 ** 2) - 3
-    
+    g2 = m4 / (m2**2) - 3
+
     if method == 1:
         return float(g2)
     elif method == 2:
@@ -304,3 +317,10 @@ def kurt(data: pd.Series, method: int = 3) -> float:
         return float(b2)
     else:
         raise ValueError("method must be 1, 2, or 3")
+
+
+def modus(data: pd.Series) -> pd.Series:
+    """Return the mode(s) of the Series."""
+    clean_data = clean_series(data)
+    mode_series = clean_data.mode()
+    return mode_series
