@@ -8,6 +8,7 @@ from kma_pas.graphs import (
     plot_histogram,
     plot_scatter,
     setup_plots,
+    show_plots
 )
 from kma_pas.io import load_rdata
 
@@ -91,7 +92,7 @@ if __name__ == "__main__":
         color="purple",
     )
 
-    # show_plots()
+    show_plots()
 
     vzdelani = df["Vzdelani"]
     assert isinstance(vzdelani, pd.Series)
