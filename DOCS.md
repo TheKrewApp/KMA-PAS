@@ -47,10 +47,12 @@ poetry run pytest
 
 ### Development Dependencies
 
-- **black** - Code formatter
-- **ruff** - Linter
-- **mypy** - Type checker
-- **pytest** - Testing framework
+- **black** (^25.12.0) - Code formatter
+- **ruff** (^0.14.10) - Linter
+- **mypy** (^1.19.1) - Type checker
+- **types-setuptools** (^80.9.0.20250822) - Type stubs for setuptools
+- **pytest** (^9.0.2) - Testing framework
+- **pydoc-markdown** (^4.8.2) - Documentation generator
 
 ### Running Tests
 
