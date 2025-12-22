@@ -13,7 +13,6 @@ from kma_pas.graphs import (
     show_plots,
     plot_pie,
 )
-from kma_pas.internal import clean_series
 from kma_pas.io import load_rdata
 from kma_pas.utilities import (
     IQR,

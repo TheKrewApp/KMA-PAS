@@ -1,0 +1,16 @@
+loaders:
+  - type: python
+    search_path: [src]
+    modules:
+      - kma_pas.io
+      - kma_pas.frequency
+      - kma_pas.utilities
+      - kma_pas.table
+      - kma_pas.graphs
+
+renderer:
+  type: markdown
+  render_toc: true
+  descriptive_class_title: false
+  render_module_header: true
+  filename: docs/API.md
