@@ -45,14 +45,72 @@ poetry self add poetry-plugin-shell
 
 ## Installation
 
+Clone the repository and install dependencies:
+
+**Clone repository**
+
+```bash
+git clone git@gitlab.com:The-Krew/ujep/KMA-PAS.git
+```
+
+**Change directory**
+
+```bash
+cd KMA-PAS
+```
+
+**Install dependencies**
+
 ```bash
 poetry install
 ```
 
+**Verify installation**
+
+```bash
+poetry check
+```
+
 ## Development Environment
+
+### Non Jupyter notebook
+
+#### Windows
+
+> [!NOTE]
+> It is recommended that you use git bash.
+> **Activate shell**
 
 ```bash
 poetry shell
+```
+
+**Run VS Code**
+
+```bash
+code .
+```
+
+#### Linux
+
+**Activate shell**
+
+```bash
+poetry shell
+```
+
+**Run VS Code**
+
+```bash
+code .
+```
+
+### Jupyter Notebook
+
+**Activate shell and run Jupyter Lab**
+
+```bash
+poetry run jupyter notebook
 ```
 
 ## Running
@@ -65,8 +123,26 @@ poetry run python lessons/lessonX.py # replace X with lesson number
 poetry run python main.py # if main.py is configured to run a specific lesson or is the exam file
 ```
 
+### Testing
+
+```bash
+poetry run pytest
+```
+
+### Jupyter Notebook
+
+```bash
+poetry run jupyter notebook
+```
+
+### Docs generation
+
+```bash
+poetry run pydoc-markdown
+```
+
 ## Documentation
 
-Documentation can be found in [docs](DOCS.md) document.
+Documentation can be found in [docs](docs/index.md) document.
 
 ::include{file=CONTRIBUTING.md}

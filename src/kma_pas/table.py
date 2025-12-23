@@ -26,9 +26,9 @@ def table(data: pd.Series) -> pd.Series:
     return data.value_counts().sort_index()
 
 
-def prop_table(data: pd.Series, percetile: bool = True) -> pd.Series:
+def prop_table(data: pd.Series, percentile: bool = True) -> pd.Series:
     """Create a proportion table (like R's prop.table())."""
-    return data.value_counts(normalize=True).sort_index() * (100 if percetile else 1)
+    return data.value_counts(normalize=True).sort_index() * (100 if percentile else 1)
 
 
 def cbind(data: List[Tuple[str, pd.Series]]) -> pd.DataFrame:

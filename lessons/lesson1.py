@@ -8,9 +8,10 @@ from kma_pas.graphs import (
     plot_histogram,
     plot_scatter,
     setup_plots,
-    show_plots
+    show_plots,
 )
 from kma_pas.io import load_rdata
+from kma_pas.table import prop_table
 
 
 if __name__ == "__main__":

@@ -10,6 +10,7 @@
 - `Policie.RData`: Police dataset
 - `prij.RData`: Income dataset
 - `Stulong.RData`: Stulong dataset
+- `Duvera_24.RData`: Trust survey dataset
 
 **R studio build-in datasets:**
 
