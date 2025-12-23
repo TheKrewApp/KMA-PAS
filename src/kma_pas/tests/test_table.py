@@ -99,7 +99,7 @@ def test_table_with_na():
 def test_prop_table_percentile():
     """Test prop_table with percentile."""
     data = pd.Series([1, 1, 2, 2, 2, 2])
-    result = prop_table(data, percetile=True)
+    result = prop_table(data, percentile=True)
     assert abs(result[1] - 33.33) < 0.01 or abs(result[1] - 33.34) < 0.01
     assert abs(result[2] - 66.66) < 0.01 or abs(result[2] - 66.67) < 0.01
 
@@ -107,7 +107,7 @@ def test_prop_table_percentile():
 def test_prop_table_fraction():
     """Test prop_table without percentile."""
     data = pd.Series([1, 1, 2, 2])
-    result = prop_table(data, percetile=False)
+    result = prop_table(data, percentile=False)
     assert result[1] == 0.5
     assert result[2] == 0.5
 
@@ -115,7 +115,7 @@ def test_prop_table_fraction():
 def test_prop_table_three_values():
     """Test prop_table with three distinct values."""
     data = pd.Series([1, 2, 2, 3, 3, 3])
-    result = prop_table(data, percetile=False)
+    result = prop_table(data, percentile=False)
     assert abs(result[1] - 1 / 6) < 0.01
     assert abs(result[2] - 2 / 6) < 0.01
     assert abs(result[3] - 3 / 6) < 0.01
@@ -124,7 +124,7 @@ def test_prop_table_three_values():
 def test_prop_table_single_value():
     """Test prop_table with single value."""
     data = pd.Series([1, 1, 1])
-    result = prop_table(data, percetile=True)
+    result = prop_table(data, percentile=True)
     assert result[1] == 100.0
 
 

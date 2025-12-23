@@ -193,7 +193,7 @@ Return the maximum value from the Series.
 
 ```python
 def histogram(data: pd.Series,
-              bins: int | str = 5,
+              bins: int | str = "pretty",
               dropna: bool = True,
               right: bool = True) -> Tuple[np.ndarray, np.ndarray]
 ```
@@ -408,7 +408,7 @@ Create a frequency table (like R's table()).
 #### prop\_table
 
 ```python
-def prop_table(data: pd.Series, percetile: bool = True) -> pd.Series
+def prop_table(data: pd.Series, percentile: bool = True) -> pd.Series
 ```
 
 Create a proportion table (like R's prop.table()).

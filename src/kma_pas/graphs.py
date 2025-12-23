@@ -107,22 +107,19 @@ def plot_pie(
     """Create a pie chart."""
     clean_values = clean_series(values)
     # Convert labels to strings and handle NA values
-    formatted_labels = [str(x) if pd.notna(x) else "NA" for x in labels]
+    base_labels = [str(x) if pd.notna(x) else "NA" for x in labels]
 
-    # Show absolute values with percentages if requested
+    # Add percentages to labels if requested
     if show_values:
-
-        def make_autopct(values):
-            def my_autopct(pct):
-                total = sum(values)
-                val = int(round(pct * total / 100.0))
-                return f"{val}\n({pct:.1f}%)"
-
-            return my_autopct
-
-        autopct_func = make_autopct(clean_values)
+        total = sum(clean_values)
+        formatted_labels = [
+            f"{label} ({val/total*100:.1f}%)"
+            for label, val in zip(base_labels, clean_values)
+        ]
+        autopct_func = None
     else:
-        autopct_func = "%1.1f%%"
+        formatted_labels = base_labels
+        autopct_func = None
 
     ax.pie(
         clean_values,
