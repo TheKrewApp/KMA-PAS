@@ -110,6 +110,12 @@ code .
 **Activate shell and run Jupyter Lab**
 
 ```bash
+poetry shell
+```
+
+**Run Jupyter Notebook**
+
+```bash
 poetry run jupyter notebook
 ```
 
