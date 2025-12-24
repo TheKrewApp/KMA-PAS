@@ -135,12 +135,6 @@ poetry run python main.py # if main.py is configured to run a specific lesson or
 poetry run pytest
 ```
 
-### Jupyter Notebook
-
-```bash
-poetry run jupyter notebook
-```
-
 ### Docs generation
 
 ```bash

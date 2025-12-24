@@ -3,7 +3,7 @@ import numpy as np
 from kma_pas.utilities import (
     min,
     max,
-    histogram,
+    hist,
     quantile,
     median,
     fivenum,
@@ -115,28 +115,28 @@ def test_min_max_same_series():
     assert min_val < max_val
 
 
-def test_histogram_basic():
-    """Test histogram with basic data."""
+def test_hist_basic():
+    """Test hist with basic data."""
     data = pd.Series([1, 2, 2, 3, 3, 3, 4, 4, 5])
-    counts, edges = histogram(data, bins=5, right=False)
+    counts, edges = hist(data, bins=5, right=False)
     assert len(counts) == 5
     assert len(edges) == 6
     # Using right=False (default numpy behavior)
     assert sum(counts) >= 8  # May lose edge values
 
 
-def test_histogram_pretty():
-    """Test histogram with pretty breaks."""
+def test_hist_pretty():
+    """Test hist with pretty breaks."""
     data = pd.Series(range(50, 300, 10))
-    counts, edges = histogram(data, bins="pretty")
+    counts, edges = hist(data, bins="pretty")
     assert len(counts) > 0
     assert len(edges) == len(counts) + 1
 
 
-def test_histogram_with_na():
-    """Test histogram drops NA values."""
+def test_hist_with_na():
+    """Test hist drops NA values."""
     data = pd.Series([1, 2, np.nan, 3, 4, np.nan])
-    counts, edges = histogram(data, bins=3, dropna=True, right=False)
+    counts, edges = hist(data, bins=3, dropna=True, right=False)
     # Sum should be 4 (1, 2, 3, 4 after dropping NaN)
     assert sum(counts) >= 3  # May lose edge values in binning
 

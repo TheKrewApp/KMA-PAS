@@ -81,7 +81,7 @@ def _pretty_breaks(data: pd.Series, n: int | None = None) -> np.ndarray:
     return np.arange(start, end + nice_width, nice_width)
 
 
-def histogram(
+def hist(
     data: pd.Series, bins: int | str = "pretty", dropna: bool = True, right: bool = True
 ) -> Tuple[np.ndarray, np.ndarray]:
     """Generate histogram data.

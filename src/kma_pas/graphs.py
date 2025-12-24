@@ -1,22 +1,24 @@
-from typing import List, Tuple, Union, Sequence, Any, cast
+from typing import List, Literal, Tuple, Union, Sequence, Any, cast
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 import pandas as pd
+import numpy as np
 import matplotlib.pyplot as plt
 
 from kma_pas.internal import clean_series
 
 """
-Module to create common types of graphs using matplotlib.
+Module to create common types of graphs using pandas and matplotlib.
 
 functions:
-- plot_bar: Create a bar graph.
+- plot_bar: Create a bar graph (supports grouped/stacked with DataFrame input).
 - plot_pie: Create a pie chart.
-- plot_histogram: Create a histogram.
+- plot_histogram: Create a histogram (supports multiple series with DataFrame).
 - plot_line: Create a line graph.
 - plot_scatter: Create a scatter plot.
-- plot_box: Create a box plot.
+- plot_box: Create a box plot (single or multiple, accepts DataFrame from pivot).
 - plot_distribution: Create a distribution plot.
+- plot_frequency_polygon: Create a frequency polygon.
 """
 
 
@@ -58,16 +60,55 @@ def show_plots():
 def plot_bar(
     ax: Axes,
     labels: Sequence[Union[str, int]],
-    values: pd.Series | Sequence[Union[int, float]],
+    values: pd.Series | pd.DataFrame | Sequence[Union[int, float]],
     title: str = "",
     xlabel: str = "",
     ylabel: str = "",
-    colors: List[str] = ["blue"],
+    colors: List[str] = [],
     edgecolor: str = "black",
     show_values: bool = False,
+    stacked: bool = False,
+    rotated: int = 0,
+    width: float = 0.8,
+    horizontal: bool = False,
 ):
-    """Create a bar graph."""
-    # Convert to lists and filter together
+    """Create a bar graph.
+
+    Args:
+        ax: Matplotlib axes to plot on
+        labels: Labels for x-axis categories
+        values: Single series/list for simple bar, or DataFrame for grouped/stacked bars
+        title: Plot title
+        xlabel: X-axis label
+        ylabel: Y-axis label
+        colors: List of colors for bars
+        edgecolor: Edge color for bars
+        show_values: Show values on top of bars
+        stacked: Stack bars (only works with DataFrame values)
+        rotated: Rotation angle for x-axis labels
+        width: Bar width
+        horizontal: Create horizontal bars instead of vertical
+    """
+    # Handle DataFrame for multiple series (grouped or stacked bars)
+    if isinstance(values, pd.DataFrame):
+        df = values.copy()
+        df.index = labels
+        kind = "barh" if horizontal else "bar"
+        df.plot(
+            kind=kind,
+            ax=ax,
+            color=colors if colors and len(colors) > 0 else None,
+            edgecolor=edgecolor,
+            width=width,
+            rot=rotated,
+            stacked=stacked,
+        )
+        ax.set_title(title)
+        ax.set_xlabel(xlabel if not horizontal else ylabel)
+        ax.set_ylabel(ylabel if not horizontal else xlabel)
+        return
+
+    # Single series handling
     if isinstance(values, pd.Series):
         values_list = values.tolist()
     else:
@@ -79,20 +120,38 @@ def plot_bar(
     clean_pairs = [(l, v) for l, v in zip(labels_list, values_list) if pd.notna(v)]
 
     if not clean_pairs:
-        # No valid data to plot
         ax.text(0.5, 0.5, "No data", ha="center", va="center", transform=ax.transAxes)
         return
 
     clean_labels, clean_values = zip(*clean_pairs)
     clean_labels = [str(x) if pd.notna(x) else "NA" for x in clean_labels]
 
-    ax.bar(clean_labels, clean_values, color=colors, edgecolor=edgecolor)
+    # Use pandas plot method
+    df = pd.Series(clean_values, index=clean_labels)
+    kind = "barh" if horizontal else "bar"
+    # Only pass color if it's meaningful
+    plot_kwargs = {
+        "kind": kind,
+        "ax": ax,
+        "edgecolor": edgecolor,
+        "width": width,
+        "rot": rotated,
+    }
+    if colors and len(colors) > 0:
+        plot_kwargs["color"] = colors[0]
+    df.plot(**plot_kwargs)
+
     if show_values:
         for i, v in enumerate(clean_values):
-            ax.text(i, v + max(clean_values) * 0.01, str(v), ha="center", va="bottom")
+            if horizontal:
+                ax.text(v + max(clean_values) * 0.01, i, str(v), ha="left", va="center")
+            else:
+                ax.text(
+                    i, v + max(clean_values) * 0.01, str(v), ha="center", va="bottom"
+                )
     ax.set_title(title)
-    ax.set_xlabel(xlabel)
-    ax.set_ylabel(ylabel)
+    ax.set_xlabel(xlabel if not horizontal else ylabel)
+    ax.set_ylabel(ylabel if not horizontal else xlabel)
 
 
 def plot_pie(
@@ -117,36 +176,101 @@ def plot_pie(
         formatted_labels = [
             f"{label} ({pct}%)" for label, pct in zip(base_labels, percentages)
         ]
-
-        autopct_func = None
     else:
         formatted_labels = base_labels
-        autopct_func = None
 
+    # Use matplotlib directly - pandas pie has issues with color parameter
     ax.pie(
         clean_values,
         labels=formatted_labels,
-        autopct=autopct_func,
-        colors=colors,
+        colors=colors if colors and len(colors) > 0 else None,
         wedgeprops={"edgecolor": edgecolor},
     )
     ax.set_title(title)
 
 
-def plot_histogram(
+def plot_hist(
     ax: Axes,
-    data: List[Union[int, float]] | pd.Series,
+    values: List[Union[int, float]] | pd.Series | pd.DataFrame | None = None,
     bins: int | Sequence[float] = 5,
     title: str = "",
     xlabel: str = "",
     ylabel: str = "Frequency",
-    color: str = "lightblue",
+    color: str | None = None,
+    colors: List[str] = [],
     edgecolor: str = "black",
+    stacked: bool = False,
+    alpha: float = 0.7,
+    counts: "np.ndarray | None" = None,
 ):
-    """Create a histogram."""
-    clean_data = clean_series(data)
+    """Create a histogram.
 
-    ax.hist(clean_data, bins=bins, color=color, edgecolor=edgecolor)
+    Args:
+        ax: Matplotlib axes to plot on
+        values: Single series/list or DataFrame for raw data (or None if using counts)
+        bins: Number of bins or bin edges
+        title: Plot title
+        xlabel: X-axis label
+        ylabel: Y-axis label
+        color: Color for single histogram
+        colors: List of colors for multiple histograms (when data is DataFrame)
+        edgecolor: Edge color for bars
+        stacked: Stack histograms (only with DataFrame)
+        alpha: Transparency level
+        counts: Pre-calculated counts from hist() - if provided, bins must be bin edges
+    """
+    # If counts are provided, plot them directly as bars
+    if counts is not None:
+        if not isinstance(bins, (list, np.ndarray, tuple)):
+            raise ValueError("When counts are provided, bins must be an array of bin edges")
+        
+        bin_edges = np.array(bins)
+        hist_color = color if color else "lightblue"
+        
+        # Plot bars using bin edges
+        ax.bar(
+            bin_edges[:-1],
+            counts,
+            width=np.diff(bin_edges),
+            align='edge',
+            color=hist_color,
+            edgecolor=edgecolor,
+            alpha=alpha,
+        )
+        ax.set_title(title)
+        ax.set_xlabel(xlabel)
+        ax.set_ylabel(ylabel)
+        return
+    
+    # Original histogram from raw data
+    if values is None:
+        raise ValueError("Either values or counts must be provided")
+    
+    if isinstance(values, pd.DataFrame):
+        # Multiple overlapping or stacked histograms
+        values.plot(
+            kind="hist",
+            ax=ax,
+            bins=bins,
+            color=colors if colors and len(colors) > 0 else None,
+            edgecolor=edgecolor,
+            stacked=stacked,
+            alpha=alpha,
+        )
+    else:
+        # Single histogram
+        clean_data = clean_series(values)
+        # Use color if provided, otherwise default to lightblue
+        hist_color = color if color is not None else "lightblue"
+        clean_data.plot(
+            kind="hist",
+            ax=ax,
+            bins=bins,
+            color=hist_color,
+            edgecolor=edgecolor,
+            alpha=alpha,
+        )
+
     ax.set_title(title)
     ax.set_xlabel(xlabel)
     ax.set_ylabel(ylabel)
@@ -166,7 +290,9 @@ def plot_line(
     clean_x = clean_series(x)
     clean_y = clean_series(y)
 
-    ax.plot(clean_x, clean_y, color=color, linestyle=linestyle)
+    # Use pandas plot method
+    df = pd.Series(clean_y.values, index=clean_x.values)
+    df.plot(kind="line", ax=ax, color=color, linestyle=linestyle)
     ax.set_title(title)
     ax.set_xlabel(xlabel)
     ax.set_ylabel(ylabel)
@@ -185,7 +311,9 @@ def plot_scatter(
     clean_x = clean_series(x)
     clean_y = clean_series(y)
 
-    ax.scatter(clean_x, clean_y, color=color)
+    # Use pandas plot method
+    df = pd.DataFrame({"x": clean_x, "y": clean_y})
+    df.plot(kind="scatter", x="x", y="y", ax=ax, color=color)
     ax.set_title(title)
     ax.set_xlabel(xlabel)
     ax.set_ylabel(ylabel)
@@ -193,7 +321,7 @@ def plot_scatter(
 
 def plot_box(
     ax: Axes,
-    data: List[Union[int, float]] | pd.Series | List[pd.Series],
+    data: pd.Series | pd.DataFrame | Sequence[int | float],
     range: Tuple[float, float] | float | int = 1.5,
     title: str = "",
     ylabel: str = "",
@@ -206,119 +334,72 @@ def plot_box(
     """Create a box plot.
 
     Args:
-        data: Single series or list of series for multiple box plots
+        data: Single series, list of values, or DataFrame for multiple box plots
         range: Whisker length as multiple of IQR (default 1.5, like R's range)
         title: Plot title
         ylabel: Y-axis label
         xlabel: X-axis label
         facecolor: Default face color for single box or all boxes
-        facecolors: List of face colors for each box plot (when data is a list)
+        facecolors: List of face colors for each box plot (when data is a list/DataFrame)
         edgecolor: Edge color for boxes
         labels: Labels for each box plot (when data is a list)
     """
+    # Handle DataFrame directly (e.g., from pivot)
+    if isinstance(data, pd.DataFrame):
+        data.plot(kind="box", ax=ax, whis=range, patch_artist=True)
+
+        # Apply colors to each box
+        if facecolors and hasattr(ax, "artists"):
+            for patch, col in zip(ax.artists, facecolors):
+                patch.set_facecolor(col)
+                patch.set_edgecolor(edgecolor)
+        elif hasattr(ax, "artists"):
+            for patch in ax.artists:
+                patch.set_facecolor(facecolor)
+                patch.set_edgecolor(edgecolor)
+
     # Handle single series vs multiple series
-    if isinstance(data, pd.Series) or (
+    elif isinstance(data, pd.Series) or (
         isinstance(data, list) and len(data) > 0 and not isinstance(data[0], pd.Series)
     ):
         # Single box plot
         clean_data = clean_series(data)
-        ax.boxplot(
-            clean_data,
-            patch_artist=True,
-            boxprops=dict(facecolor=facecolor, edgecolor=edgecolor),
-            whis=range,
-        )
+        # Use pandas plot method
+        df = pd.DataFrame({"data": clean_data})
+        color_dict = {
+            "boxes": facecolor,
+            "whiskers": edgecolor,
+            "medians": edgecolor,
+            "caps": edgecolor,
+        }
+        df.plot(kind="box", ax=ax, whis=range, color=color_dict, patch_artist=True)
     else:
-        # Multiple box plots - convert to list of arrays
-        clean_data_list = [clean_series(d).astype(float).to_numpy() for d in data]
-        bp = ax.boxplot(
-            clean_data_list,
-            patch_artist=True,
-            whis=range,
+        # Multiple box plots from list of Series
+        clean_data_dict = {
+            labels[i] if labels and i < len(labels) else f"Box {i+1}": clean_series(d)
+            for i, d in enumerate(data)
+        }
+        df = pd.DataFrame(clean_data_dict)
+
+        color_dict = {
+            "boxes": facecolor,
+            "whiskers": edgecolor,
+            "medians": edgecolor,
+            "caps": edgecolor,
+        }
+        bp = df.plot(
+            kind="box", ax=ax, whis=range, patch_artist=True, return_type="dict"
         )
 
-        # Set tick labels if provided
-        if labels:
-            ax.set_xticklabels(labels)
-
-        # Apply colors to each box
-        if facecolors:
-            for patch, col in zip(bp["boxes"], facecolors):
+        # Apply colors to each box if using matplotlib return
+        if facecolors and hasattr(ax, "artists"):
+            for patch, col in zip(ax.artists, facecolors):
                 patch.set_facecolor(col)
                 patch.set_edgecolor(edgecolor)
-        else:
-            for patch in bp["boxes"]:
+        elif hasattr(ax, "artists"):
+            for patch in ax.artists:
                 patch.set_facecolor(facecolor)
                 patch.set_edgecolor(edgecolor)
-
-    ax.set_title(title)
-    ax.set_ylabel(ylabel)
-    if xlabel:
-        ax.set_xlabel(xlabel)
-
-
-def plot_box_grouped(
-    ax: Axes,
-    data: pd.Series,
-    groups: pd.Series,
-    title: str = "",
-    ylabel: str = "",
-    xlabel: str = "",
-    facecolors: List[str] = [],
-    facecolor: str = "yellow",
-    edgecolor: str = "orange",
-    range: float = 1.5,
-):
-    """Create grouped box plots (like R's boxplot(y ~ x)).
-
-    Args:
-        data: Numeric data to plot (like Length)
-        groups: Categorical grouping variable (like Origin)
-        title: Plot title
-        ylabel: Y-axis label
-        xlabel: X-axis label
-        facecolors: List of colors for each group's box
-        facecolor: Default face color if facecolors not provided
-        edgecolor: Edge color for boxes
-        range: Whisker length as multiple of IQR (default 1.5, like R's range)
-    """
-    # Ensure data is a Series
-    if not isinstance(data, pd.Series):
-        data = pd.Series(data)
-    if not isinstance(groups, pd.Series):
-        groups = pd.Series(groups)
-
-    # Get unique groups and sort them
-    unique_groups = sorted(groups.dropna().unique())
-
-    # Create list of data for each group
-    grouped_data = []
-    for g in unique_groups:
-        group_data = data[groups == g]
-        if isinstance(group_data, pd.Series):
-            group_data = group_data.dropna().astype(float).to_numpy()
-        else:
-            group_data = pd.Series(group_data).dropna().astype(float).to_numpy()
-        grouped_data.append(group_data)
-
-    bp = ax.boxplot(
-        grouped_data,
-        patch_artist=True,
-        whis=range,
-    )
-
-    # Set labels
-    ax.set_xticklabels(unique_groups)
-
-    # Apply colors
-    if facecolors:
-        for patch, col in zip(bp["boxes"], facecolors):
-            patch.set_facecolor(col)
-            patch.set_edgecolor(edgecolor)
-    else:
-        for patch in bp["boxes"]:
-            patch.set_facecolor(facecolor)
-            patch.set_edgecolor(edgecolor)
 
     ax.set_title(title)
     ax.set_ylabel(ylabel)
@@ -339,7 +420,10 @@ def plot_distribution(
     """Create a distribution plot."""
     clean_data = clean_series(data)
 
-    ax.hist(clean_data, bins=bins, density=True, color=color, edgecolor=edgecolor)
+    # Use pandas plot method with density parameter
+    clean_data.plot(
+        kind="hist", ax=ax, bins=bins, density=True, color=color, edgecolor=edgecolor
+    )
     ax.set_title(title)
     ax.set_xlabel(xlabel)
     ax.set_ylabel(ylabel)
@@ -376,7 +460,9 @@ def plot_frequency_polygon(
     clean_labels, clean_values = zip(*clean_pairs)
     clean_labels = [str(x) if pd.notna(x) else "NA" for x in clean_labels]
 
-    ax.plot(clean_labels, clean_values, color=color, marker=marker)
+    # Use pandas plot method for line plot
+    df = pd.Series(clean_values, index=clean_labels)
+    df.plot(kind="line", ax=ax, color=color, marker=marker)
     ax.stem(clean_labels, clean_values, linefmt=stem_color, markerfmt=" ", basefmt=" ")
     ax.set_title(title)
     ax.set_xlabel(xlabel)
