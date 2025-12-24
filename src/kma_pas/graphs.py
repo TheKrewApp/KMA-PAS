@@ -103,6 +103,7 @@ def plot_pie(
     colors: List[str] = [],
     edgecolor: str = "black",
     show_values: bool = False,
+    precision: int = 1,
 ):
     """Create a pie chart."""
     clean_values = clean_series(values)
@@ -112,10 +113,11 @@ def plot_pie(
     # Add percentages to labels if requested
     if show_values:
         total = sum(clean_values)
+        percentages = [round((val / total * 100), precision) for val in clean_values]
         formatted_labels = [
-            f"{label} ({val/total*100:.1f}%)"
-            for label, val in zip(base_labels, clean_values)
+            f"{label} ({pct}%)" for label, pct in zip(base_labels, percentages)
         ]
+
         autopct_func = None
     else:
         formatted_labels = base_labels

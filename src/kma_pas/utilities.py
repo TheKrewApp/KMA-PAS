@@ -1,4 +1,4 @@
-from typing import List, Tuple, Literal
+from typing import List, Tuple, Literal, Union, Optional
 import pandas as pd
 import numpy as np
 
@@ -324,3 +324,50 @@ def modus(data: pd.Series) -> pd.Series:
     clean_data = clean_series(data)
     mode_series = clean_data.mode()
     return mode_series
+
+
+def factor(
+    data: Union[pd.Series, list, np.ndarray],
+    labels: List[str],
+    levels: Optional[List[Union[int, float, str]]] = None,
+    ordered: bool = False,
+) -> pd.Series:
+    """
+    Mimics R's factor() function.
+
+    Args:
+        data: The input data (Pandas Series, list, or array).
+        labels: The new human-readable labels.
+        levels: (Optional) The specific values in 'data' to map.
+                If None, unique values in 'data' are sorted and used.
+        ordered: (Optional) Whether the categorical data is ordinal.
+
+    Returns:
+        pd.Series: A Series with 'category' dtype.
+    """
+    # Ensure it's a Series
+    if not isinstance(data, pd.Series):
+        s = pd.Series(data)
+    else:
+        s = data.copy()
+
+    # R Logic: If levels are missing, find sorted unique values
+    if levels is None:
+        # We drop NA values for finding levels, just like R
+        levels = sorted(s.dropna().unique())
+
+    # Validation: R throws error if lengths differ
+    if len(levels) != len(labels):
+        raise ValueError(
+            f"Length mismatch: {len(levels)} levels found vs {len(labels)} labels provided."
+        )
+
+    # Create the mapping dictionary
+    mapping = dict(zip(levels, labels))
+
+    # Apply mapping
+    new_s = s.map(mapping)
+
+    # Convert to explicit categorical type with specific order
+    cat_array = pd.Categorical(new_s, categories=labels, ordered=ordered)
+    return pd.Series(cat_array)

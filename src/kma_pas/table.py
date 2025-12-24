@@ -1,4 +1,4 @@
-from typing import List, Tuple
+from typing import List, Tuple, Optional
 import pandas as pd
 
 """
@@ -26,9 +26,19 @@ def table(data: pd.Series) -> pd.Series:
     return data.value_counts().sort_index()
 
 
-def prop_table(data: pd.Series, percentile: bool = True) -> pd.Series:
+def prop_table(
+    data: pd.Series, percentile: bool = True, decimal: Optional[int] = None
+) -> pd.Series:
     """Create a proportion table (like R's prop.table())."""
-    return data.value_counts(normalize=True).sort_index() * (100 if percentile else 1)
+
+    result = data.value_counts(normalize=True).sort_index()
+
+    if percentile:
+        result = result * 100
+
+    if decimal is not None:
+        result = result.round(decimal)
+    return result
 
 
 def cbind(data: List[Tuple[str, pd.Series]]) -> pd.DataFrame:
