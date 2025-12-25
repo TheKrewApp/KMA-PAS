@@ -39,6 +39,7 @@
   * [droplevels](#kma_pas.table.droplevels)
   * [crosstab](#kma_pas.table.crosstab)
   * [pivot](#kma_pas.table.pivot)
+  * [tapply](#kma_pas.table.tapply)
 * [kma\_pas.graphs](#kma_pas.graphs)
   * [setup\_plots](#kma_pas.graphs.setup_plots)
   * [show\_plots](#kma_pas.graphs.show_plots)
@@ -195,7 +196,8 @@ Return the maximum value from the Series.
 
 ```python
 def hist(data: pd.Series,
-         bins: int | str = "pretty",
+         breaks: int = 6,
+         break_type: str = "pretty",
          dropna: bool = True,
          right: bool = True) -> Tuple[np.ndarray, np.ndarray]
 ```
@@ -205,7 +207,8 @@ Generate histogram data.
 **Arguments**:
 
 - `data` - Input data series
-- `bins` - Number of bins or binning strategy
+- `breaks` - Number of bins/subsections (default 6)
+- `break_type` - Binning method - "auto", "sturges", "fd", "doane", "scott", "rice", "sqrt", "uniform", "pretty" (default "pretty")
 - `dropna` - Whether to drop NA values
 - `right` - If True, bins are right-closed (a, b] like R. If False, left-closed [a, b)
 
@@ -550,6 +553,51 @@ plot_bar(ax, df.columns, df)
   1   168  180.0
   2   172  175.0
 
+<a id="kma_pas.table.tapply"></a>
+
+#### tapply
+
+```python
+def tapply(data: pd.Series, index: pd.Series, func: Union[Callable, str],
+           **kwargs: Any) -> pd.Series
+```
+
+Apply a function to data grouped by an index (like R's tapply()).
+
+Usage:
+tapply(cena, puvod, summary)      -> Summary statistics by puvod
+tapply(values, groups, np.mean)   -> Mean values by groups
+tapply(values, groups, 'sum')     -> Sum values by groups
+
+**Arguments**:
+
+- `data` - The data to apply the function to (numeric values)
+- `index` - Grouping variable (categorical/factor)
+- `func` - Function to apply to each group. Can be:
+  - Callable (e.g., np.mean, summary, custom function)
+  - String name of pandas aggregation (e.g., 'mean', 'sum', 'count')
+- `**kwargs` - Additional arguments passed to the function
+  
+
+**Returns**:
+
+  pd.Series or pd.DataFrame: Results indexed by unique values of index
+  
+
+**Examples**:
+
+  >>> prices = pd.Series([100, 150, 120, 200, 180, 90])
+  >>> origin = pd.Series(['US', 'EU', 'US', 'EU', 'EU', 'US'])
+  >>> tapply(prices, origin, np.mean)
+  origin
+  EU     176.666667
+  US     103.333333
+- `dtype` - float64
+  
+  >>> from kma_pas.utilities import summary
+  >>> tapply(prices, origin, summary)
+  # Returns summary statistics for each group
+
 <a id="kma_pas.graphs"></a>
 
 # kma\_pas.graphs
@@ -559,8 +607,8 @@ plot_bar(ax, df.columns, df)
 #### setup\_plots
 
 ```python
-def setup_plots(nrows: int = 2,
-                ncols: int = 3,
+def setup_plots(nrows: int = 1,
+                ncols: int = 1,
                 figsize: Tuple[int, int] = (10, 6),
                 maximize: bool = True) -> Tuple[Figure, Tuple]
 ```
@@ -638,18 +686,15 @@ Create a pie chart.
 
 ```python
 def plot_hist(ax: Axes,
-              values: List[Union[int, float]] | pd.Series | pd.DataFrame
-              | None = None,
-              bins: int | Sequence[float] = 5,
+              values: pd.Series,
               title: str = "",
               xlabel: str = "",
               ylabel: str = "Frequency",
               color: str | None = None,
-              colors: List[str] = [],
               edgecolor: str = "black",
-              stacked: bool = False,
               alpha: float = 0.7,
-              counts: "np.ndarray | None" = None)
+              breaks: int = 6,
+              break_type: str = "pretty")
 ```
 
 Create a histogram.
@@ -657,17 +702,15 @@ Create a histogram.
 **Arguments**:
 
 - `ax` - Matplotlib axes to plot on
-- `values` - Single series/list or DataFrame for raw data (or None if using counts)
-- `bins` - Number of bins or bin edges
+- `values` - Single series/list or DataFrame for raw data
+- `breaks` - Number of bins/subsections (default 6)
+- `break_type` - Binning method - "auto", "sturges", "fd", "doane", "scott", "rice", "sqrt", "uniform", "pretty" (default "pretty")
 - `title` - Plot title
 - `xlabel` - X-axis label
 - `ylabel` - Y-axis label
 - `color` - Color for single histogram
-- `colors` - List of colors for multiple histograms (when data is DataFrame)
 - `edgecolor` - Edge color for bars
-- `stacked` - Stack histograms (only with DataFrame)
 - `alpha` - Transparency level
-- `counts` - Pre-calculated counts from hist() - if provided, bins must be bin edges
 
 <a id="kma_pas.graphs.plot_line"></a>
 
