@@ -7,6 +7,10 @@
 - Poetry plugins:
   - poetry-plugin-shell
 
+## Library Documentation
+
+The documentation can be found at: [KMA-PAS Documentation](docs/index.md)
+
 ## Poetry Installation
 
 ### Linux
@@ -142,20 +146,6 @@ poetry run python lessons/lessonX.py # replace X with lesson number
 poetry run python main.py # if main.py is configured to run a specific lesson or is the exam file
 ```
 
-### Testing
-
-```bash
-poetry run pytest
-```
-
-### Docs generation
-
-```bash
-poetry run pydoc-markdown
-```
-
-## Documentation
-
-Documentation can be found in [docs](docs/index.md) document.
+---
 
 ::include{file=CONTRIBUTING.md}

@@ -4,7 +4,7 @@ import os
 import json
 from kma_pas.io import (
     load_rdata,
-    load_json_df,
+    load_json,
     load_csv,
     save_rdata,
     save_json,
@@ -96,7 +96,7 @@ def test_save_json_regular_dict(tmp_path):
     assert loaded == test_data
 
 
-def test_load_json_df(tmp_path):
+def test_load_json(tmp_path):
     """Test loading JSON as DataFrame."""
     test_file = tmp_path / "test.json"
     test_data = {"a": [1, 2, 3], "b": [4, 5, 6]}
@@ -104,15 +104,15 @@ def test_load_json_df(tmp_path):
     with open(test_file, "w") as f:
         json.dump(test_data, f)
 
-    result = load_json_df(str(test_file))
+    result = load_json(str(test_file))
     assert isinstance(result, pd.DataFrame)
     assert len(result) == 3
     assert list(result.columns) == ["a", "b"]
 
 
-def test_load_json_df_nonexistent():
+def test_load_json_nonexistent():
     """Test loading non-existent JSON file."""
-    result = load_json_df("nonexistent.json")
+    result = load_json("nonexistent.json")
     assert isinstance(result, pd.DataFrame)
     assert len(result) == 0
 

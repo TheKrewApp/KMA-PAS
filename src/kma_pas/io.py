@@ -33,7 +33,7 @@ def load_rdata(filepath: str) -> Dict[str, pd.DataFrame]:
         return {}
 
 
-def load_json_df(filepath: str) -> pd.DataFrame:
+def load_json(filepath: str) -> pd.DataFrame:
     """Loads JSON file into a DataFrame."""
     try:
         df = pd.read_json(filepath, encoding="utf-8")
