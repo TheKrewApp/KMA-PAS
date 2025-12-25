@@ -8,17 +8,19 @@
   * [median](#kma_pas.utilities.median)
   * [fivenum](#kma_pas.utilities.fivenum)
   * [mean](#kma_pas.utilities.mean)
-  * [summary](#kma_pas.utilities.summary)
   * [var](#kma_pas.utilities.var)
   * [sd](#kma_pas.utilities.sd)
   * [IQR](#kma_pas.utilities.IQR)
   * [MAD](#kma_pas.utilities.MAD)
   * [coef\_var](#kma_pas.utilities.coef_var)
+  * [summary](#kma_pas.utilities.summary)
   * [scale](#kma_pas.utilities.scale)
   * [skew](#kma_pas.utilities.skew)
   * [kurt](#kma_pas.utilities.kurt)
   * [modus](#kma_pas.utilities.modus)
   * [factor](#kma_pas.utilities.factor)
+  * [sort](#kma_pas.utilities.sort)
+  * [poly\_data](#kma_pas.utilities.poly_data)
 
 <a id="kma_pas.utilities"></a>
 
@@ -111,16 +113,6 @@ def mean(data: pd.Series) -> float
 
 Return the mean value from the Series.
 
-<a id="kma_pas.utilities.summary"></a>
-
-#### summary
-
-```python
-def summary(data: pd.Series) -> pd.Series
-```
-
-Return a summary of statistics for the Series.
-
 <a id="kma_pas.utilities.var"></a>
 
 #### var
@@ -181,6 +173,16 @@ def coef_var(data: pd.Series) -> float
 ```
 
 Return the coefficient of variation (CV) of the Series.
+
+<a id="kma_pas.utilities.summary"></a>
+
+#### summary
+
+```python
+def summary(data: pd.Series) -> pd.Series
+```
+
+Return a summary of statistics for the Series.
 
 <a id="kma_pas.utilities.scale"></a>
 
@@ -263,4 +265,34 @@ Mimics R's factor() function.
 **Returns**:
 
 - `pd.Series` - A Series with 'category' dtype.
+
+<a id="kma_pas.utilities.sort"></a>
+
+#### sort
+
+```python
+def sort(data: pd.Series, ascending: bool = True) -> pd.Series
+```
+
+Sort the Series.
+
+<a id="kma_pas.utilities.poly_data"></a>
+
+#### poly\_data
+
+```python
+def poly_data(labels: pd.Series, values: pd.Series) -> pd.DataFrame
+```
+
+Generate frequency polygon data.
+
+**Arguments**:
+
+- `labels` - Series of x values (bin centers)
+- `values` - Series of y values (frequencies)
+  
+
+**Returns**:
+
+- `pd.DataFrame` - DataFrame with 'x' and 'y' columns for frequency polygon.
 
