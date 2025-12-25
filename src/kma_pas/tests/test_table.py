@@ -6,6 +6,7 @@ from kma_pas.table import (
     prop_table,
     cbind,
     droplevels,
+    pivot,
 )
 
 
@@ -203,3 +204,55 @@ def test_droplevels_single_category():
     result = droplevels(data, ["y"])
     assert "y" not in result.cat.categories
     assert len(result.cat.categories) == 2
+
+
+def test_pivot_basic():
+    """Test pivot with equal group sizes."""
+    data = pd.Series([170, 165, 180, 175, 168, 172])
+    groups = pd.Series(['M', 'F', 'M', 'M', 'F', 'F'])
+    result = pivot(data, groups)
+    
+    assert isinstance(result, pd.DataFrame)
+    assert list(result.columns) == ['F', 'M']
+    assert result.shape == (3, 2)
+    assert result['F'].tolist() == [165, 168, 172]
+    assert result['M'].tolist() == [170, 180, 175]
+
+
+def test_pivot_unequal_groups():
+    """Test pivot with unequal group sizes (padding with NaN)."""
+    data = pd.Series([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+    groups = pd.Series(['A', 'A', 'B', 'B', 'B', 'A', 'C', 'C', 'C', 'C'])
+    result = pivot(data, groups)
+    
+    assert isinstance(result, pd.DataFrame)
+    assert list(result.columns) == ['A', 'B', 'C']
+    assert result.shape == (4, 3)  # Max group size is 4 (group C)
+    # Check that shorter groups are padded with NaN
+    assert pd.isna(result['A'].iloc[3])
+    assert pd.isna(result['B'].iloc[3])
+    assert not pd.isna(result['C'].iloc[3])
+
+
+def test_pivot_with_na():
+    """Test pivot drops NA values when dropna=True."""
+    data = pd.Series([1, 2, np.nan, 3, 4, 5])
+    groups = pd.Series(['A', 'A', 'A', 'B', 'B', 'B'])
+    result = pivot(data, groups, dropna=True)
+    
+    # Group A has 2 values (one NA dropped), Group B has 3 values
+    # DataFrame will have 3 rows (max group size) with NaN padding
+    assert result.shape == (3, 2)
+    assert result['A'].notna().sum() == 2  # Group A has 2 non-NA
+    assert result['B'].notna().sum() == 3  # Group B has 3 non-NA
+
+
+def test_pivot_single_group():
+    """Test pivot with only one group."""
+    data = pd.Series([1, 2, 3, 4, 5])
+    groups = pd.Series(['A', 'A', 'A', 'A', 'A'])
+    result = pivot(data, groups)
+    
+    assert isinstance(result, pd.DataFrame)
+    assert list(result.columns) == ['A']
+    assert result.shape == (5, 1)

@@ -7,11 +7,10 @@ from kma_pas.graphs import (
     setup_plots,
     plot_bar,
     plot_pie,
-    plot_histogram,
+    plot_hist,
     plot_line,
     plot_scatter,
     plot_box,
-    plot_box_grouped,
     plot_distribution,
     plot_frequency_polygon,
 )
@@ -95,29 +94,29 @@ def test_plot_pie_custom_colors():
     plt.close(fig)
 
 
-def test_plot_histogram_basic():
-    """Test plot_histogram with basic data."""
+def test_plot_hist_basic():
+    """Test plot_hist with basic data."""
     fig, ax = plt.subplots(1, 1)
     data = pd.Series([1, 2, 2, 3, 3, 3, 4, 4, 5])
-    plot_histogram(ax, data, bins=5, title="Test Histogram", xlabel="Value")
+    plot_hist(ax, data, breaks=5, title="Test Histogram", xlabel="Value")
     assert ax.get_title() == "Test Histogram"
     assert ax.get_xlabel() == "Value"
     plt.close(fig)
 
 
-def test_plot_histogram_with_na():
-    """Test plot_histogram with NA values."""
+def test_plot_hist_with_na():
+    """Test plot_hist with NA values."""
     fig, ax = plt.subplots(1, 1)
     data = pd.Series([1, np.nan, 2, 3, np.nan, 4])
-    plot_histogram(ax, data, bins=3)
+    plot_hist(ax, data, breaks=3)
     plt.close(fig)
 
 
-def test_plot_histogram_custom_bins():
-    """Test plot_histogram with custom bin edges."""
+def test_plot_hist_custom_breaks():
+    """Test plot_hist with custom break_type."""
     fig, ax = plt.subplots(1, 1)
     data = pd.Series([1, 2, 3, 4, 5, 6])
-    plot_histogram(ax, data, bins=[1, 3, 5, 7])
+    plot_hist(ax, data, breaks=4, break_type="sturges")
     plt.close(fig)
 
 
@@ -223,43 +222,3 @@ def test_plot_frequency_polygon_custom_style():
         ax, labels, values, color="red", stem_color="blue", marker="o"
     )
     plt.close(fig)
-
-
-def test_plot_box_grouped_basic():
-    """Test plot_box_grouped with two groups."""
-    fig, ax = plt.subplots(1, 1)
-    data = pd.Series([170, 180, 190, 200, 210, 175, 185, 195, 205])
-    groups = pd.Series(["A", "A", "A", "A", "B", "B", "B", "B", "B"])
-    plot_box_grouped(ax, data, groups, title="Grouped Box Plot")
-    assert ax.get_title() == "Grouped Box Plot"
-    plt.close(fig)
-
-
-def test_plot_box_grouped_with_labels():
-    """Test plot_box_grouped with custom labels."""
-    fig, ax = plt.subplots(1, 1)
-    data = pd.Series([1, 2, 3, 10, 20, 30])
-    groups = pd.Series(["X", "X", "X", "Y", "Y", "Y"])
-    plot_box_grouped(ax, data, groups, ylabel="Values", xlabel="Groups")
-    plt.close(fig)
-
-
-def test_plot_box_grouped_with_colors():
-    """Test plot_box_grouped with custom colors."""
-    fig, ax = plt.subplots(1, 1)
-    data = pd.Series([1, 2, 3, 4, 5, 6])
-    groups = pd.Series(["G1", "G1", "G1", "G2", "G2", "G2"])
-    plot_box_grouped(
-        ax, data, groups, facecolors=["red", "blue"], edgecolor="black"
-    )
-    plt.close(fig)
-
-
-def test_plot_box_grouped_with_na():
-    """Test plot_box_grouped handles NA values."""
-    fig, ax = plt.subplots(1, 1)
-    data = pd.Series([1, 2, np.nan, 3, 4, 5])
-    groups = pd.Series(["A", "A", "A", "B", "B", "B"])
-    plot_box_grouped(ax, data, groups)
-    plt.close(fig)
-

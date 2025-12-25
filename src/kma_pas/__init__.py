@@ -5,14 +5,13 @@ from .frequency import freq_abs, freq_rel, freq_cum_abs, freq_cum_rel
 from .graphs import (
     plot_bar,
     plot_pie,
-    plot_histogram,
+    plot_hist,
     plot_line,
     plot_scatter,
     plot_box,
     plot_distribution,
     setup_plots,
     show_plots,
-    plot_box_grouped,
     plot_frequency_polygon,
 )
 from .utilities import (
@@ -30,8 +29,9 @@ from .utilities import (
     skew,
     kurt,
     coef_var,
-    histogram,
     scale,
+    modus,
+    hist,
 )
-from .table import unique, table, prop_table, cbind, droplevels
+from .table import unique, table, prop_table, cbind, droplevels, pivot, tapply
 from .internal import clean_series

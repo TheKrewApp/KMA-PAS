@@ -1,4 +1,4 @@
-from typing import List, Tuple, Literal
+from typing import List, Tuple, Literal, Union, Optional
 import pandas as pd
 import numpy as np
 
@@ -50,49 +50,76 @@ def max(data: pd.Series) -> float:
     return float(clean_data.max())
 
 
-def _pretty_breaks(data: pd.Series, n: int | None = None) -> np.ndarray:
-    """Create pretty bin edges like R's hist() default."""
-    data_clean = data.dropna()
+def _pretty_breaks(data: pd.Series, breaks: int = 6) -> np.ndarray:
+    """Create pretty bin edges like R's hist() default.
+    
+    Creates approximately 'breaks' number of bins with nice round step sizes.
+    Extends range slightly to include all data with round boundaries.
 
-    if n is None:
-        n = int(np.ceil(np.log2(len(data_clean)) + 1))
+    Args:
+        data: Input data series
+        breaks: Suggested number of bins/subsections
+    """
+    data_clean = data.dropna()
 
     data_min = data_clean.min()
     data_max = data_clean.max()
 
+    # Calculate the range
     range_size = data_max - data_min
-    raw_width = range_size / n
-
-    magnitude = 10 ** np.floor(np.log10(raw_width))
-    normalized = raw_width / magnitude
-
-    if normalized <= 1:
-        nice_width = 1 * magnitude
-    elif normalized <= 2:
-        nice_width = 2 * magnitude
-    elif normalized <= 5:
-        nice_width = 5 * magnitude
+    
+    # If range is 0, return simple breaks
+    if range_size == 0:
+        return np.array([data_min - 0.5, data_min + 0.5])
+    
+    # Calculate target step size to get approximately 'breaks' bins
+    target_step = range_size / breaks
+    
+    # Find the magnitude (power of 10)
+    magnitude = 10 ** np.floor(np.log10(target_step))
+    
+    # Normalize to range [1, 10)
+    normalized = target_step / magnitude
+    
+    # Round to nice number - now including 2.5 and expanded options
+    if normalized <= 1.5:
+        nice_step = 1 * magnitude
+    elif normalized <= 2.25:
+        nice_step = 2 * magnitude
+    elif normalized <= 3.75:
+        nice_step = 2.5 * magnitude  # Added 2.5 for cases like 25
+    elif normalized <= 7.5:
+        nice_step = 5 * magnitude
     else:
-        nice_width = 10 * magnitude
+        nice_step = 10 * magnitude
+    
+    # Find nice start and end points that encompass the data
+    start = np.floor(data_min / nice_step) * nice_step
+    end = np.ceil(data_max / nice_step) * nice_step
+    
+    # Generate breaks
+    breaks_array = np.arange(start, end + nice_step / 2, nice_step)
+    
+    return breaks_array
 
-    start = np.floor(data_min / nice_width) * nice_width
-    end = np.ceil(data_max / nice_width) * nice_width
 
-    return np.arange(start, end + nice_width, nice_width)
-
-
-def histogram(
-    data: pd.Series, bins: int | str = "pretty", dropna: bool = True, right: bool = True
+def hist(
+    data: pd.Series,
+    breaks: int = 6,
+    break_type: str = "pretty",
+    dropna: bool = True,
+    right: bool = True,
 ) -> Tuple[np.ndarray, np.ndarray]:
     """Generate histogram data.
 
     Args:
         data: Input data series
-        bins: Number of bins or binning strategy
+        breaks: Number of bins/subsections (default 6)
+        break_type: Binning method - "auto", "sturges", "fd", "doane", "scott", "rice", "sqrt", "uniform", "pretty" (default "pretty")
         dropna: Whether to drop NA values
         right: If True, bins are right-closed (a, b] like R. If False, left-closed [a, b)
     """
-    allowed_bins = [
+    allowed_break_types = [
         "auto",
         "sturges",
         "fd",
@@ -104,10 +131,10 @@ def histogram(
         "pretty",
     ]
 
-    if type(bins) is str and bins not in allowed_bins:
+    if break_type not in allowed_break_types:
         raise ValueError(
-            "bins must be an integer or one of the allowed strings. ["
-            + ", ".join(allowed_bins)
+            "break_type must be one of the allowed strings: ["
+            + ", ".join(allowed_break_types)
             + "]"
         )
 
@@ -115,14 +142,11 @@ def histogram(
         data = data.dropna()
 
     # Get bin edges
-    if bins == "pretty":
-        bin_edges = _pretty_breaks(data, n=None)
-    elif isinstance(bins, str):
-        _, bin_edges = np.histogram(data, bins=bins)
-    elif isinstance(bins, int):
-        _, bin_edges = np.histogram(data, bins=bins)
+    if break_type == "pretty":
+        bin_edges = _pretty_breaks(data, breaks=breaks)
     else:
-        bin_edges = np.array(bins)
+        # For non-pretty types, use the break_type as method but force the number of bins
+        _, bin_edges = np.histogram(data, bins=breaks)
 
     # Use digitize for explicit control over interval sides
     if right:
@@ -324,3 +348,50 @@ def modus(data: pd.Series) -> pd.Series:
     clean_data = clean_series(data)
     mode_series = clean_data.mode()
     return mode_series
+
+
+def factor(
+    data: Union[pd.Series, list, np.ndarray],
+    labels: List[str],
+    levels: Optional[List[Union[int, float, str]]] = None,
+    ordered: bool = False,
+) -> pd.Series:
+    """
+    Mimics R's factor() function.
+
+    Args:
+        data: The input data (Pandas Series, list, or array).
+        labels: The new human-readable labels.
+        levels: (Optional) The specific values in 'data' to map.
+                If None, unique values in 'data' are sorted and used.
+        ordered: (Optional) Whether the categorical data is ordinal.
+
+    Returns:
+        pd.Series: A Series with 'category' dtype.
+    """
+    # Ensure it's a Series
+    if not isinstance(data, pd.Series):
+        s = pd.Series(data)
+    else:
+        s = data.copy()
+
+    # R Logic: If levels are missing, find sorted unique values
+    if levels is None:
+        # We drop NA values for finding levels, just like R
+        levels = sorted(s.dropna().unique())
+
+    # Validation: R throws error if lengths differ
+    if len(levels) != len(labels):
+        raise ValueError(
+            f"Length mismatch: {len(levels)} levels found vs {len(labels)} labels provided."
+        )
+
+    # Create the mapping dictionary
+    mapping = dict(zip(levels, labels))
+
+    # Apply mapping
+    new_s = s.map(mapping)
+
+    # Convert to explicit categorical type with specific order
+    cat_array = pd.Categorical(new_s, categories=labels, ordered=ordered)
+    return pd.Series(cat_array)

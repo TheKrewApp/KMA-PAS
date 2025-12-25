@@ -15,7 +15,7 @@
 * [kma\_pas.utilities](#kma_pas.utilities)
   * [min](#kma_pas.utilities.min)
   * [max](#kma_pas.utilities.max)
-  * [histogram](#kma_pas.utilities.histogram)
+  * [hist](#kma_pas.utilities.hist)
   * [quantile](#kma_pas.utilities.quantile)
   * [median](#kma_pas.utilities.median)
   * [fivenum](#kma_pas.utilities.fivenum)
@@ -30,22 +30,25 @@
   * [skew](#kma_pas.utilities.skew)
   * [kurt](#kma_pas.utilities.kurt)
   * [modus](#kma_pas.utilities.modus)
+  * [factor](#kma_pas.utilities.factor)
 * [kma\_pas.table](#kma_pas.table)
   * [unique](#kma_pas.table.unique)
   * [table](#kma_pas.table.table)
   * [prop\_table](#kma_pas.table.prop_table)
   * [cbind](#kma_pas.table.cbind)
   * [droplevels](#kma_pas.table.droplevels)
+  * [crosstab](#kma_pas.table.crosstab)
+  * [pivot](#kma_pas.table.pivot)
+  * [tapply](#kma_pas.table.tapply)
 * [kma\_pas.graphs](#kma_pas.graphs)
   * [setup\_plots](#kma_pas.graphs.setup_plots)
   * [show\_plots](#kma_pas.graphs.show_plots)
   * [plot\_bar](#kma_pas.graphs.plot_bar)
   * [plot\_pie](#kma_pas.graphs.plot_pie)
-  * [plot\_histogram](#kma_pas.graphs.plot_histogram)
+  * [plot\_hist](#kma_pas.graphs.plot_hist)
   * [plot\_line](#kma_pas.graphs.plot_line)
   * [plot\_scatter](#kma_pas.graphs.plot_scatter)
   * [plot\_box](#kma_pas.graphs.plot_box)
-  * [plot\_box\_grouped](#kma_pas.graphs.plot_box_grouped)
   * [plot\_distribution](#kma_pas.graphs.plot_distribution)
   * [plot\_frequency\_polygon](#kma_pas.graphs.plot_frequency_polygon)
 
@@ -187,15 +190,16 @@ def max(data: pd.Series) -> float
 
 Return the maximum value from the Series.
 
-<a id="kma_pas.utilities.histogram"></a>
+<a id="kma_pas.utilities.hist"></a>
 
-#### histogram
+#### hist
 
 ```python
-def histogram(data: pd.Series,
-              bins: int | str = "pretty",
-              dropna: bool = True,
-              right: bool = True) -> Tuple[np.ndarray, np.ndarray]
+def hist(data: pd.Series,
+         breaks: int = 6,
+         break_type: str = "pretty",
+         dropna: bool = True,
+         right: bool = True) -> Tuple[np.ndarray, np.ndarray]
 ```
 
 Generate histogram data.
@@ -203,7 +207,8 @@ Generate histogram data.
 **Arguments**:
 
 - `data` - Input data series
-- `bins` - Number of bins or binning strategy
+- `breaks` - Number of bins/subsections (default 6)
+- `break_type` - Binning method - "auto", "sturges", "fd", "doane", "scott", "rice", "sqrt", "uniform", "pretty" (default "pretty")
 - `dropna` - Whether to drop NA values
 - `right` - If True, bins are right-closed (a, b] like R. If False, left-closed [a, b)
 
@@ -379,6 +384,32 @@ def modus(data: pd.Series) -> pd.Series
 
 Return the mode(s) of the Series.
 
+<a id="kma_pas.utilities.factor"></a>
+
+#### factor
+
+```python
+def factor(data: Union[pd.Series, list, np.ndarray],
+           labels: List[str],
+           levels: Optional[List[Union[int, float, str]]] = None,
+           ordered: bool = False) -> pd.Series
+```
+
+Mimics R's factor() function.
+
+**Arguments**:
+
+- `data` - The input data (Pandas Series, list, or array).
+- `labels` - The new human-readable labels.
+- `levels` - (Optional) The specific values in 'data' to map.
+  If None, unique values in 'data' are sorted and used.
+- `ordered` - (Optional) Whether the categorical data is ordinal.
+  
+
+**Returns**:
+
+- `pd.Series` - A Series with 'category' dtype.
+
 <a id="kma_pas.table"></a>
 
 # kma\_pas.table
@@ -408,7 +439,9 @@ Create a frequency table (like R's table()).
 #### prop\_table
 
 ```python
-def prop_table(data: pd.Series, percentile: bool = True) -> pd.Series
+def prop_table(data: pd.Series,
+               percentile: bool = True,
+               decimal: Optional[int] = None) -> pd.Series
 ```
 
 Create a proportion table (like R's prop.table()).
@@ -433,6 +466,138 @@ def droplevels(data: pd.Series, categories: List[str]) -> pd.Series
 
 Drop selected levels from a categorical Series. If not selected drop unused levels from all.
 
+<a id="kma_pas.table.crosstab"></a>
+
+#### crosstab
+
+```python
+def crosstab(index: Union[pd.Series, list, np.ndarray],
+             columns: Optional[Union[pd.Series, list, np.ndarray]] = None,
+             margins: bool = False,
+             margins_name: str = "All",
+             normalize: Union[bool, Literal[0, 1, "all", "index",
+                                            "columns"]] = False,
+             **kwargs: Any) -> pd.DataFrame
+```
+
+Compute a frequency or contingency table (mimics R's table()).
+
+Usage:
+crosstab(x)       -> Frequency counts of x
+crosstab(x, y)    -> Contingency table (Rows=x, Cols=y)
+
+**Arguments**:
+
+- `index` - Data for rows (equivalent to table(row, ...)).
+- `columns` - Data for columns (equivalent to table(..., col)).
+  If None, computes a simple frequency count of 'index'.
+- `margins` - Add row/column subtotals (Default: False).
+- `margins_name` - Name of the row/column that will contain the totals.
+- `normalize` - Divide by sum to get proportions.
+- `Values` - True (all), 'index' (row), 'columns' (col).
+- `**kwargs` - Additional arguments passed to pd.crosstab.
+  
+
+**Returns**:
+
+- `pd.DataFrame` - The resulting table.
+
+<a id="kma_pas.table.pivot"></a>
+
+#### pivot
+
+```python
+def pivot(data: pd.Series,
+          groups: pd.Series,
+          dropna: bool = True) -> pd.DataFrame
+```
+
+Pivot continuous data by categorical groups (for plotting).
+
+This creates a wide-format DataFrame where each column represents
+a group, useful for creating grouped/overlapping plots.
+
+Usage:
+# Create overlapping histograms by gender
+df = pivot(heights, gender)
+plot_histogram(ax, df)
+
+# Create grouped bar chart by category
+df = pivot(sales, region)
+plot_bar(ax, df.columns, df)
+
+**Arguments**:
+
+- `data` - Continuous data values (e.g., heights, salaries, scores)
+- `groups` - Categorical grouping variable (e.g., gender, region)
+- `dropna` - Drop NA values before pivoting (Default: True)
+  
+
+**Returns**:
+
+- `pd.DataFrame` - Wide-format DataFrame with groups as columns
+  
+
+**Notes**:
+
+  Groups may have different lengths - shorter groups are padded with NaN.
+  
+
+**Examples**:
+
+  >>> heights = pd.Series([170, 165, 180, 175, 168, 172])
+  >>> gender = pd.Series(['M', 'F', 'M', 'M', 'F', 'F'])
+  >>> pivot(heights, gender)
+  F      M
+  0   165  170.0
+  1   168  180.0
+  2   172  175.0
+
+<a id="kma_pas.table.tapply"></a>
+
+#### tapply
+
+```python
+def tapply(data: pd.Series, index: pd.Series, func: Union[Callable, str],
+           **kwargs: Any) -> pd.Series
+```
+
+Apply a function to data grouped by an index (like R's tapply()).
+
+Usage:
+tapply(cena, puvod, summary)      -> Summary statistics by puvod
+tapply(values, groups, np.mean)   -> Mean values by groups
+tapply(values, groups, 'sum')     -> Sum values by groups
+
+**Arguments**:
+
+- `data` - The data to apply the function to (numeric values)
+- `index` - Grouping variable (categorical/factor)
+- `func` - Function to apply to each group. Can be:
+  - Callable (e.g., np.mean, summary, custom function)
+  - String name of pandas aggregation (e.g., 'mean', 'sum', 'count')
+- `**kwargs` - Additional arguments passed to the function
+  
+
+**Returns**:
+
+  pd.Series or pd.DataFrame: Results indexed by unique values of index
+  
+
+**Examples**:
+
+  >>> prices = pd.Series([100, 150, 120, 200, 180, 90])
+  >>> origin = pd.Series(['US', 'EU', 'US', 'EU', 'EU', 'US'])
+  >>> tapply(prices, origin, np.mean)
+  origin
+  EU     176.666667
+  US     103.333333
+- `dtype` - float64
+  
+  >>> from kma_pas.utilities import summary
+  >>> tapply(prices, origin, summary)
+  # Returns summary statistics for each group
+
 <a id="kma_pas.graphs"></a>
 
 # kma\_pas.graphs
@@ -442,8 +607,8 @@ Drop selected levels from a categorical Series. If not selected drop unused leve
 #### setup\_plots
 
 ```python
-def setup_plots(nrows: int = 2,
-                ncols: int = 3,
+def setup_plots(nrows: int = 1,
+                ncols: int = 1,
                 figsize: Tuple[int, int] = (10, 6),
                 maximize: bool = True) -> Tuple[Figure, Tuple]
 ```
@@ -467,16 +632,36 @@ Display all created plots.
 ```python
 def plot_bar(ax: Axes,
              labels: Sequence[Union[str, int]],
-             values: pd.Series | Sequence[Union[int, float]],
+             values: pd.Series | pd.DataFrame | Sequence[Union[int, float]],
              title: str = "",
              xlabel: str = "",
              ylabel: str = "",
-             colors: List[str] = ["blue"],
+             colors: List[str] = [],
              edgecolor: str = "black",
-             show_values: bool = False)
+             show_values: bool = False,
+             stacked: bool = False,
+             rotated: int = 0,
+             width: float = 0.8,
+             horizontal: bool = False)
 ```
 
 Create a bar graph.
+
+**Arguments**:
+
+- `ax` - Matplotlib axes to plot on
+- `labels` - Labels for x-axis categories
+- `values` - Single series/list for simple bar, or DataFrame for grouped/stacked bars
+- `title` - Plot title
+- `xlabel` - X-axis label
+- `ylabel` - Y-axis label
+- `colors` - List of colors for bars
+- `edgecolor` - Edge color for bars
+- `show_values` - Show values on top of bars
+- `stacked` - Stack bars (only works with DataFrame values)
+- `rotated` - Rotation angle for x-axis labels
+- `width` - Bar width
+- `horizontal` - Create horizontal bars instead of vertical
 
 <a id="kma_pas.graphs.plot_pie"></a>
 
@@ -489,27 +674,43 @@ def plot_pie(ax: Axes,
              title: str = "",
              colors: List[str] = [],
              edgecolor: str = "black",
-             show_values: bool = False)
+             show_values: bool = False,
+             precision: int = 1)
 ```
 
 Create a pie chart.
 
-<a id="kma_pas.graphs.plot_histogram"></a>
+<a id="kma_pas.graphs.plot_hist"></a>
 
-#### plot\_histogram
+#### plot\_hist
 
 ```python
-def plot_histogram(ax: Axes,
-                   data: List[Union[int, float]] | pd.Series,
-                   bins: int | Sequence[float] = 5,
-                   title: str = "",
-                   xlabel: str = "",
-                   ylabel: str = "Frequency",
-                   color: str = "lightblue",
-                   edgecolor: str = "black")
+def plot_hist(ax: Axes,
+              values: pd.Series,
+              title: str = "",
+              xlabel: str = "",
+              ylabel: str = "Frequency",
+              color: str | None = None,
+              edgecolor: str = "black",
+              alpha: float = 0.7,
+              breaks: int = 6,
+              break_type: str = "pretty")
 ```
 
 Create a histogram.
+
+**Arguments**:
+
+- `ax` - Matplotlib axes to plot on
+- `values` - Single series/list or DataFrame for raw data
+- `breaks` - Number of bins/subsections (default 6)
+- `break_type` - Binning method - "auto", "sturges", "fd", "doane", "scott", "rice", "sqrt", "uniform", "pretty" (default "pretty")
+- `title` - Plot title
+- `xlabel` - X-axis label
+- `ylabel` - Y-axis label
+- `color` - Color for single histogram
+- `edgecolor` - Edge color for bars
+- `alpha` - Transparency level
 
 <a id="kma_pas.graphs.plot_line"></a>
 
@@ -550,7 +751,7 @@ Create a scatter plot.
 
 ```python
 def plot_box(ax: Axes,
-             data: List[Union[int, float]] | pd.Series | List[pd.Series],
+             data: pd.Series | pd.DataFrame | Sequence[int | float],
              range: Tuple[float, float] | float | int = 1.5,
              title: str = "",
              ylabel: str = "",
@@ -565,46 +766,15 @@ Create a box plot.
 
 **Arguments**:
 
-- `data` - Single series or list of series for multiple box plots
+- `data` - Single series, list of values, or DataFrame for multiple box plots
 - `range` - Whisker length as multiple of IQR (default 1.5, like R's range)
 - `title` - Plot title
 - `ylabel` - Y-axis label
 - `xlabel` - X-axis label
 - `facecolor` - Default face color for single box or all boxes
-- `facecolors` - List of face colors for each box plot (when data is a list)
+- `facecolors` - List of face colors for each box plot (when data is a list/DataFrame)
 - `edgecolor` - Edge color for boxes
 - `labels` - Labels for each box plot (when data is a list)
-
-<a id="kma_pas.graphs.plot_box_grouped"></a>
-
-#### plot\_box\_grouped
-
-```python
-def plot_box_grouped(ax: Axes,
-                     data: pd.Series,
-                     groups: pd.Series,
-                     title: str = "",
-                     ylabel: str = "",
-                     xlabel: str = "",
-                     facecolors: List[str] = [],
-                     facecolor: str = "yellow",
-                     edgecolor: str = "orange",
-                     range: float = 1.5)
-```
-
-Create grouped box plots (like R's boxplot(y ~ x)).
-
-**Arguments**:
-
-- `data` - Numeric data to plot (like Length)
-- `groups` - Categorical grouping variable (like Origin)
-- `title` - Plot title
-- `ylabel` - Y-axis label
-- `xlabel` - X-axis label
-- `facecolors` - List of colors for each group's box
-- `facecolor` - Default face color if facecolors not provided
-- `edgecolor` - Edge color for boxes
-- `range` - Whisker length as multiple of IQR (default 1.5, like R's range)
 
 <a id="kma_pas.graphs.plot_distribution"></a>
 
