@@ -12,7 +12,7 @@ from kma_pas.graphs import (
     plot_scatter,
     plot_box,
     plot_distribution,
-    plot_frequency_polygon,
+    plot_poly,
 )
 
 matplotlib.use("Agg")
@@ -175,6 +175,15 @@ def test_plot_box_with_na():
     plt.close(fig)
 
 
+def test_plot_box_with_desc():
+    """Test plot_box with descriptive statistics displayed."""
+    fig, ax = plt.subplots(1, 1)
+    data = pd.Series([1, 2, 3, 4, 5, 6, 7, 8, 9])
+    plot_box(ax, data, show_desc=True)
+    # Should display min, Q1, median, Q3, max on the plot
+    plt.close(fig)
+
+
 def test_plot_distribution_basic():
     """Test plot_distribution with basic data."""
     fig, ax = plt.subplots(1, 1)
@@ -192,33 +201,40 @@ def test_plot_distribution_custom_params():
     plt.close(fig)
 
 
-def test_plot_frequency_polygon_basic():
+def test_plot_poly_basic():
     """Test plot_frequency_polygon with basic data."""
     fig, ax = plt.subplots(1, 1)
     labels = ["A", "B", "C", "D"]
     values = pd.Series([10, 20, 15, 25])
-    plot_frequency_polygon(
-        ax, labels, values, title="Test Polygon", xlabel="X", ylabel="Y"
-    )
+    plot_poly(ax, labels, values, title="Test Polygon", xlabel="X", ylabel="Y")
     assert ax.get_title() == "Test Polygon"
     plt.close(fig)
 
 
-def test_plot_frequency_polygon_with_na():
+def test_plot_poly_with_na():
     """Test plot_frequency_polygon with NA values."""
     fig, ax = plt.subplots(1, 1)
-    labels = ["A", "B", "C"]
-    values = pd.Series([10, np.nan, 15])
-    plot_frequency_polygon(ax, labels, values)
+    labels = ["A", "B", "C", "D", "E"]
+    values = pd.Series([10, None, None, 15, 20])
+    plot_poly(ax, labels, values)
+    # Should plot line from A to D to E, skipping B and C
     plt.close(fig)
 
 
-def test_plot_frequency_polygon_custom_style():
+def test_plot_poly_all_labels_shown():
+    """Test plot_poly shows all labels including None positions."""
+    fig, ax = plt.subplots(1, 1)
+    labels = [1, 2, 3, 4, 5]
+    values = pd.Series([10, None, None, 15, 20])
+    plot_poly(ax, labels, values)
+    # All x positions should exist, even for None values
+    plt.close(fig)
+
+
+def test_plot_poly_custom_style():
     """Test plot_frequency_polygon with custom style."""
     fig, ax = plt.subplots(1, 1)
     labels = [1, 2, 3]
     values = pd.Series([5, 10, 5])
-    plot_frequency_polygon(
-        ax, labels, values, color="red", stem_color="blue", marker="o"
-    )
+    plot_poly(ax, labels, values, color="red", stem_color="blue", marker="o")
     plt.close(fig)

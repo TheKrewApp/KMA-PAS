@@ -18,6 +18,9 @@ from kma_pas.utilities import (
     skew,
     kurt,
     modus,
+    factor,
+    sort,
+    poly_data,
 )
 
 
@@ -381,3 +384,90 @@ def test_modus_strings():
     result = modus(data)
     assert isinstance(result, pd.Series)
     assert result[0] == "b"
+
+
+def test_factor_basic():
+    """Test factor with basic data."""
+    data = pd.Series([1, 2, 3, 1, 2])
+    result = factor(data, labels=["low", "medium", "high"])
+    assert isinstance(result, pd.Series)
+    assert result.dtype.name == "category"
+    assert len(result.cat.categories) == 3
+
+
+def test_factor_with_levels():
+    """Test factor with specified levels."""
+    data = pd.Series([1, 2, 1])
+    result = factor(data, labels=["low", "high"], levels=[1, 2])
+    assert result.dtype.name == "category"
+    assert len(result.cat.categories) == 2
+
+
+def test_factor_with_labels():
+    """Test factor with custom labels."""
+    data = pd.Series([1, 2, 1, 2])
+    result = factor(data, labels=["low", "high"])
+    assert result.dtype.name == "category"
+    assert "low" in result.cat.categories
+    assert "high" in result.cat.categories
+
+
+def test_factor_ordered():
+    """Test factor with ordered=True."""
+    data = pd.Series([1, 2, 3])
+    result = factor(data, labels=["small", "medium", "large"], ordered=True)
+    assert result.cat.ordered is True
+
+
+def test_sort_ascending():
+    """Test sort in ascending order."""
+    data = pd.Series([3, 1, 4, 1, 5, 9, 2, 6])
+    result = sort(data, ascending=True)
+    assert list(result) == [1, 1, 2, 3, 4, 5, 6, 9]
+
+
+def test_sort_descending():
+    """Test sort in descending order."""
+    data = pd.Series([3, 1, 4, 1, 5])
+    result = sort(data, ascending=False)
+    assert list(result) == [5, 4, 3, 1, 1]
+
+
+def test_sort_with_na():
+    """Test sort with NA values."""
+    data = pd.Series([3, np.nan, 1, 4, np.nan, 2])
+    result = sort(data)
+    assert pd.notna(result.iloc[0])
+    assert result.iloc[0] == 1
+
+
+def test_poly_data_basic():
+    """Test poly_data with basic data."""
+    labels = pd.Series([1, 3, 5])
+    values = pd.Series([10, 20, 15], index=[1, 3, 5])
+    result = poly_data(labels, values)
+    assert isinstance(result, pd.DataFrame)
+    assert "labels" in result.columns
+    assert "values" in result.columns
+    assert len(result) == 5  # Should have all integers from 1 to 5
+
+
+def test_poly_data_with_gaps():
+    """Test poly_data fills gaps with None."""
+    labels = pd.Series([1, 4])
+    values = pd.Series([10, 20], index=[1, 4])
+    result = poly_data(labels, values)
+    assert len(result) == 4  # 1, 2, 3, 4
+    assert result["values"].iloc[0] == 10
+    assert pd.isna(result["values"].iloc[1])  # Position 2 should be None
+    assert pd.isna(result["values"].iloc[2])  # Position 3 should be None
+    assert result["values"].iloc[3] == 20
+
+
+def test_poly_data_continuous():
+    """Test poly_data with continuous labels."""
+    labels = pd.Series([1, 2, 3, 4])
+    values = pd.Series([5, 10, 15, 20], index=[1, 2, 3, 4])
+    result = poly_data(labels, values)
+    assert len(result) == 4
+    assert all(pd.notna(result["values"]))

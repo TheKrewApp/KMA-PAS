@@ -25,6 +25,9 @@ Functions:
 - skew: Return the skewness of the Series.
 - kurt: Return the excess kurtosis of the Series.
 - modus: Return the mode(s) of the Series.
+- factor: Mimics R's factor() function.
+- sort: Sort the Series.
+- poly_data: Generate frequency polygon data.
 """
 
 
@@ -52,7 +55,7 @@ def max(data: pd.Series) -> float:
 
 def _pretty_breaks(data: pd.Series, breaks: int = 6) -> np.ndarray:
     """Create pretty bin edges like R's hist() default.
-    
+
     Creates approximately 'breaks' number of bins with nice round step sizes.
     Extends range slightly to include all data with round boundaries.
 
@@ -67,20 +70,20 @@ def _pretty_breaks(data: pd.Series, breaks: int = 6) -> np.ndarray:
 
     # Calculate the range
     range_size = data_max - data_min
-    
+
     # If range is 0, return simple breaks
     if range_size == 0:
         return np.array([data_min - 0.5, data_min + 0.5])
-    
+
     # Calculate target step size to get approximately 'breaks' bins
     target_step = range_size / breaks
-    
+
     # Find the magnitude (power of 10)
     magnitude = 10 ** np.floor(np.log10(target_step))
-    
+
     # Normalize to range [1, 10)
     normalized = target_step / magnitude
-    
+
     # Round to nice number - now including 2.5 and expanded options
     if normalized <= 1.5:
         nice_step = 1 * magnitude
@@ -92,14 +95,14 @@ def _pretty_breaks(data: pd.Series, breaks: int = 6) -> np.ndarray:
         nice_step = 5 * magnitude
     else:
         nice_step = 10 * magnitude
-    
+
     # Find nice start and end points that encompass the data
     start = np.floor(data_min / nice_step) * nice_step
     end = np.ceil(data_max / nice_step) * nice_step
-    
+
     # Generate breaks
     breaks_array = np.arange(start, end + nice_step / 2, nice_step)
-    
+
     return breaks_array
 
 
@@ -199,23 +202,6 @@ def mean(data: pd.Series) -> float:
     return float(clean_data.mean())
 
 
-def summary(data: pd.Series) -> pd.Series:
-    """Return a summary of statistics for the Series."""
-    clean_data = clean_series(data)
-    summary_stats = {
-        "min": clean_data.min(),
-        "Q1": quantile(clean_data, 0.25),
-        "median": clean_data.median(),
-        "mean": clean_data.mean(),
-        "Q3": quantile(clean_data, 0.75),
-        "max": clean_data.max(),
-        "std": clean_data.std(),
-        "var": clean_data.var(),
-        "count": clean_data.count(),
-    }
-    return pd.Series(summary_stats)
-
-
 def var(data: pd.Series) -> float:
     """Return the variance of the Series."""
     clean_data = clean_series(data)
@@ -262,6 +248,28 @@ def coef_var(data: pd.Series) -> float:
         return float("nan")
     cv = std_dev / mean_value
     return float(cv)
+
+
+def summary(data: pd.Series) -> pd.Series:
+    """Return a summary of statistics for the Series."""
+    clean_data = clean_series(data)
+    summary_stats = {
+        "min": clean_data.min(),
+        "Q1": quantile(clean_data, 0.25),
+        "median": clean_data.median(),
+        "mean": clean_data.mean(),
+        "Q3": quantile(clean_data, 0.75),
+        "max": clean_data.max(),
+        "std": clean_data.std(),
+        "var": clean_data.var(),
+        "IQR": IQR(clean_data),
+        "MAD": MAD(clean_data),
+        "skew": skew(clean_data),
+        "kurt": kurt(clean_data),
+        "CoefVar": coef_var(clean_data),
+        "count": clean_data.count(),
+    }
+    return pd.Series(summary_stats)
 
 
 def scale(data: pd.Series) -> Tuple[pd.Series, float, float]:
@@ -395,3 +403,31 @@ def factor(
     # Convert to explicit categorical type with specific order
     cat_array = pd.Categorical(new_s, categories=labels, ordered=ordered)
     return pd.Series(cat_array)
+
+
+def sort(data: pd.Series, ascending: bool = True) -> pd.Series:
+    """Sort the Series."""
+    clean_data = clean_series(data)
+    return clean_data.sort_values(ascending=ascending).reset_index(drop=True)
+
+
+def poly_data(labels: pd.Series, values: pd.Series) -> pd.DataFrame:
+    """Generate frequency polygon data.
+
+    Args:
+        labels: Series of x values (bin centers)
+        values: Series of y values (frequencies)
+
+    Returns:
+        pd.DataFrame: DataFrame with 'x' and 'y' columns for frequency polygon.
+    """
+    x_min, x_max = min(labels), max(labels)
+
+    bins = list(range(int(x_min), int(x_max) + 1))
+    data = pd.Series(None, index=bins, dtype=object)
+
+    for k in values.index:
+        data[k] = values[k]
+
+    frame = pd.DataFrame({"labels": data.index, "values": data.values})
+    return frame

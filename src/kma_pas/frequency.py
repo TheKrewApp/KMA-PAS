@@ -1,4 +1,8 @@
 import pandas as pd
+from typing import List
+
+from kma_pas.table import cbind, prop_table, table
+from kma_pas.utilities import hist
 
 """
 Module to analyze the frequency of elements in a list.
@@ -8,44 +12,98 @@ functions:
 - freq_rel: Calculate relative frequency of elements.
 - freq_cum_abs: Calculate cumulative absolute frequency of elements.
 - freq_cum_rel: Calculate cumulative relative frequency of elements.
+- freq_dist: Generate a frequency distribution table.
+- freq_dist_grouped: Generate a frequency distribution table with grouping.
 """
 
 
-def freq_abs(data: pd.Series, dropna: bool = False) -> pd.Series:
+def freq_abs(data: pd.Series) -> pd.Series:
     """Calculate absolute frequency of elements in the list."""
-    return data.value_counts(sort=False, dropna=dropna).sort_index()
+    return table(data)
 
 
-def freq_rel(
-    data: pd.Series, round: int = 2, percentile: bool = True, dropna: bool = False
-) -> pd.Series:
+def freq_rel(data: pd.Series, decimal: int = 2, percentile: bool = True) -> pd.Series:
     """Calculate relative frequency of elements in the list."""
+    rc = table(data) / table(data).sum()
     if percentile:
-        counts = data.value_counts(normalize=True, dropna=dropna).sort_index() * 100
-    else:
-        counts = data.value_counts(normalize=True, dropna=dropna).sort_index()
-    return counts.round(round)
+        rc = rc * 100
+    if decimal is not None:
+        rc = rc.round(decimal)
+    return rc
 
 
-def freq_cum_abs(data: pd.Series, dropna: bool = False) -> pd.Series:
+def freq_cum_abs(data: pd.Series) -> pd.Series:
     """Calculate cumulative absolute frequency of elements in the list."""
-    abs_freq = freq_abs(data, dropna=dropna)
-    cum_freq = pd.Series(dtype=int)
-    cumulative = 0
-    for k in abs_freq.keys():
-        cumulative += abs_freq[k]
-        cum_freq[k] = cumulative
-    return cum_freq
+    return table(data).cumsum()
 
 
 def freq_cum_rel(
-    data: pd.Series, round: int = 2, percentile: bool = True, dropna: bool = False
+    data: pd.Series, decimal: int = 2, percentile: bool = True
 ) -> pd.Series:
     """Calculate cumulative relative frequency of elements in the list."""
-    rel_freq = freq_rel(data, round=round, percentile=percentile, dropna=dropna)
-    cum_freq_rel = pd.Series(dtype=float)
-    cumulative = 0.0
-    for k in rel_freq.keys():
-        cumulative += rel_freq[k]
-        cum_freq_rel[k] = cumulative
-    return cum_freq_rel
+    rel_freq = freq_rel(data, decimal=decimal, percentile=percentile)
+    return rel_freq.cumsum()
+
+
+def freq_dist(
+    data: pd.Series,
+    labels: List[str] = ["n(i)", "N(i)", "f(i)", "F(i)"],
+    decimal: int | None = None,
+    percentile=False,
+) -> pd.DataFrame:
+    """Generate a frequency distribution table."""
+
+    ac = table(data)
+    kac = ac.cumsum()
+    rc = prop_table(data, decimal=decimal, percentile=percentile)
+    krc = rc.cumsum()
+
+    freq_table = cbind(
+        [
+            (labels[0], ac),
+            (labels[1], kac),
+            (labels[2], rc),
+            (labels[3], krc),
+        ]
+    )
+
+    return freq_table
+
+
+def freq_dist_grouped(
+    data: pd.Series,
+    labels: List[str] = ["n(i)", "N(i)", "f(i)", "F(i)"],
+    decimal: int | None = None,
+    percentile=False,
+) -> pd.DataFrame:
+    """Generate a frequency distribution table with grouping."""
+
+    counts, breaks = hist(data)
+
+    created_bins = []
+    for i in range(len(breaks) - 1):
+        created_bins.append(f"({breaks[i]}, {breaks[i+1]}]")
+
+    ac = pd.Series(counts, index=created_bins)
+    kac = ac.cumsum()
+    rc = ac / ac.sum()
+    krc = rc.cumsum()
+
+    if percentile:
+        rc = (rc * 100).round(decimal) if decimal is not None else rc * 100
+        krc = (krc * 100).round(decimal) if decimal is not None else krc * 100
+
+    if decimal is not None:
+        rc = rc.round(decimal)
+        krc = krc.round(decimal)
+
+    freq_table = cbind(
+        [
+            (labels[0], ac),
+            (labels[1], kac),
+            (labels[2], rc),
+            (labels[3], krc),
+        ]
+    )
+
+    return freq_table

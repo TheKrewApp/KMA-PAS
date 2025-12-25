@@ -10,7 +10,7 @@
   * [plot\_scatter](#kma_pas.graphs.plot_scatter)
   * [plot\_box](#kma_pas.graphs.plot_box)
   * [plot\_distribution](#kma_pas.graphs.plot_distribution)
-  * [plot\_frequency\_polygon](#kma_pas.graphs.plot_frequency_polygon)
+  * [plot\_poly](#kma_pas.graphs.plot_poly)
 
 <a id="kma_pas.graphs"></a>
 
@@ -173,7 +173,8 @@ def plot_box(ax: Axes,
              facecolor: str = "yellow",
              facecolors: List[str] = [],
              edgecolor: str = "orange",
-             labels: List[str] = [])
+             labels: List[str] = [],
+             show_desc: bool = False)
 ```
 
 Create a box plot.
@@ -189,6 +190,7 @@ Create a box plot.
 - `facecolors` - List of face colors for each box plot (when data is a list/DataFrame)
 - `edgecolor` - Edge color for boxes
 - `labels` - Labels for each box plot (when data is a list)
+- `show_desc` - Show descriptive statistics (min, Q1, median, Q3, max) on the plot
 
 <a id="kma_pas.graphs.plot_distribution"></a>
 
@@ -207,20 +209,20 @@ def plot_distribution(ax: Axes,
 
 Create a distribution plot.
 
-<a id="kma_pas.graphs.plot_frequency_polygon"></a>
+<a id="kma_pas.graphs.plot_poly"></a>
 
-#### plot\_frequency\_polygon
+#### plot\_poly
 
 ```python
-def plot_frequency_polygon(ax: Axes,
-                           labels: Sequence[Union[str, int]],
-                           values: pd.Series | Sequence[Union[int, float]],
-                           title: str = "",
-                           xlabel: str = "",
-                           ylabel: str = "",
-                           color: str = "blue",
-                           stem_color: str = "black",
-                           marker: str = " ")
+def plot_poly(ax: Axes,
+              labels: Sequence[Union[str, int]],
+              values: pd.Series | Sequence[Union[int, float]],
+              title: str = "",
+              xlabel: str = "",
+              ylabel: str = "",
+              color: str = "blue",
+              stem_color: str = "black",
+              marker: str = " ")
 ```
 
 Create a frequency polygon.
