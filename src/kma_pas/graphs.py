@@ -6,6 +6,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 from kma_pas.internal import clean_series
+from kma_pas.utilities import hist
 
 """
 Module to create common types of graphs using pandas and matplotlib.
@@ -23,8 +24,8 @@ functions:
 
 
 def setup_plots(
-    nrows: int = 2,
-    ncols: int = 3,
+    nrows: int = 1,
+    ncols: int = 1,
     figsize: Tuple[int, int] = (10, 6),
     maximize: bool = True,
 ) -> Tuple[Figure, Tuple]:
@@ -191,89 +192,55 @@ def plot_pie(
 
 def plot_hist(
     ax: Axes,
-    values: List[Union[int, float]] | pd.Series | pd.DataFrame | None = None,
-    bins: int | Sequence[float] = 5,
+    values: pd.Series,
     title: str = "",
     xlabel: str = "",
     ylabel: str = "Frequency",
     color: str | None = None,
-    colors: List[str] = [],
     edgecolor: str = "black",
-    stacked: bool = False,
     alpha: float = 0.7,
-    counts: "np.ndarray | None" = None,
+    breaks: int = 6,
+    break_type: str = "pretty",
 ):
     """Create a histogram.
 
     Args:
         ax: Matplotlib axes to plot on
-        values: Single series/list or DataFrame for raw data (or None if using counts)
-        bins: Number of bins or bin edges
+        values: Single series/list or DataFrame for raw data
+        breaks: Number of bins/subsections (default 6)
+        break_type: Binning method - "auto", "sturges", "fd", "doane", "scott", "rice", "sqrt", "uniform", "pretty" (default "pretty")
         title: Plot title
         xlabel: X-axis label
         ylabel: Y-axis label
         color: Color for single histogram
-        colors: List of colors for multiple histograms (when data is DataFrame)
         edgecolor: Edge color for bars
-        stacked: Stack histograms (only with DataFrame)
         alpha: Transparency level
-        counts: Pre-calculated counts from hist() - if provided, bins must be bin edges
     """
-    # If counts are provided, plot them directly as bars
-    if counts is not None:
-        if not isinstance(bins, (list, np.ndarray, tuple)):
-            raise ValueError("When counts are provided, bins must be an array of bin edges")
-        
-        bin_edges = np.array(bins)
-        hist_color = color if color else "lightblue"
-        
-        # Plot bars using bin edges
-        ax.bar(
-            bin_edges[:-1],
-            counts,
-            width=np.diff(bin_edges),
-            align='edge',
-            color=hist_color,
-            edgecolor=edgecolor,
-            alpha=alpha,
-        )
-        ax.set_title(title)
-        ax.set_xlabel(xlabel)
-        ax.set_ylabel(ylabel)
-        return
-    
-    # Original histogram from raw data
     if values is None:
-        raise ValueError("Either values or counts must be provided")
-    
-    if isinstance(values, pd.DataFrame):
-        # Multiple overlapping or stacked histograms
-        values.plot(
-            kind="hist",
-            ax=ax,
-            bins=bins,
-            color=colors if colors and len(colors) > 0 else None,
-            edgecolor=edgecolor,
-            stacked=stacked,
-            alpha=alpha,
-        )
-    else:
-        # Single histogram
-        clean_data = clean_series(values)
-        # Use color if provided, otherwise default to lightblue
-        hist_color = color if color is not None else "lightblue"
-        clean_data.plot(
-            kind="hist",
-            ax=ax,
-            bins=bins,
-            color=hist_color,
-            edgecolor=edgecolor,
-            alpha=alpha,
-        )
+        raise ValueError("Values must be provided for histogram plotting")
 
+    counts, bin_edges = hist(values, breaks=breaks, break_type=break_type)
+
+    if not isinstance(bin_edges, (list, np.ndarray, tuple)):
+        raise ValueError("When counts are provided, bins must be an array of bin edges")
+
+    edges_array = np.array(bin_edges)
+    hist_color = color if color else "lightblue"
+
+    # Plot bars using bin edges
+    ax.bar(
+        edges_array[:-1],
+        counts,
+        width=np.diff(edges_array),
+        align="edge",
+        color=hist_color,
+        edgecolor=edgecolor,
+        alpha=alpha,
+    )
     ax.set_title(title)
     ax.set_xlabel(xlabel)
     ax.set_ylabel(ylabel)
+    return
 
 
 def plot_line(

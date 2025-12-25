@@ -1,4 +1,4 @@
-from typing import List, Literal, Tuple, Optional, Union, Any
+from typing import List, Literal, Tuple, Optional, Union, Any, Callable
 import pandas as pd
 import numpy as np
 
@@ -13,6 +13,7 @@ Functions:
 - droplevels: Drop selected levels from a categorical Series. If not selected drop unused levels from all.
 - crosstab: Create contingency tables for categorical data.
 - pivot: Pivot continuous data by groups for plotting.
+- tapply: Apply a function to data grouped by an index (like R's tapply()).
 """
 
 
@@ -171,3 +172,62 @@ def pivot(
     
     # Create DataFrame - pandas will automatically align and pad with NaN
     return pd.DataFrame(grouped_dict)
+
+
+def tapply(
+    data: pd.Series,
+    index: pd.Series,
+    func: Union[Callable, str],
+    **kwargs: Any,
+) -> pd.Series:
+    """
+    Apply a function to data grouped by an index (like R's tapply()).
+    
+    Usage:
+        tapply(cena, puvod, summary)      -> Summary statistics by puvod
+        tapply(values, groups, np.mean)   -> Mean values by groups
+        tapply(values, groups, 'sum')     -> Sum values by groups
+    
+    Args:
+        data: The data to apply the function to (numeric values)
+        index: Grouping variable (categorical/factor)
+        func: Function to apply to each group. Can be:
+              - Callable (e.g., np.mean, summary, custom function)
+              - String name of pandas aggregation (e.g., 'mean', 'sum', 'count')
+        **kwargs: Additional arguments passed to the function
+    
+    Returns:
+        pd.Series or pd.DataFrame: Results indexed by unique values of index
+        
+    Examples:
+        >>> prices = pd.Series([100, 150, 120, 200, 180, 90])
+        >>> origin = pd.Series(['US', 'EU', 'US', 'EU', 'EU', 'US'])
+        >>> tapply(prices, origin, np.mean)
+        origin
+        EU     176.666667
+        US     103.333333
+        dtype: float64
+        
+        >>> from kma_pas.utilities import summary
+        >>> tapply(prices, origin, summary)
+        # Returns summary statistics for each group
+    """
+    # Ensure inputs are Series
+    if not isinstance(data, pd.Series):
+        data = pd.Series(data)
+    if not isinstance(index, pd.Series):
+        index = pd.Series(index)
+    
+    # Group data by index
+    grouped = data.groupby(index, observed=True)
+    
+    # Apply function
+    if isinstance(func, str):
+        # Use pandas built-in aggregation
+        result = grouped.agg(func, **kwargs)
+    else:
+        # Use custom function
+        result = grouped.apply(func, **kwargs)
+    
+    return result
+

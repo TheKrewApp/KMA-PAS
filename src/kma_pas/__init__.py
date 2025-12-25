@@ -33,5 +33,5 @@ from .utilities import (
     modus,
     hist,
 )
-from .table import unique, table, prop_table, cbind, droplevels, pivot
+from .table import unique, table, prop_table, cbind, droplevels, pivot, tapply
 from .internal import clean_series

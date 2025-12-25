@@ -98,7 +98,7 @@ def test_plot_hist_basic():
     """Test plot_hist with basic data."""
     fig, ax = plt.subplots(1, 1)
     data = pd.Series([1, 2, 2, 3, 3, 3, 4, 4, 5])
-    plot_hist(ax, data, bins=5, title="Test Histogram", xlabel="Value")
+    plot_hist(ax, data, breaks=5, title="Test Histogram", xlabel="Value")
     assert ax.get_title() == "Test Histogram"
     assert ax.get_xlabel() == "Value"
     plt.close(fig)
@@ -108,15 +108,15 @@ def test_plot_hist_with_na():
     """Test plot_hist with NA values."""
     fig, ax = plt.subplots(1, 1)
     data = pd.Series([1, np.nan, 2, 3, np.nan, 4])
-    plot_hist(ax, data, bins=3)
+    plot_hist(ax, data, breaks=3)
     plt.close(fig)
 
 
-def test_plot_hist_custom_bins():
-    """Test plot_hist with custom bin edges."""
+def test_plot_hist_custom_breaks():
+    """Test plot_hist with custom break_type."""
     fig, ax = plt.subplots(1, 1)
     data = pd.Series([1, 2, 3, 4, 5, 6])
-    plot_hist(ax, data, bins=[1, 3, 5, 7])
+    plot_hist(ax, data, breaks=4, break_type="sturges")
     plt.close(fig)
 
 

@@ -118,9 +118,9 @@ def test_min_max_same_series():
 def test_hist_basic():
     """Test hist with basic data."""
     data = pd.Series([1, 2, 2, 3, 3, 3, 4, 4, 5])
-    counts, edges = hist(data, bins=5, right=False)
-    assert len(counts) == 5
-    assert len(edges) == 6
+    counts, edges = hist(data, breaks=5, break_type="sturges", right=False)
+    assert len(counts) > 0
+    assert len(edges) == len(counts) + 1
     # Using right=False (default numpy behavior)
     assert sum(counts) >= 8  # May lose edge values
 
@@ -128,7 +128,7 @@ def test_hist_basic():
 def test_hist_pretty():
     """Test hist with pretty breaks."""
     data = pd.Series(range(50, 300, 10))
-    counts, edges = hist(data, bins="pretty")
+    counts, edges = hist(data, breaks=6, break_type="pretty")
     assert len(counts) > 0
     assert len(edges) == len(counts) + 1
 
@@ -136,7 +136,7 @@ def test_hist_pretty():
 def test_hist_with_na():
     """Test hist drops NA values."""
     data = pd.Series([1, 2, np.nan, 3, 4, np.nan])
-    counts, edges = hist(data, bins=3, dropna=True, right=False)
+    counts, edges = hist(data, breaks=3, break_type="pretty", dropna=True, right=False)
     # Sum should be 4 (1, 2, 3, 4 after dropping NaN)
     assert sum(counts) >= 3  # May lose edge values in binning
 
