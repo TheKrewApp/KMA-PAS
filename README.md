@@ -35,9 +35,21 @@ poetry self add poetry-plugin-shell
 
 ### Windows
 
+**Install Poetry**
+
 ```powershell
 (Invoke-WebRequest -Uri https://install.python-poetry.org -UseBasicParsing).Content | py -
 ```
+
+**Add Poetry to PATH**
+
+```powershell
+$env:Path += ";$env:USERPROFILE\.poetry\bin"
+```
+
+**Restart your terminal to apply changes.**
+
+**Install shell plugin**
 
 ```bash
 poetry self add poetry-plugin-shell
@@ -47,10 +59,16 @@ poetry self add poetry-plugin-shell
 
 Clone the repository and install dependencies:
 
-**Clone repository**
+**Clone repository** (using SSH)
 
 ```bash
 git clone git@gitlab.com:The-Krew/ujep/KMA-PAS.git
+```
+
+**Clone repository** (using HTTPS)
+
+```bash
+git clone https://gitlab.com/The-Krew/ujep/KMA-PAS.git
 ```
 
 **Change directory**
@@ -65,12 +83,6 @@ cd KMA-PAS
 poetry install
 ```
 
-**Verify installation**
-
-```bash
-poetry check
-```
-
 ## Development Environment
 
 ### Non Jupyter notebook
@@ -79,7 +91,8 @@ poetry check
 
 > [!NOTE]
 > It is recommended that you use git bash.
-> **Activate shell**
+
+**Activate shell**
 
 ```bash
 poetry shell
