@@ -1,7 +1,7 @@
 import subprocess
 
 # CONSTANTS
-FILE_NAME_TEMPLATE = "docs/kam_pas."
+FILE_NAME_TEMPLATE = "docs/kma_pas."
 FILE_EXTENSION = ".md"
 
 
