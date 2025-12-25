@@ -14,12 +14,12 @@ Module to create common types of graphs using pandas and matplotlib.
 functions:
 - plot_bar: Create a bar graph (supports grouped/stacked with DataFrame input).
 - plot_pie: Create a pie chart.
-- plot_histogram: Create a histogram (supports multiple series with DataFrame).
+- plot_hist: Create a histogram (supports multiple series with DataFrame).
 - plot_line: Create a line graph.
 - plot_scatter: Create a scatter plot.
 - plot_box: Create a box plot (single or multiple, accepts DataFrame from pivot).
 - plot_distribution: Create a distribution plot.
-- plot_frequency_polygon: Create a frequency polygon.
+- plot_poly: Create a frequency polygon.
 """
 
 
@@ -396,7 +396,7 @@ def plot_distribution(
     ax.set_ylabel(ylabel)
 
 
-def plot_frequency_polygon(
+def plot_poly(
     ax: Axes,
     labels: Sequence[Union[str, int]],
     values: pd.Series | Sequence[Union[int, float]],

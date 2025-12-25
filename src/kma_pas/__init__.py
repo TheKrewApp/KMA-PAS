@@ -12,7 +12,7 @@ from .graphs import (
     plot_distribution,
     setup_plots,
     show_plots,
-    plot_frequency_polygon,
+    plot_poly,
 )
 from .utilities import (
     min,

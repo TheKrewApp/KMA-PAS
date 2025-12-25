@@ -12,7 +12,7 @@ from kma_pas.graphs import (
     plot_scatter,
     plot_box,
     plot_distribution,
-    plot_frequency_polygon,
+    plot_poly,
 )
 
 matplotlib.use("Agg")
@@ -192,33 +192,29 @@ def test_plot_distribution_custom_params():
     plt.close(fig)
 
 
-def test_plot_frequency_polygon_basic():
+def test_plot_poly_basic():
     """Test plot_frequency_polygon with basic data."""
     fig, ax = plt.subplots(1, 1)
     labels = ["A", "B", "C", "D"]
     values = pd.Series([10, 20, 15, 25])
-    plot_frequency_polygon(
-        ax, labels, values, title="Test Polygon", xlabel="X", ylabel="Y"
-    )
+    plot_poly(ax, labels, values, title="Test Polygon", xlabel="X", ylabel="Y")
     assert ax.get_title() == "Test Polygon"
     plt.close(fig)
 
 
-def test_plot_frequency_polygon_with_na():
+def test_plot_poly_with_na():
     """Test plot_frequency_polygon with NA values."""
     fig, ax = plt.subplots(1, 1)
     labels = ["A", "B", "C"]
     values = pd.Series([10, np.nan, 15])
-    plot_frequency_polygon(ax, labels, values)
+    plot_poly(ax, labels, values)
     plt.close(fig)
 
 
-def test_plot_frequency_polygon_custom_style():
+def test_plot_poly_custom_style():
     """Test plot_frequency_polygon with custom style."""
     fig, ax = plt.subplots(1, 1)
     labels = [1, 2, 3]
     values = pd.Series([5, 10, 5])
-    plot_frequency_polygon(
-        ax, labels, values, color="red", stem_color="blue", marker="o"
-    )
+    plot_poly(ax, labels, values, color="red", stem_color="blue", marker="o")
     plt.close(fig)

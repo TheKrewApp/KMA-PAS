@@ -25,6 +25,7 @@ Functions:
 - skew: Return the skewness of the Series.
 - kurt: Return the excess kurtosis of the Series.
 - modus: Return the mode(s) of the Series.
+- sort: Sort the Series.
 """
 
 
@@ -52,7 +53,7 @@ def max(data: pd.Series) -> float:
 
 def _pretty_breaks(data: pd.Series, breaks: int = 6) -> np.ndarray:
     """Create pretty bin edges like R's hist() default.
-    
+
     Creates approximately 'breaks' number of bins with nice round step sizes.
     Extends range slightly to include all data with round boundaries.
 
@@ -67,20 +68,20 @@ def _pretty_breaks(data: pd.Series, breaks: int = 6) -> np.ndarray:
 
     # Calculate the range
     range_size = data_max - data_min
-    
+
     # If range is 0, return simple breaks
     if range_size == 0:
         return np.array([data_min - 0.5, data_min + 0.5])
-    
+
     # Calculate target step size to get approximately 'breaks' bins
     target_step = range_size / breaks
-    
+
     # Find the magnitude (power of 10)
     magnitude = 10 ** np.floor(np.log10(target_step))
-    
+
     # Normalize to range [1, 10)
     normalized = target_step / magnitude
-    
+
     # Round to nice number - now including 2.5 and expanded options
     if normalized <= 1.5:
         nice_step = 1 * magnitude
@@ -92,14 +93,14 @@ def _pretty_breaks(data: pd.Series, breaks: int = 6) -> np.ndarray:
         nice_step = 5 * magnitude
     else:
         nice_step = 10 * magnitude
-    
+
     # Find nice start and end points that encompass the data
     start = np.floor(data_min / nice_step) * nice_step
     end = np.ceil(data_max / nice_step) * nice_step
-    
+
     # Generate breaks
     breaks_array = np.arange(start, end + nice_step / 2, nice_step)
-    
+
     return breaks_array
 
 
@@ -395,3 +396,9 @@ def factor(
     # Convert to explicit categorical type with specific order
     cat_array = pd.Categorical(new_s, categories=labels, ordered=ordered)
     return pd.Series(cat_array)
+
+
+def sort(data: pd.Series, ascending: bool = True) -> pd.Series:
+    """Sort the Series."""
+    clean_data = clean_series(data)
+    return clean_data.sort_values(ascending=ascending).reset_index(drop=True)
