@@ -297,6 +297,7 @@ def plot_box(
     facecolors: List[str] = [],
     edgecolor: str = "orange",
     labels: List[str] = [],
+    show_desc: bool = False,
 ):
     """Create a box plot.
 
@@ -310,6 +311,7 @@ def plot_box(
         facecolors: List of face colors for each box plot (when data is a list/DataFrame)
         edgecolor: Edge color for boxes
         labels: Labels for each box plot (when data is a list)
+        show_desc: Show descriptive statistics (min, Q1, median, Q3, max) on the plot
     """
     # Handle DataFrame directly (e.g., from pivot)
     if isinstance(data, pd.DataFrame):
@@ -324,6 +326,23 @@ def plot_box(
             for patch in ax.artists:
                 patch.set_facecolor(facecolor)
                 patch.set_edgecolor(edgecolor)
+        
+        # Show descriptive stats for DataFrame
+        if show_desc:
+            for i, col in enumerate(data.columns):
+                col_data = data[col].dropna()
+                if len(col_data) > 0:
+                    stats = {
+                        'min': col_data.min(),
+                        'Q1': col_data.quantile(0.25),
+                        'median': col_data.median(),
+                        'Q3': col_data.quantile(0.75),
+                        'max': col_data.max()
+                    }
+                    x_pos = i + 1
+                    for stat_name, stat_val in stats.items():
+                        ax.text(x_pos + 0.15, stat_val, stat_name, 
+                               fontsize=8, va='center')
 
     # Handle single series vs multiple series
     elif isinstance(data, pd.Series) or (
@@ -340,6 +359,20 @@ def plot_box(
             "caps": edgecolor,
         }
         df.plot(kind="box", ax=ax, whis=range, color=color_dict, patch_artist=True)
+        
+        # Show descriptive stats for single series
+        if show_desc:
+            stats = {
+                'min': clean_data.min(),
+                'Q1': clean_data.quantile(0.25),
+                'median': clean_data.median(),
+                'Q3': clean_data.quantile(0.75),
+                'max': clean_data.max()
+            }
+            x_pos = 1
+            for stat_name, stat_val in stats.items():
+                ax.text(x_pos + 0.15, stat_val, stat_name, 
+                       fontsize=8, va='center')
     else:
         # Multiple box plots from list of Series
         clean_data_dict = {
@@ -367,6 +400,23 @@ def plot_box(
             for patch in ax.artists:
                 patch.set_facecolor(facecolor)
                 patch.set_edgecolor(edgecolor)
+        
+        # Show descriptive stats for multiple series
+        if show_desc:
+            for i, col in enumerate(df.columns):
+                col_data = df[col].dropna()
+                if len(col_data) > 0:
+                    stats = {
+                        'min': col_data.min(),
+                        'Q1': col_data.quantile(0.25),
+                        'median': col_data.median(),
+                        'Q3': col_data.quantile(0.75),
+                        'max': col_data.max()
+                    }
+                    x_pos = i + 1
+                    for stat_name, stat_val in stats.items():
+                        ax.text(x_pos + 0.15, stat_val, stat_name, 
+                               fontsize=8, va='center')
 
     ax.set_title(title)
     ax.set_ylabel(ylabel)
@@ -408,29 +458,52 @@ def plot_poly(
     marker: str = " ",
 ):
     """Create a frequency polygon."""
-    # Convert to lists and filter together
+    # Convert to lists
     if isinstance(values, pd.Series):
         values_list = values.tolist()
     else:
         values_list = list(values)
 
     labels_list = list(labels)
-
-    # Filter out None/NA from both simultaneously
-    clean_pairs = [(l, v) for l, v in zip(labels_list, values_list) if pd.notna(v)]
-
-    if not clean_pairs:
-        # No valid data to plot
+    
+    # Convert labels to strings
+    str_labels = [str(x) if pd.notna(x) else "NA" for x in labels_list]
+    
+    # Check if there's any valid data
+    if all(pd.isna(v) for v in values_list):
         ax.text(0.5, 0.5, "No data", ha="center", va="center", transform=ax.transAxes)
         return
-
-    clean_labels, clean_values = zip(*clean_pairs)
-    clean_labels = [str(x) if pd.notna(x) else "NA" for x in clean_labels]
-
-    # Use pandas plot method for line plot
-    df = pd.Series(clean_values, index=clean_labels)
-    df.plot(kind="line", ax=ax, color=color, marker=marker)
-    ax.stem(clean_labels, clean_values, linefmt=stem_color, markerfmt=" ", basefmt=" ")
+    
+    # Create numeric x positions for all labels
+    x_positions = np.arange(len(values_list))
+    
+    # Get only non-None values and their positions for line plotting
+    valid_indices = [i for i, v in enumerate(values_list) if pd.notna(v)]
+    valid_x = [x_positions[i] for i in valid_indices]
+    valid_y = [values_list[i] for i in valid_indices]
+    
+    # Plot line connecting only non-None values
+    if valid_x:
+        ax.plot(valid_x, valid_y, color=color, marker=marker)
+    
+    # Plot stems only for non-None values
+    if valid_x:
+        ax.stem(valid_x, valid_y, linefmt=stem_color, markerfmt=" ", basefmt=" ")
+    
+    # Show min, max, and evenly spaced labels in between
+    n_labels = len(str_labels)
+    if n_labels <= 10:
+        tick_positions = range(n_labels)
+    else:
+        # Determine number of intermediate ticks (excluding min and max)
+        n_ticks = min(8, n_labels - 2)  # Up to 8 intermediate ticks
+        step = (n_labels - 1) / (n_ticks + 1)
+        tick_positions = [0] + [int(round(i * step)) for i in range(1, n_ticks + 1)] + [n_labels - 1]
+        # Remove duplicates and sort
+        tick_positions = sorted(set(tick_positions))
+    
+    ax.set_xticks(tick_positions)
+    ax.set_xticklabels([str_labels[i] for i in tick_positions])
     ax.set_title(title)
     ax.set_xlabel(xlabel)
     ax.set_ylabel(ylabel)
