@@ -1,16 +1,37 @@
+# pydocs-markdown.yml
 loaders:
   - type: python
     search_path: [src]
-    modules:
-      - kma_pas.io
-      - kma_pas.frequency
-      - kma_pas.utilities
-      - kma_pas.table
-      - kma_pas.graphs
 
 renderer:
   type: markdown
   render_toc: true
   descriptive_class_title: false
   render_module_header: true
-  filename: docs/API.md
+
+  # Use pages to define multiple output files
+  pages:
+    - title: IO Module
+      name: io
+      source: kma_pas.io
+      filename: docs/API_IO.md
+
+    - title: Frequency Module
+      name: frequency
+      source: kma_pas.frequency
+      filename: docs/API_Frequency.md
+
+    - title: Utilities Module
+      name: utilities
+      source: kma_pas.utilities
+      filename: docs/API_Utilities.md
+
+    - title: Table Module
+      name: table
+      source: kma_pas.table
+      filename: docs/API_Table.md
+
+    - title: Graphs Module
+      name: graphs
+      source: kma_pas.graphs
+      filename: docs/API_Graphs.md
