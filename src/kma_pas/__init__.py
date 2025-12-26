@@ -15,6 +15,11 @@ from .graphs import (
     plot_poly,
 )
 from .utilities import (
+    hist,
+    factor,
+    poly_data,
+)
+from .descriptive import (
     min,
     max,
     mean,
@@ -31,7 +36,6 @@ from .utilities import (
     coef_var,
     scale,
     modus,
-    hist,
 )
 from .table import unique, table, prop_table, cbind, droplevels, pivot, tapply
 from .internal import clean_series

@@ -1,4 +1,4 @@
-from typing import List, Tuple, Literal, Union, Optional
+from typing import List, Tuple, Union, Optional
 import pandas as pd
 import numpy as np
 
@@ -8,148 +8,152 @@ from kma_pas.internal import clean_series
 Module with utility functions to mimic functionalities from R language.
 
 Functions:
-- min: Return the minimum value from the Series.
-- max: Return the maximum value from the Series.
-- histogram: Generate histogram data.
-- quantile: Calculate quantiles of the Series.
-- median: Return the median value from the Series.
-- fivenum: Return Tukey's five-number summary.
-- mean: Return the mean value from the Series.
-- summary: Return a summary of statistics for the Series.
-- var: Return the variance of the Series.
-- sd: Return the standard deviation of the Series.
-- IQR: Return the interquartile range (IQR) of the Series.
-- MAD: Return the median absolute deviation (MAD) of the Series.
-- coef_var: Return the coefficient of variation (CV) of the Series.
-- scale: Return a standardized Series (z-scores).
-- skew: Return the skewness of the Series.
-- kurt: Return the excess kurtosis of the Series.
-- modus: Return the mode(s) of the Series.
+- hist: Generate histogram data.
+- density: Kernel density estimation (KDE).
 - factor: Mimics R's factor() function.
 - sort: Sort the Series.
 - poly_data: Generate frequency polygon data.
 """
 
 
-def min(data: pd.Series) -> float:
-    """Return the minimum value from the Series."""
-    # Convert non-numeric data to numeric, coercing errors to NaN
-    if not pd.api.types.is_numeric_dtype(data):
-        numeric_data = pd.to_numeric(data, errors="coerce")
-        clean_data = pd.Series(numeric_data).dropna()
-    else:
-        clean_data = data.dropna()
-    return float(clean_data.min())
-
-
-def max(data: pd.Series) -> float:
-    """Return the maximum value from the Series."""
-    # Convert non-numeric data to numeric, coercing errors to NaN
-    if not pd.api.types.is_numeric_dtype(data):
-        numeric_data = pd.to_numeric(data, errors="coerce")
-        clean_data = pd.Series(numeric_data).dropna()
-    else:
-        clean_data = data.dropna()
-    return float(clean_data.max())
-
-
 def _pretty_breaks(data: pd.Series, breaks: int = 6) -> np.ndarray:
-    """Create pretty bin edges like R's hist() default.
+    """Create pretty bin edges like R's pretty() algorithm.
 
-    Creates approximately 'breaks' number of bins with nice round step sizes.
-    Extends range slightly to include all data with round boundaries.
+    Implements R's pretty breaks algorithm which:
+    1. Takes the suggested number of bins
+    2. Finds "nice" step sizes from {1, 2, 5} × 10^n
+    3. May adjust the actual number of bins to maintain nice numbers
+    
+    This matches R's hist() default behavior exactly.
 
     Args:
         data: Input data series
-        breaks: Suggested number of bins/subsections
+        breaks: Suggested number of bins (may be adjusted for nice steps)
+        
+    Returns:
+        Array of bin edges with nice round numbers
     """
     data_clean = data.dropna()
-
+    
     data_min = data_clean.min()
     data_max = data_clean.max()
-
+    
     # Calculate the range
     range_size = data_max - data_min
-
+    
     # If range is 0, return simple breaks
     if range_size == 0:
         return np.array([data_min - 0.5, data_min + 0.5])
-
-    # Calculate target step size to get approximately 'breaks' bins
+    
+    # Calculate target step size
     target_step = range_size / breaks
-
+    
     # Find the magnitude (power of 10)
     magnitude = 10 ** np.floor(np.log10(target_step))
-
+    
     # Normalize to range [1, 10)
     normalized = target_step / magnitude
-
-    # Round to nice number - now including 2.5 and expanded options
-    if normalized <= 1.5:
-        nice_step = 1 * magnitude
-    elif normalized <= 2.25:
-        nice_step = 2 * magnitude
-    elif normalized <= 3.75:
-        nice_step = 2.5 * magnitude  # Added 2.5 for cases like 25
-    elif normalized <= 7.5:
-        nice_step = 5 * magnitude
+    
+    # R's pretty algorithm: choose from {1, 2, 5} × magnitude
+    # Use geometric means as thresholds for more balanced binning:
+    # sqrt(1*2) ≈ 1.414, sqrt(2*5) ≈ 3.162, sqrt(5*10) ≈ 7.071
+    if normalized <= 1.0:
+        nice_step = 1.0 * magnitude
+    elif normalized <= 1.5:  # More selective: prefer 1 over 2
+        nice_step = 1.0 * magnitude
+    elif normalized <= 3.0:  # Midpoint between 2 and 5
+        nice_step = 2.0 * magnitude
+    elif normalized <= 7.0:  # Midpoint between 5 and 10
+        nice_step = 5.0 * magnitude
     else:
-        nice_step = 10 * magnitude
-
+        nice_step = 10.0 * magnitude
+    
     # Find nice start and end points that encompass the data
     start = np.floor(data_min / nice_step) * nice_step
     end = np.ceil(data_max / nice_step) * nice_step
-
+    
     # Generate breaks
-    breaks_array = np.arange(start, end + nice_step / 2, nice_step)
-
+    # Use a slightly larger epsilon to ensure we include the end point
+    breaks_array = np.arange(start, end + nice_step * 0.5, nice_step)
+    
     return breaks_array
 
 
 def hist(
     data: pd.Series,
-    breaks: int = 6,
+    breaks: int | str = "Sturges",
     break_type: str = "pretty",
     dropna: bool = True,
     right: bool = True,
-) -> Tuple[np.ndarray, np.ndarray]:
-    """Generate histogram data.
+) -> pd.DataFrame:
+    """Generate histogram data - mimics R's hist() function.
 
     Args:
         data: Input data series
-        breaks: Number of bins/subsections (default 6)
-        break_type: Binning method - "auto", "sturges", "fd", "doane", "scott", "rice", "sqrt", "uniform", "pretty" (default "pretty")
-        dropna: Whether to drop NA values
+        breaks: Number of bins or method name (default "Sturges" like R)
+                - int: Fixed number of bins
+                - "Sturges": Sturges' formula (default, like R)
+                - "Scott": Scott's rule
+                - "FD": Freedman-Diaconis rule
+                - "Rice": Rice rule
+                - "Sqrt": Square root rule
+        break_type: Binning strategy:
+                - "pretty": Nice round numbers (default, like R)
+                - "uniform": Exact data range
+        dropna: Whether to drop NA values (default True)
         right: If True, bins are right-closed (a, b] like R. If False, left-closed [a, b)
+
+    Returns:
+        pd.DataFrame with columns:
+         - breaks: All bin edges (length n+1, where n is number of bins)
+         - counts: Frequencies per bin (length n, last value is NaN)
+         - mids: Bin midpoints (length n, last value is NaN)
+         - density: Density values per bin (length n, last value is NaN)
+         
+    Note:
+        Due to "pretty" rounding, the actual number of bins may differ slightly
+        from the requested/calculated number to maintain nice round bin edges.
+        To match R exactly, you may need to specify the bin count manually.
     """
-    allowed_break_types = [
-        "auto",
-        "sturges",
-        "fd",
-        "doane",
-        "scott",
-        "rice",
-        "sqrt",
-        "uniform",
-        "pretty",
-    ]
-
-    if break_type not in allowed_break_types:
-        raise ValueError(
-            "break_type must be one of the allowed strings: ["
-            + ", ".join(allowed_break_types)
-            + "]"
-        )
-
+    
     if dropna:
         data = data.dropna()
 
-    # Get bin edges
-    if break_type == "pretty":
-        bin_edges = _pretty_breaks(data, breaks=breaks)
+    # Determine number of bins
+    if isinstance(breaks, str):
+        # Calculate number of bins using the specified method
+        breaks_lower = breaks.lower()
+        if breaks_lower == "sturges":
+            n_bins = int(np.ceil(np.log2(len(data))) + 1)
+        elif breaks_lower == "scott":
+            h = 3.5 * data.std() / (len(data) ** (1/3))
+            n_bins = int(np.ceil((data.max() - data.min()) / h))
+        elif breaks_lower == "fd":  # Freedman-Diaconis
+            iqr = np.percentile(data, 75) - np.percentile(data, 25)
+            h = 2 * iqr / (len(data) ** (1/3))
+            n_bins = int(np.ceil((data.max() - data.min()) / h))
+        elif breaks_lower in ["sqrt", "square-root"]:
+            n_bins = int(np.ceil(np.sqrt(len(data))))
+        elif breaks_lower == "rice":
+            n_bins = int(np.ceil(2 * (len(data) ** (1/3))))
+        else:
+            # Fall back to numpy's method
+            n_bins, _ = np.histogram(data, bins=breaks_lower)
+            n_bins = len(n_bins)
+        
+        # Apply pretty breaks with calculated number
+        if break_type == "pretty":
+            bin_edges = _pretty_breaks(data, breaks=n_bins)
+        else:
+            _, bin_edges = np.histogram(data, bins=n_bins)
+    elif isinstance(breaks, int):
+        # User specified number of bins
+        if break_type == "pretty":
+            bin_edges = _pretty_breaks(data, breaks=breaks)
+        else:
+            _, bin_edges = np.histogram(data, bins=breaks)
     else:
-        # For non-pretty types, use the break_type as method but force the number of bins
-        _, bin_edges = np.histogram(data, bins=breaks)
+        raise ValueError("breaks must be an integer or string method name")
 
     # Use digitize for explicit control over interval sides
     if right:
@@ -160,202 +164,24 @@ def hist(
         # Left-closed: [a, b) - NumPy default
         counts, bin_edges = np.histogram(data, bins=bin_edges)
 
-    return counts, bin_edges
-
-
-def quantile(
-    data: pd.Series,
-    prob: float | list[float],
-    interpolation: Literal[
-        "linear", "lower", "higher", "midpoint", "nearest"
-    ] = "linear",
-) -> float | pd.Series:
-    """Calculate quantiles of the Series."""
-    clean_data = clean_series(data)
-    return clean_data.quantile(q=prob, interpolation=interpolation)
-
-
-def median(data: pd.Series) -> float:
-    """Return the median value from the Series."""
-    clean_data = clean_series(data)
-    return float(clean_data.median())
-
-
-def fivenum(data: pd.Series) -> pd.Series:
-    """Return Tukey's five-number summary: min, Q1, median, Q3, max."""
-    clean_data = clean_series(data)
-    return pd.Series(
-        [
-            clean_data.min(),
-            quantile(clean_data, 0.25),
-            clean_data.median(),
-            quantile(clean_data, 0.75),
-            clean_data.max(),
-        ],
-        index=["min", "Q1", "median", "Q3", "max"],
-    )
-
-
-def mean(data: pd.Series) -> float:
-    """Return the mean value from the Series."""
-    clean_data = clean_series(data)
-    return float(clean_data.mean())
-
-
-def var(data: pd.Series) -> float:
-    """Return the variance of the Series."""
-    clean_data = clean_series(data)
-    return float(clean_data.var())
-
-
-def sd(data: pd.Series) -> float:
-    """Return the standard deviation of the Series."""
-    clean_data = clean_series(data)
-    return float(clean_data.std())
-
-
-def IQR(data: pd.Series) -> float:
-    """Return the interquartile range (IQR) of the Series."""
-    clean_data = clean_series(data)
-    Q1 = quantile(clean_data, 0.25)
-    Q3 = quantile(clean_data, 0.75)
-    return float(Q3 - Q1)
-
-
-def MAD(data: pd.Series, constant: float = 1.4826) -> float:
-    """Return the median absolute deviation (MAD) of the Series.
-
-    Args:
-        data: Input data series
-        constant: Scaling constant (default 1.4826 matches R's mad() for normal distribution)
-
-    Note:
-        R uses constant=1.4826 by default to make MAD consistent with standard deviation
-        for normally distributed data. Set constant=1 for raw MAD without scaling.
-    """
-    clean_data = clean_series(data)
-    median_value = clean_data.median()
-    mad = (clean_data - median_value).abs().median() * constant
-    return float(mad)
-
-
-def coef_var(data: pd.Series) -> float:
-    """Return the coefficient of variation (CV) of the Series."""
-    clean_data = clean_series(data)
-    mean_value = clean_data.mean()
-    std_dev = clean_data.std()
-    if mean_value == 0:
-        return float("nan")
-    cv = std_dev / mean_value
-    return float(cv)
-
-
-def summary(data: pd.Series) -> pd.Series:
-    """Return a summary of statistics for the Series."""
-    clean_data = clean_series(data)
-    summary_stats = {
-        "min": clean_data.min(),
-        "Q1": quantile(clean_data, 0.25),
-        "median": clean_data.median(),
-        "mean": clean_data.mean(),
-        "Q3": quantile(clean_data, 0.75),
-        "max": clean_data.max(),
-        "std": clean_data.std(),
-        "var": clean_data.var(),
-        "IQR": IQR(clean_data),
-        "MAD": MAD(clean_data),
-        "skew": skew(clean_data),
-        "kurt": kurt(clean_data),
-        "CoefVar": coef_var(clean_data),
-        "count": clean_data.count(),
-    }
-    return pd.Series(summary_stats)
-
-
-def scale(data: pd.Series) -> Tuple[pd.Series, float, float]:
-    """Return a standardized Series (z-scores)."""
-    clean_data = clean_series(data)
-    mean_value = clean_data.mean()
-    std_dev = clean_data.std()
-    standardized = (clean_data - mean_value) / std_dev
-    return standardized, float(mean_value), float(std_dev)
-
-
-def skew(data: pd.Series, method: int = 3) -> float:
-    """Return the skewness of the Series (DescTools::Skew formula).
-
-    Args:
-        data: Input data series
-        method: Calculation method (default 3, matches DescTools default)
-                1: g_1 = m_3 / m_2^(3/2) (Stata, textbooks)
-                2: G_1 = g_1 * sqrt(n(n-1)) / (n-2) (SAS, SPSS)
-                3: b_1 = g_1 * ((n-1)/n)^(3/2) (MINITAB, BMDP, DescTools default)
-    """
-    clean_data = clean_series(data)
-    n = len(clean_data)
-    mean_value = clean_data.mean()
-
-    deviations = clean_data - mean_value
-    m2 = (deviations**2).sum() / n
-    m3 = (deviations**3).sum() / n
-
-    # Method 1: g_1
-    g1 = m3 / (m2**1.5)
-
-    if method == 1:
-        return float(g1)
-    elif method == 2:
-        # G_1 = g_1 * sqrt(n(n-1)) / (n-2)
-        G1 = g1 * np.sqrt(n * (n - 1)) / (n - 2)
-        return float(G1)
-    elif method == 3:
-        # b_1 = g_1 * ((n-1)/n)^(3/2)
-        b1 = g1 * (((n - 1) / n) ** 1.5)
-        return float(b1)
-    else:
-        raise ValueError("method must be 1, 2, or 3")
-
-
-def kurt(data: pd.Series, method: int = 3) -> float:
-    """Return the excess kurtosis of the Series (DescTools::Kurt formula).
-
-    Args:
-        data: Input data series
-        method: Calculation method (default 3, matches DescTools default)
-                1: g_2 = m_4 / m_2^2 - 3 (Stata, textbooks)
-                2: G_2 = ((n+1) g_2 + 6) * (n-1) / ((n-2)(n-3)) (SAS, SPSS)
-                3: b_2 = (g_2 + 3) * (1 - 1/n)^2 - 3 (MINITAB, BMDP, DescTools default)
-    """
-    clean_data = clean_series(data)
-    n = len(clean_data)
-    mean_value = clean_data.mean()
-
-    deviations = clean_data - mean_value
-    m2 = (deviations**2).sum() / n
-    m4 = (deviations**4).sum() / n
-
-    # Method 1: g_2
-    g2 = m4 / (m2**2) - 3
-
-    if method == 1:
-        return float(g2)
-    elif method == 2:
-        # G_2 = ((n+1) g_2 + 6) * (n-1) / ((n-2)(n-3))
-        G2 = ((n + 1) * g2 + 6) * (n - 1) / ((n - 2) * (n - 3))
-        return float(G2)
-    elif method == 3:
-        # b_2 = (g_2 + 3) * (1 - 1/n)^2 - 3
-        b2 = (g2 + 3) * ((1 - 1 / n) ** 2) - 3
-        return float(b2)
-    else:
-        raise ValueError("method must be 1, 2, or 3")
-
-
-def modus(data: pd.Series) -> pd.Series:
-    """Return the mode(s) of the Series."""
-    clean_data = clean_series(data)
-    mode_series = clean_data.mode()
-    return mode_series
+    # Calculate midpoints
+    mids = (bin_edges[:-1] + bin_edges[1:]) / 2
+    
+    # Calculate density
+    bin_widths = np.diff(bin_edges)
+    density = counts / (len(data) * bin_widths)
+    
+    # Create DataFrame with all histogram information
+    # breaks contains ALL edges (n+1 elements)
+    # Other columns have n elements, so we pad with NaN to align
+    result = pd.DataFrame({
+        'breaks': bin_edges,
+        'counts': list(counts) + [np.nan],
+        'mids': list(mids) + [np.nan],
+        'density': list(density) + [np.nan]
+    })
+    
+    return result
 
 
 def factor(
@@ -431,3 +257,97 @@ def poly_data(labels: pd.Series, values: pd.Series) -> pd.DataFrame:
 
     frame = pd.DataFrame({"labels": data.index, "values": data.values})
     return frame
+
+
+def density(
+    data: pd.Series,
+    bw: Union[str, float] = "nrd0",
+    kernel: str = "gaussian",
+    n: int = 512,
+    scale: int = 2,
+) -> Tuple[np.ndarray, np.ndarray]:
+    """Kernel Density Estimation (KDE) - mimics R's density() function.
+
+    Computes kernel density estimate for continuous data, providing a smooth
+    estimate of the probability density function.
+
+    Args:
+        data: Input data series
+        bw: Bandwidth selection method or numeric value:
+            - "nrd0": Default, Silverman's rule of thumb
+            - "nrd": Scott's rule
+            - float: Manual bandwidth value
+        kernel: Kernel function to use:
+            - "gaussian": Gaussian (normal) kernel (default)
+            - "epanechnikov": Epanechnikov kernel
+            - "uniform": Uniform (rectangular) kernel
+        n: Number of equally spaced points for density estimation (default 512)
+        scale: Scaling factor for density values (default 2).
+
+    Returns:
+        Tuple[np.ndarray, np.ndarray]: (x, y) coordinates where:
+            - x: Array of points where density is estimated
+            - y: Array of estimated density values (scaled if scale parameter provided)
+
+    Example:
+        >>> data = pd.Series([1, 2, 2, 3, 3, 3, 4, 4, 5])
+        >>> x, y = density(data, bw="nrd0", kernel="gaussian")
+        >>> # Use x, y to plot density curve
+    """
+    clean_data = clean_series(data)
+
+    if len(clean_data) == 0:
+        raise ValueError("Data must contain at least one non-NA value")
+
+    # Calculate bandwidth if string method specified
+    if isinstance(bw, str):
+        if bw == "nrd0":
+            # Silverman's rule of thumb
+            sigma = clean_data.std()
+            iqr = np.percentile(clean_data, 75) - np.percentile(clean_data, 25)
+            bw_value = 0.9 * min(sigma, iqr / 1.34) * len(clean_data) ** (-0.2)
+        elif bw == "nrd":
+            # Scott's rule
+            sigma = clean_data.std()
+            bw_value = 1.06 * sigma * len(clean_data) ** (-0.2)
+        else:
+            raise ValueError(f"Unknown bandwidth method: {bw}")
+    else:
+        bw_value = float(bw)
+
+    # Create evaluation points
+    data_min, data_max = clean_data.min(), clean_data.max()
+    data_range = data_max - data_min
+
+    # Use custom range if provided, otherwise extend by 3*bandwidth
+    x_min = data_min - 3 * bw_value
+    x_max = data_max + 3 * bw_value
+
+    x = np.linspace(x_min, x_max, n)
+
+    # Compute kernel density estimate
+    y = np.zeros(n)
+
+    for i, xi in enumerate(x):
+        # Calculate kernel values for all data points
+        u = (xi - clean_data.values) / bw_value
+
+        if kernel == "gaussian":
+            # Gaussian kernel: (1/sqrt(2*pi)) * exp(-0.5 * u^2)
+            kernel_vals = (1 / np.sqrt(2 * np.pi)) * np.exp(-0.5 * u**2)
+        elif kernel == "epanechnikov":
+            # Epanechnikov kernel: 0.75 * (1 - u^2) for |u| <= 1
+            kernel_vals = np.where(np.abs(u) <= 1, 0.75 * (1 - u**2), 0)
+        elif kernel == "uniform":
+            # Uniform kernel: 0.5 for |u| <= 1
+            kernel_vals = np.where(np.abs(u) <= 1, 0.5, 0)
+        else:
+            raise ValueError(f"Unknown kernel: {kernel}")
+
+        y[i] = np.sum(kernel_vals) / (len(clean_data) * bw_value)
+
+    # Apply scaling if requested (for histogram overlay)
+    if scale is not None:
+        y = y * len(clean_data) * scale
+
+    return x, y

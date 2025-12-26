@@ -41,7 +41,7 @@ def test_plot_bar_basic():
     fig, ax = plt.subplots(1, 1)
     labels = ["A", "B", "C"]
     values = pd.Series([10, 20, 15])
-    plot_bar(ax, labels, values, title="Test Bar", xlabel="X", ylabel="Y")
+    plot_bar(ax, values, xlabel="X", ylabel="Y", labels=labels, title="Test Bar")
     assert ax.get_title() == "Test Bar"
     assert ax.get_xlabel() == "X"
     assert ax.get_ylabel() == "Y"
@@ -53,7 +53,7 @@ def test_plot_bar_with_values():
     fig, ax = plt.subplots(1, 1)
     labels = ["A", "B"]
     values = [10, 20]
-    plot_bar(ax, labels, values, show_values=True)
+    plot_bar(ax, values, labels=labels, show_values=True)
     plt.close(fig)
 
 
@@ -62,7 +62,7 @@ def test_plot_bar_with_na():
     fig, ax = plt.subplots(1, 1)
     labels = ["A", "B", "C"]
     values = pd.Series([10, np.nan, 15])
-    plot_bar(ax, labels, values)
+    plot_bar(ax, values, labels=labels)
     plt.close(fig)
 
 
@@ -71,7 +71,7 @@ def test_plot_pie_basic():
     fig, ax = plt.subplots(1, 1)
     labels = ["A", "B", "C"]
     values = pd.Series([30, 50, 20])
-    plot_pie(ax, labels, values, title="Test Pie", colors=["red", "blue", "green"])
+    plot_pie(ax, values, labels=labels, title="Test Pie", color=["red", "blue", "green"])
     assert ax.get_title() == "Test Pie"
     plt.close(fig)
 
@@ -81,7 +81,7 @@ def test_plot_pie_with_values():
     fig, ax = plt.subplots(1, 1)
     labels = ["A", "B"]
     values = [40, 60]
-    plot_pie(ax, labels, values, show_values=True, colors=["red", "blue"])
+    plot_pie(ax, values, labels=labels, show_values=True, color=["red", "blue"])
     plt.close(fig)
 
 
@@ -90,7 +90,7 @@ def test_plot_pie_custom_colors():
     fig, ax = plt.subplots(1, 1)
     labels = ["A", "B"]
     values = pd.Series([50, 50])
-    plot_pie(ax, labels, values, colors=["red", "blue"])
+    plot_pie(ax, values, labels=labels, color=["red", "blue"])
     plt.close(fig)
 
 
@@ -125,7 +125,7 @@ def test_plot_line_basic():
     fig, ax = plt.subplots(1, 1)
     x = pd.Series([1, 2, 3, 4])
     y = pd.Series([2, 4, 6, 8])
-    plot_line(ax, x, y, title="Test Line", xlabel="X", ylabel="Y")
+    plot_line(ax, y, xlabel="X", ylabel="Y", x=x, title="Test Line")
     assert ax.get_title() == "Test Line"
     plt.close(fig)
 
@@ -135,7 +135,7 @@ def test_plot_line_custom_style():
     fig, ax = plt.subplots(1, 1)
     x = pd.Series([1, 2, 3])
     y = pd.Series([1, 4, 9])
-    plot_line(ax, x, y, color="red", linestyle="--")
+    plot_line(ax, y, x=x, color="red", linestyle="--")
     plt.close(fig)
 
 
@@ -144,7 +144,7 @@ def test_plot_scatter_basic():
     fig, ax = plt.subplots(1, 1)
     x = pd.Series([1, 2, 3, 4])
     y = pd.Series([1, 4, 9, 16])
-    plot_scatter(ax, x, y, title="Test Scatter", xlabel="X", ylabel="Y")
+    plot_scatter(ax, y, xlabel="X", ylabel="Y", x=x, title="Test Scatter")
     assert ax.get_title() == "Test Scatter"
     plt.close(fig)
 
@@ -154,7 +154,7 @@ def test_plot_scatter_custom_color():
     fig, ax = plt.subplots(1, 1)
     x = pd.Series([1, 2, 3])
     y = pd.Series([3, 2, 1])
-    plot_scatter(ax, x, y, color="green")
+    plot_scatter(ax, y, x=x, color="green")
     plt.close(fig)
 
 
@@ -162,7 +162,7 @@ def test_plot_box_basic():
     """Test plot_box with basic data."""
     fig, ax = plt.subplots(1, 1)
     data = pd.Series([1, 2, 3, 4, 5, 6, 7, 8, 9])
-    plot_box(ax, data, title="Test Box", ylabel="Values")
+    plot_box(ax, data, ylabel="Values", title="Test Box")
     assert ax.get_title() == "Test Box"
     plt.close(fig)
 
@@ -188,7 +188,7 @@ def test_plot_distribution_basic():
     """Test plot_distribution with basic data."""
     fig, ax = plt.subplots(1, 1)
     data = pd.Series(np.random.randn(100))
-    plot_distribution(ax, data, bins=20, title="Test Distribution")
+    plot_distribution(ax, data, title="Test Distribution", bins=20)
     assert ax.get_title() == "Test Distribution"
     plt.close(fig)
 
@@ -206,7 +206,7 @@ def test_plot_poly_basic():
     fig, ax = plt.subplots(1, 1)
     labels = ["A", "B", "C", "D"]
     values = pd.Series([10, 20, 15, 25])
-    plot_poly(ax, labels, values, title="Test Polygon", xlabel="X", ylabel="Y")
+    plot_poly(ax, values, xlabel="X", ylabel="Y", labels=labels, title="Test Polygon")
     assert ax.get_title() == "Test Polygon"
     plt.close(fig)
 
@@ -216,7 +216,7 @@ def test_plot_poly_with_na():
     fig, ax = plt.subplots(1, 1)
     labels = ["A", "B", "C", "D", "E"]
     values = pd.Series([10, None, None, 15, 20])
-    plot_poly(ax, labels, values)
+    plot_poly(ax, values, labels=labels)
     # Should plot line from A to D to E, skipping B and C
     plt.close(fig)
 
@@ -226,7 +226,7 @@ def test_plot_poly_all_labels_shown():
     fig, ax = plt.subplots(1, 1)
     labels = [1, 2, 3, 4, 5]
     values = pd.Series([10, None, None, 15, 20])
-    plot_poly(ax, labels, values)
+    plot_poly(ax, values, labels=labels)
     # All x positions should exist, even for None values
     plt.close(fig)
 
@@ -236,5 +236,100 @@ def test_plot_poly_custom_style():
     fig, ax = plt.subplots(1, 1)
     labels = [1, 2, 3]
     values = pd.Series([5, 10, 5])
-    plot_poly(ax, labels, values, color="red", stem_color="blue", marker="o")
+    plot_poly(ax, values, labels=labels, color="red", stem_color="blue", marker="o")
+    plt.close(fig)
+
+
+def test_plot_hist_with_show_values():
+    """Test plot_hist with show_values parameter."""
+    fig, ax = plt.subplots(1, 1)
+    data = pd.Series([1, 2, 2, 3, 3, 3, 4, 4, 5])
+    plot_hist(ax, data, breaks=5, show_values=True, title="Histogram with Values")
+    assert ax.get_title() == "Histogram with Values"
+    # Check that text annotations were added
+    texts = [child for child in ax.get_children() if isinstance(child, matplotlib.text.Text)]
+    # Should have title, xlabel, ylabel, and value labels
+    assert len(texts) >= 3  # At least some text elements
+    plt.close(fig)
+
+
+def test_plot_bar_auto_colors():
+    """Test plot_bar with auto-color selection."""
+    fig, ax = plt.subplots(1, 1)
+    values = pd.Series([10, 20, 15, 25])
+    labels = ['A', 'B', 'C', 'D']
+    # Default should use auto-colors
+    plot_bar(ax, values, labels=labels, title="Auto Colors")
+    # Check that different colors are used
+    patches = ax.patches
+    colors = [patch.get_facecolor() for patch in patches]
+    # Should have multiple different colors
+    assert len(set([str(c) for c in colors])) > 1
+    plt.close(fig)
+
+
+def test_plot_bar_dataframe_auto_colors():
+    """Test plot_bar with DataFrame and auto-colors."""
+    fig, ax = plt.subplots(1, 1)
+    df = pd.DataFrame({
+        'Series1': [10, 20],
+        'Series2': [15, 25],
+        'Series3': [12, 22]
+    })
+    plot_bar(ax, df, labels=['A', 'B'], title="Grouped Auto Colors")
+    # Check that series have different colors
+    patches = ax.patches
+    # First patch of each series should have different colors
+    assert patches[0].get_facecolor() != patches[2].get_facecolor()
+    plt.close(fig)
+
+
+def test_plot_pie_auto_colors():
+    """Test plot_pie with auto-color selection."""
+    fig, ax = plt.subplots(1, 1)
+    values = pd.Series([30, 50, 20, 40])
+    labels = ['A', 'B', 'C', 'D']
+    # Default should use auto-colors
+    plot_pie(ax, values, labels=labels, title="Auto Colors Pie")
+    # Check that different colors are used
+    wedges = ax.patches
+    colors = [wedge.get_facecolor() for wedge in wedges]
+    # Should have multiple different colors
+    assert len(set([str(c) for c in colors])) > 1
+    plt.close(fig)
+
+
+def test_plot_bar_explicit_color_override():
+    """Test that explicit color parameter overrides auto-colors."""
+    fig, ax = plt.subplots(1, 1)
+    values = pd.Series([10, 20, 15])
+    labels = ['A', 'B', 'C']
+    plot_bar(ax, values, labels=labels, color="red")
+    # All bars should be red
+    patches = ax.patches
+    colors = [patch.get_facecolor() for patch in patches]
+    # Should all be the same color
+    assert len(set([str(c) for c in colors])) == 1
+    plt.close(fig)
+
+
+def test_plot_bar_horizontal():
+    """Test plot_bar with horizontal orientation."""
+    fig, ax = plt.subplots(1, 1)
+    values = pd.Series([10, 20, 15])
+    labels = ['A', 'B', 'C']
+    plot_bar(ax, values, labels=labels, horizontal=True, title="Horizontal Bar")
+    assert ax.get_title() == "Horizontal Bar"
+    plt.close(fig)
+
+
+def test_plot_bar_stacked():
+    """Test plot_bar with stacked bars."""
+    fig, ax = plt.subplots(1, 1)
+    df = pd.DataFrame({
+        'Series1': [10, 20],
+        'Series2': [15, 25]
+    })
+    plot_bar(ax, df, labels=['A', 'B'], stacked=True, title="Stacked Bars")
+    assert ax.get_title() == "Stacked Bars"
     plt.close(fig)
