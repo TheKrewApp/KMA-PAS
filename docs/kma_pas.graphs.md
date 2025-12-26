@@ -45,12 +45,12 @@ Display all created plots.
 
 ```python
 def plot_bar(ax: Axes,
-             labels: Sequence[Union[str, int]],
              values: pd.Series | pd.DataFrame | Sequence[Union[int, float]],
-             title: str = "",
              xlabel: str = "",
              ylabel: str = "",
-             colors: List[str] = [],
+             color: str | List[str] = "",
+             labels: Sequence[Union[str, int]] = [],
+             title: str = "",
              edgecolor: str = "black",
              show_values: bool = False,
              stacked: bool = False,
@@ -64,12 +64,12 @@ Create a bar graph.
 **Arguments**:
 
 - `ax` - Matplotlib axes to plot on
-- `labels` - Labels for x-axis categories
 - `values` - Single series/list for simple bar, or DataFrame for grouped/stacked bars
-- `title` - Plot title
 - `xlabel` - X-axis label
 - `ylabel` - Y-axis label
-- `colors` - List of colors for bars
+- `color` - Color for bars (string) or list of colors. Use "" for automatic color selection.
+- `labels` - Labels for x-axis categories
+- `title` - Plot title
 - `edgecolor` - Edge color for bars
 - `show_values` - Show values on top of bars
 - `stacked` - Stack bars (only works with DataFrame values)
@@ -83,10 +83,12 @@ Create a bar graph.
 
 ```python
 def plot_pie(ax: Axes,
-             labels: Sequence[Union[str, int]],
              values: pd.Series | Sequence[Union[int, float]],
+             xlabel: str = "",
+             ylabel: str = "",
+             color: str | List[str] = "",
+             labels: Sequence[Union[str, int]] = [],
              title: str = "",
-             colors: List[str] = [],
              edgecolor: str = "black",
              show_values: bool = False,
              precision: int = 1)
@@ -94,21 +96,35 @@ def plot_pie(ax: Axes,
 
 Create a pie chart.
 
+**Arguments**:
+
+- `ax` - Matplotlib axes to plot on
+- `values` - Values for pie slices
+- `xlabel` - X-axis label (not typically used for pie charts)
+- `ylabel` - Y-axis label (not typically used for pie charts)
+- `color` - Color for slices (string) or list of colors. Use "" for automatic color selection.
+- `labels` - Labels for each slice
+- `title` - Plot title
+- `edgecolor` - Edge color for slices
+- `show_values` - Show percentage values on labels
+- `precision` - Decimal precision for percentages
+
 <a id="kma_pas.graphs.plot_hist"></a>
 
 #### plot\_hist
 
 ```python
 def plot_hist(ax: Axes,
-              values: pd.Series,
-              title: str = "",
+              values: pd.Series | pd.DataFrame | Sequence[Union[int, float]],
               xlabel: str = "",
               ylabel: str = "Frequency",
-              color: str | None = None,
+              color: str | List[str] = "blue",
+              title: str = "",
               edgecolor: str = "black",
               alpha: float = 0.7,
-              breaks: int = 6,
-              break_type: str = "pretty")
+              breaks: int | str = "Sturges",
+              break_type: str = "pretty",
+              show_values: bool = False)
 ```
 
 Create a histogram.
@@ -117,14 +133,15 @@ Create a histogram.
 
 - `ax` - Matplotlib axes to plot on
 - `values` - Single series/list or DataFrame for raw data
-- `breaks` - Number of bins/subsections (default 6)
-- `break_type` - Binning method - "auto", "sturges", "fd", "doane", "scott", "rice", "sqrt", "uniform", "pretty" (default "pretty")
-- `title` - Plot title
 - `xlabel` - X-axis label
 - `ylabel` - Y-axis label
-- `color` - Color for single histogram
+- `color` - Color for histogram (string or list)
+- `title` - Plot title
 - `edgecolor` - Edge color for bars
 - `alpha` - Transparency level
+- `breaks` - Number of bins/subsections (default 6)
+- `break_type` - Binning method - "auto", "sturges", "fd", "doane", "scott", "rice", "sqrt", "uniform", "pretty" (default "pretty")
+- `show_values` - Show counts on top of bars
 
 <a id="kma_pas.graphs.plot_line"></a>
 
@@ -132,12 +149,12 @@ Create a histogram.
 
 ```python
 def plot_line(ax: Axes,
-              x: List[Union[int, float]] | pd.Series,
-              y: List[Union[int, float]] | pd.Series,
-              title: str = "",
+              values: pd.Series | pd.DataFrame | Sequence[Union[int, float]],
               xlabel: str = "",
               ylabel: str = "",
-              color: str = "blue",
+              color: str | List[str] = "blue",
+              x: List[Union[int, float]] | pd.Series | None = None,
+              title: str = "",
               linestyle: str = "-")
 ```
 
@@ -149,12 +166,13 @@ Create a line graph.
 
 ```python
 def plot_scatter(ax: Axes,
-                 x: List[int] | pd.Series,
-                 y: List[int] | pd.Series,
-                 title: str = "",
+                 values: pd.Series | pd.DataFrame
+                 | Sequence[Union[int, float]],
                  xlabel: str = "",
                  ylabel: str = "",
-                 color: str = "blue")
+                 color: str | List[str] = "blue",
+                 x: List[int] | pd.Series | None = None,
+                 title: str = "")
 ```
 
 Create a scatter plot.
@@ -165,13 +183,12 @@ Create a scatter plot.
 
 ```python
 def plot_box(ax: Axes,
-             data: pd.Series | pd.DataFrame | Sequence[int | float],
+             values: pd.Series | pd.DataFrame | Sequence[int | float],
+             xlabel: str = "",
+             ylabel: str = "",
+             color: str | List[str] = "yellow",
              range: Tuple[float, float] | float | int = 1.5,
              title: str = "",
-             ylabel: str = "",
-             xlabel: str = "",
-             facecolor: str = "yellow",
-             facecolors: List[str] = [],
              edgecolor: str = "orange",
              labels: List[str] = [],
              show_desc: bool = False)
@@ -181,15 +198,14 @@ Create a box plot.
 
 **Arguments**:
 
-- `data` - Single series, list of values, or DataFrame for multiple box plots
+- `values` - Single series, list of values, or DataFrame for multiple box plots
+- `xlabel` - X-axis label
+- `ylabel` - Y-axis label
+- `color` - Default face color for single box or all boxes
 - `range` - Whisker length as multiple of IQR (default 1.5, like R's range)
 - `title` - Plot title
-- `ylabel` - Y-axis label
-- `xlabel` - X-axis label
-- `facecolor` - Default face color for single box or all boxes
-- `facecolors` - List of face colors for each box plot (when data is a list/DataFrame)
 - `edgecolor` - Edge color for boxes
-- `labels` - Labels for each box plot (when data is a list)
+- `labels` - Labels for each box plot (when values is a list)
 - `show_desc` - Show descriptive statistics (min, Q1, median, Q3, max) on the plot
 
 <a id="kma_pas.graphs.plot_distribution"></a>
@@ -198,12 +214,13 @@ Create a box plot.
 
 ```python
 def plot_distribution(ax: Axes,
-                      data: List[Union[int, float]] | pd.Series,
-                      bins: int = 10,
-                      title: str = "",
+                      values: pd.Series | pd.DataFrame
+                      | Sequence[Union[int, float]],
                       xlabel: str = "",
                       ylabel: str = "Density",
-                      color: str = "blue",
+                      color: str | List[str] = "blue",
+                      bins: int = 10,
+                      title: str = "",
                       edgecolor: str = "black")
 ```
 
@@ -215,12 +232,12 @@ Create a distribution plot.
 
 ```python
 def plot_poly(ax: Axes,
-              labels: Sequence[Union[str, int]],
-              values: pd.Series | Sequence[Union[int, float]],
-              title: str = "",
+              values: pd.Series | pd.DataFrame | Sequence[Union[int, float]],
               xlabel: str = "",
               ylabel: str = "",
-              color: str = "blue",
+              color: str | List[str] = "",
+              labels: Sequence[Union[str, int]] = [],
+              title: str = "",
               stem_color: str = "black",
               marker: str = " ")
 ```

@@ -11,6 +11,7 @@ modules = {
     "utilities": "kma_pas.utilities",
     "table": "kma_pas.table",
     "graphs": "kma_pas.graphs",
+    "descriptive": "kma_pas.descriptive",
 }
 
 for name, module in modules.items():

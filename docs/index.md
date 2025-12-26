@@ -10,62 +10,86 @@
 
 ### 📥 [I/O Functions](kma_pas.io.md) `STABLE`
 
-| Function     | Description                             |
-| ------------ | --------------------------------------- |
-| `load_rdata` | Load RData file into dict of DataFrames |
-| `load_json`  | Load JSON file into DataFrame           |
-| `load_csv`   | Load CSV file into DataFrame            |
-| `save_rdata` | Save dict of DataFrames to RData file   |
-| `save_json`  | Save data to JSON file                  |
-| `save_csv`   | Save DataFrame to CSV file              |
+| Function                                            | Description                             |
+| --------------------------------------------------- | --------------------------------------- |
+| [`load_rdata`](kma_pas.io.md#kma_pas.io.load_rdata) | Load RData file into dict of DataFrames |
+| [`load_json`](kma_pas.io.md#kma_pas.io.load_json)   | Load JSON file into DataFrame           |
+| [`load_csv`](kma_pas.io.md#kma_pas.io.load_csv)     | Load CSV file into DataFrame            |
+| [`save_rdata`](kma_pas.io.md#kma_pas.io.save_rdata) | Save dict of DataFrames to RData file   |
+| [`save_json`](kma_pas.io.md#kma_pas.io.save_json)   | Save data to JSON file                  |
+| [`save_csv`](kma_pas.io.md#kma_pas.io.csv)          | Save DataFrame to CSV file              |
 
 ### 📊 [Frequency Analysis](kma_pas.frequency.md) `STABLE`
 
-| Function            | Description                                                |
-| ------------------- | ---------------------------------------------------------- |
-| `freq_abs`          | Calculate absolute frequency                               |
-| `freq_rel`          | Calculate relative frequency                               |
-| `freq_cum_abs`      | Calculate cumulative absolute frequency                    |
-| `freq_cum_rel`      | Calculate cumulative relative frequency                    |
-| `freq_dist`         | Create frequency distribution table                        |
-| `freq_dist_grouped` | Create frequency distribution table with interval grouping |
+| Function                                                                        | Description                                                |
+| ------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| [`freq_abs`](kma_pas.frequency.md#kma_pas.frequency.freq_abs)                   | Calculate absolute frequency                               |
+| [`freq_rel`](kma_pas.frequency.md#kma_pas.frequency.freq_rel)                   | Calculate relative frequency                               |
+| [`freq_cum_abs`](kma_pas.frequency.md#kma_pas.frequency.freq_cum_abs)           | Calculate cumulative absolute frequency                    |
+| [`freq_cum_rel`](kma_pas.frequency.md#kma_pas.frequency.freq_cum_rel)           | Calculate cumulative relative frequency                    |
+| [`freq_dist`](kma_pas.frequency.md#kma_pas.frequency.freq_dist)                 | Create frequency distribution table                        |
+| [`freq_dist_grouped`](kma_pas.frequency.md#kma_pas.frequency.freq_dist_grouped) | Create frequency distribution table with interval grouping |
 
-### 🔢 [Utilities](kma_pas.utilities.md) `SEMI-STABLE`
+### 🔢 [Utilities](kma_pas.utilities.md) `STABLE`
 
-> [!NOTE]
-> Table of functions will be added as soon as the utilities module is marked as stable.
+| Function                                                        | Description                                            |
+| --------------------------------------------------------------- | ------------------------------------------------------ |
+| [`hist`](kma_pas.utilities.md#kma_pas.utilities.hist)           | Create histogram data from a Series or list            |
+| [`factor`](kma_pas.utilities.md#kma_pas.utilities.factor)       | Mimic R's factor() function                            |
+| [`sort`](kma_pas.utilities.md#kma_pas.utilities.sort)           | Sort a Series                                          |
+| [`poly_data`](kma_pas.utilities.md#kma_pas.utilities.poly_data) | Generate frequency polygon data from labels and values |
+| [`density`](kma_pas.utilities.md#kma_pas.utilities.density)     | Estimate density using Gaussian kernel density         |
 
-### 📋 [Table Functions](kma_pas.table.md) `STABLE-ISH`
+### ⚙️ [Descriptive Statistics](kma_pas.descriptive.md) `STABLE`
 
-| Function     | Description                                       |
-| ------------ | ------------------------------------------------- |
-| `unique`     | Get unique values from a list or Series           |
-| `table`      | Create a frequency table from a list or Series    |
-| `prop_table` | Create a proportional table from a list or Series |
-| `cbind`      | Column bind two or more DataFrames                |
-| `droplevels` | Drop unused levels from a categorical Series      |
-| `crosstab`   | Create a cross-tabulation table from two Series   |
-| `pivot`      | Create a pivot table from a DataFrame             |
-| `tapply`     | Apply a function over subsets of a DataFrame      |
+| Function                                                                         | Description                                                                          |
+| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| [`min`](kma_pas.descriptive.md#kma_pas.descriptiove.min)                         | Get minimum value from a Series or DataFrame column                                  |
+| [`max`](kma_pas.descriptive.md#kma_pas.descriptiove.max)                         | Get maximum value from a Series or DataFrame column                                  |
+| [`quantile`](kma_pas.descriptive.md#kma_pas.descriptiove.quantile)               | Get quantile value from a Series or DataFrame column                                 |
+| [`median`](kma_pas.descriptive.md#kma_pas.descriptiove.median)                   | Get median value from a Series or DataFrame column                                   |
+| [`mean`](kma_pas.descriptive.md#kma_pas.descriptiove.mean)                       | Get mean value from a Series or DataFrame column                                     |
+| [`var`](kma_pas.descriptive.md#kma_pas.descriptiove.var)                         | Get variance from a Series or DataFrame column                                       |
+| [`sd`](kma_pas.descriptive.md#kma_pas.descriptiove.sd)                           | Get standard deviation from a Series or DataFrame column                             |
+| [`fivenum`](kma_pas.descriptive.md#kma_pas.descriptiove.fivenum)                 | Get five-number summary (MIN, Q1, MEAN, Q3, MAX) from a Series or DataFrame column   |
+| [`IQR`](kma_pas.descriptive.md#kma_pas.descriptiove.IQR)                         | Get interquartile range from a Series or DataFrame column                            |
+| [`MAD`](kma_pas.descriptive.md#kma_pas.descriptiove.MAD)                         | Get median absolute deviation from a Series or DataFrame column                      |
+| [`coef_var`](kma_pas.descriptive.md#kma_pas.descriptiove.coef_var)               | Get coefficient of variation from a Series or DataFrame column                       |
+| [`scale`](kma_pas.descriptive.md#kma_pas.descriptiove.scale)                     | Scale values in a Series or DataFrame column to have mean 0 and standard deviation 1 |
+| [`skew`](kma_pas.descriptive.md#kma_pas.descriptiove.skew)                       | Get skewness from a Series or DataFrame column                                       |
+| [`kurt`](kma_pas.descriptive.md#kma_pas.descriptiove.kurt)                       | Get kurtosis from a Series or DataFrame column                                       |
+| [`modus`](kma_pas.descriptive.md#kma_pas.descriptiove.modus)                     | Get modus (most frequent value) from a Series or DataFrame column                    |
+| [`summary`](kma_pas.descriptive.md#kma_pas.descriptiove.summary)                 | Get summary of all descriptive methods for a Series or DataFrame column              |
+| [`HuberM`](kma_pas.descriptive.md#kma_pas.descriptiove.HuberM)                   | Get Huber's M-estimator from a Series or DataFrame column                            |
+| [`sum_location`](kma_pas.descriptive.md#kma_pas.descriptiove.sum_location)       | Get summary of location statistics from a Series or DataFrame column                 |
+| [`sum_variability`](kma_pas.descriptive.md#kma_pas.descriptiove.sum_variability) | Get summary of variability statistics from a Series or DataFrame column              |
+| [`sum_shape`](kma_pas.descriptive.md#kma_pas.descriptiove.sum_shape)             | Get summary of shape statistics from a Series or DataFrame column                    |
 
-> [!NOTE]
-> module is stable, API will not change, but functions may be added in future or inner implementation may be improved.
+### 📋 [Table Functions](kma_pas.table.md) `STABLE`
 
-### 📈 [Graphs](kma_pas.graphs.md) `STABLE-ISH`
+| Function                                                  | Description                                       |
+| --------------------------------------------------------- | ------------------------------------------------- |
+| [`unique`](kma_pas.table.md#kma_pas.table.unique)         | Get unique values from a list or Series           |
+| [`table`](kma_pas.table.md#kma_pas.table.table)           | Create a frequency table from a list or Series    |
+| [`prop_table`](kma_pas.table.md#kma_pas.table.prop_table) | Create a proportional table from a list or Series |
+| [`cbind`](kma_pas.table.md#kma_pas.table.cbind)           | Column bind two or more DataFrames                |
+| [`droplevels`](kma_pas.table.md#kma_pas.table.droplevels) | Drop unused levels from a categorical Series      |
+| [`crosstab`](kma_pas.table.md#kma_pas.table.crosstab)     | Create a cross-tabulation table from two Series   |
+| [`pivot`](kma_pas.table.md#kma_pas.table.pivot)           | Create a pivot table from a DataFrame             |
+| [`tapply`](kma_pas.table.md#kma_pas.table.tapply)         | Apply a function over subsets of a DataFrame      |
 
-| Function            | Description                                                              |
-| ------------------- | ------------------------------------------------------------------------ |
-| `plot_bar`          | Create a bar plot from a Series or DataFrame                             |
-| `plot_pie`          | Create a pie chart from a Series or DataFrame                            |
-| `plot_hist`         | Create a histogram from a Series or DataFrame                            |
-| `plot_line`         | Create a line plot from a Series or DataFrame                            |
-| `plot_scatter`      | Create a scatter plot from two Series or DataFrame                       |
-| `plot_box`          | Create a box plot from a Series or DataFrame                             |
-| `plot_distribution` | Create a distribution plot from a Series or DataFrame !! MIGHT CHANGE !! |
-| `plot_poly`         | Create a frequency polygon from a Series or DataFrame                    |
+### 📈 [Graphs](kma_pas.graphs.md) `STABLE`
 
-> [!NOTE]
-> module is stable, API will not change, but functions may be added in future or inner implementation may be improved.
+| Function                                                                  | Description                                                              |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| [`plot_bar`](kma_pas.graphs.md#kma_pas.graphs.plot_bar)                   | Create a bar plot from a Series or DataFrame                             |
+| [`plot_pie`](kma_pas.graphs.md#kma_pas.graphs.plot_pie)                   | Create a pie chart from a Series or DataFrame                            |
+| [`plot_hist`](kma_pas.graphs.md#kma_pas.graphs.plot_hist)                 | Create a histogram from a Series or DataFrame                            |
+| [`plot_line`](kma_pas.graphs.md#kma_pas.graphs.plot_line)                 | Create a line plot from a Series or DataFrame                            |
+| [`plot_scatter`](kma_pas.graphs.md#kma_pas.graphs.plot_scatter)           | Create a scatter plot from two Series or DataFrame                       |
+| [`plot_box`](kma_pas.graphs.md#kma_pas.graphs.plot_box)                   | Create a box plot from a Series or DataFrame                             |
+| [`plot_distribution`](kma_pas.graphs.md#kma_pas.graphs.plot_distribution) | Create a distribution plot from a Series or DataFrame !! MIGHT CHANGE !! |
+| [`plot_poly`](kma_pas.graphs.md#kma_pas.graphs.plot_poly)                 | Create a frequency polygon from a Series or DataFrame                    |
 
 ---
 
