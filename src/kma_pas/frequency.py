@@ -1,4 +1,5 @@
 import pandas as pd
+import numpy as np
 from typing import List
 
 from kma_pas.table import cbind, prop_table, table
@@ -78,10 +79,17 @@ def freq_dist_grouped(
 ) -> pd.DataFrame:
     """Generate a frequency distribution table with grouping."""
 
-    counts, breaks = hist(data)
-
+    hist_data = hist(data)
+    
+    # Remove NaN row (last row)
+    hist_clean = hist_data.dropna()
+    
+    counts = hist_clean['counts'].values
+    breaks = hist_data['breaks'].values  # All edges including last
+    
+    # Create bin labels using consecutive breaks
     created_bins = []
-    for i in range(len(breaks) - 1):
+    for i in range(len(counts)):
         created_bins.append(f"({breaks[i]}, {breaks[i+1]}]")
 
     ac = pd.Series(counts, index=created_bins)
