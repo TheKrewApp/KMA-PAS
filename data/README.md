@@ -15,3 +15,6 @@
 **R studio build-in datasets:**
 
 - `Cars93.RData`: Cars93 dataset from the MASS package
+- `Diamonds.RData`: Diamonds dataset from the ggplot2 package
+- `Geyser.RData`: Geyser dataset from the MASS package
+- `Nlschools.RData`: Nlschools dataset from the nlme package
