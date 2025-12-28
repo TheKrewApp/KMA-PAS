@@ -21,6 +21,8 @@ functions:
 - plot_distribution: Create a distribution plot.
 - plot_poly: Create a frequency polygon.
 - plot_qq: Create a Q-Q plot for normality testing.
+- plot_pmf: Plot probability mass function for discrete distributions.
+- plot_cdf: Plot cumulative distribution function for discrete distributions.
 """ 
 
 
@@ -1142,3 +1144,163 @@ def plot_qq(
     
     if show_legend:
         ax.legend()
+
+
+# ==================================================
+# Distribution plotting functions
+# ==================================================
+
+def plot_pmf(
+    ax: Axes,
+    x: Union[np.ndarray, List[int], pd.Series],
+    pmf_values: Union[np.ndarray, List[float], pd.Series],
+    xlabel: str = "x",
+    ylabel: str = "P(X = x)",
+    color: str = "green",
+    title: str = "Probability Mass Function",
+    marker_size: int = 8,
+) -> None:
+    """Plot probability mass function for discrete distributions (like R's plot with type='h').
+    
+    Creates a stem plot with points showing the probability mass at each value.
+    Perfect for visualizing binomial, Poisson, geometric distributions, etc.
+    
+    Args:
+        ax (Axes): Matplotlib axes object to draw the plot on
+        x (np.ndarray | List[int] | pd.Series): x-values (discrete values)
+        pmf_values (np.ndarray | List[float] | pd.Series): Probability mass at each x
+        xlabel (str, optional): Label for x-axis. Default: "x"
+        ylabel (str, optional): Label for y-axis. Default: "P(X = x)"
+        color (str, optional): Color for stems and points. Default: "green"
+        title (str, optional): Plot title. Default: "Probability Mass Function"
+        marker_size (int, optional): Size of markers at each point. Default: 8
+    
+    Returns:
+        None: Modifies the axes object in place
+    
+    Example:
+        >>> from kma_pas import dbinom, plot_pmf, setup_plots, show_plots
+        >>> import numpy as np
+        >>> 
+        >>> # Plot binomial PMF
+        >>> fig, ax = setup_plots()
+        >>> x = np.arange(0, 11)
+        >>> pmf = dbinom(x, size=10, prob=0.5)
+        >>> plot_pmf(ax, x, pmf, title="Bi(10, 0.5) PMF")
+        >>> show_plots()
+    
+    R equivalent:
+        plot(0:10, dbinom(0:10, 10, 0.5), col=3, type="h")
+        points(0:10, dbinom(0:10, 10, 0.5), col=3, pch=19)
+    """
+    # Convert to numpy arrays for consistent handling
+    if isinstance(x, pd.Series):
+        x_vals = x.values
+    else:
+        x_vals = np.array(x)
+    
+    if isinstance(pmf_values, pd.Series):
+        pmf_vals = pmf_values.values
+    else:
+        pmf_vals = np.array(pmf_values)
+    
+    # Create stem plot (vertical lines from baseline to points)
+    markerline, stemlines, baseline = ax.stem(x_vals, pmf_vals, linefmt=color, 
+                                               markerfmt=' ', basefmt=' ')
+    stemlines.set_linewidth(2)
+    
+    # Add points at the top of each stem
+    ax.plot(x_vals, pmf_vals, 'o', color=color, markersize=marker_size, zorder=3)
+    
+    # Set labels and title
+    ax.set_xlabel(xlabel)
+    ax.set_ylabel(ylabel)
+    ax.set_title(title)
+    ax.set_ylim(bottom=0)
+    
+    # Add light grid
+    ax.grid(True, alpha=0.3, linestyle='--', axis='y')
+
+
+def plot_cdf(
+    ax: Axes,
+    x: Union[np.ndarray, List[int], pd.Series],
+    cdf_values: Union[np.ndarray, List[float], pd.Series],
+    xlabel: str = "x",
+    ylabel: str = "P(X ≤ x)",
+    color: str = "green",
+    title: str = "Cumulative Distribution Function",
+    marker_size: int = 6,
+    show_steps: bool = True,
+) -> None:
+    """Plot cumulative distribution function for discrete distributions (like R's step plot).
+    
+    Creates a step plot showing the cumulative probability at each value,
+    with optional vertical dotted lines connecting the steps.
+    
+    Args:
+        ax (Axes): Matplotlib axes object to draw the plot on
+        x (np.ndarray | List[int] | pd.Series): x-values (discrete values)
+        cdf_values (np.ndarray | List[float] | pd.Series): Cumulative probability at each x
+        xlabel (str, optional): Label for x-axis. Default: "x"
+        ylabel (str, optional): Label for y-axis. Default: "P(X ≤ x)"
+        color (str, optional): Color for lines and points. Default: "green"
+        title (str, optional): Plot title. Default: "Cumulative Distribution Function"
+        marker_size (int, optional): Size of markers at each point. Default: 6
+        show_steps (bool, optional): If True, shows vertical dotted lines at jumps. Default: True
+    
+    Returns:
+        None: Modifies the axes object in place
+    
+    Example:
+        >>> from kma_pas import pbinom, plot_cdf, setup_plots, show_plots
+        >>> import numpy as np
+        >>> 
+        >>> # Plot binomial CDF
+        >>> fig, ax = setup_plots()
+        >>> x = np.arange(0, 11)
+        >>> cdf = pbinom(x, size=10, prob=0.5)
+        >>> plot_cdf(ax, x, cdf, title="Bi(10, 0.5) CDF")
+        >>> show_plots()
+    
+    R equivalent:
+        plot(0:10, pbinom(0:10, 10, 0.5), col=3, ylim=c(0,1), pch=20)
+        for(i in 0:10) {
+          lines(c(i-1,i), c(pbinom(i-1,10,0.5), pbinom(i-1,10,0.5)), col=3)
+          lines(c(i,i), c(pbinom(i-1,10,0.5), pbinom(i,10,0.5)), col=3, lty=3)
+        }
+    """
+    # Convert to numpy arrays for consistent handling
+    if isinstance(x, pd.Series):
+        x_vals = x.values
+    else:
+        x_vals = np.array(x)
+    
+    if isinstance(cdf_values, pd.Series):
+        cdf_vals = cdf_values.values
+    else:
+        cdf_vals = np.array(cdf_values)
+    
+    # Plot points at each discrete value
+    ax.plot(x_vals, cdf_vals, 'o', color=color, markersize=marker_size, zorder=3)
+    
+    # Draw horizontal lines and vertical jumps
+    for i in range(len(x_vals)):
+        # Horizontal line from previous point to current x
+        if i > 0:
+            ax.hlines(cdf_vals[i-1], x_vals[i-1], x_vals[i], colors=color, linewidth=1.5)
+        
+        # Vertical dotted line showing the jump at this point
+        if show_steps:
+            y_bottom = cdf_vals[i-1] if i > 0 else 0
+            ax.vlines(x_vals[i], y_bottom, cdf_vals[i], colors=color, 
+                     linestyles='dotted', linewidth=1.5)
+    
+    # Set labels and title
+    ax.set_xlabel(xlabel)
+    ax.set_ylabel(ylabel)
+    ax.set_title(title)
+    ax.set_ylim(0, 1)
+    
+    # Add light grid
+    ax.grid(True, alpha=0.3, linestyle='--')
