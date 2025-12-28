@@ -410,6 +410,7 @@ def plot_hist(
     breaks: int | str = "Sturges",
     break_type: str = "pretty",
     show_values: bool = False,
+    density: bool = False,
 ):
     """Create a histogram showing the distribution of continuous data.
 
@@ -434,6 +435,9 @@ def plot_hist(
             - "pretty": Nice round numbers (like R)
             - "uniform": Exact data range
         show_values (bool, optional): If True, displays counts on top of bars. Default: False
+        density (bool, optional): If True, plots probability density instead of frequency.
+            This makes the histogram compatible with density curves from dnorm().
+            Area under histogram = 1. Default: False
 
     Returns:
         None: Modifies the axes object in place
@@ -442,6 +446,12 @@ def plot_hist(
         >>> fig, ax = plt.subplots()
         >>> data = pd.Series([1, 2, 2, 3, 3, 3, 4, 4, 5])
         >>> plot_hist(ax, data, breaks=5, title="Data Distribution", xlabel="Value")
+        
+        >>> # With density for overlaying normal curve
+        >>> plot_hist(ax, data, density=True)
+        >>> x = seq(min(data), max(data), by=0.1)
+        >>> y = dnorm(x, mean(data), sd(data))
+        >>> plot_line(ax, y, x=x, color='red')
     """
     if values is None:
         raise ValueError("Values must be provided for histogram plotting")
@@ -463,6 +473,18 @@ def plot_hist(
     # Calculate bin widths from consecutive edges
     bin_widths = np.diff(bin_edges)
 
+    # Convert to density if requested (like R's freq=FALSE)
+    if density:
+        # Density = count / (total * bin_width)
+        # Area of each bar = density * bin_width
+        # Total area = sum(density * bin_width) = 1
+        total = counts.sum()
+        heights = counts / (total * bin_widths)
+        ylabel_default = "Density"
+    else:
+        heights = counts
+        ylabel_default = "Frequency"
+
     hist_color = (
         color if isinstance(color, str) else (color[0] if color else "lightblue")
     )
@@ -470,7 +492,7 @@ def plot_hist(
     # Plot bars using bin edges (use bin_edges[:-1] for left edges)
     ax.bar(
         bin_edges[:-1],
-        counts,
+        heights,
         width=bin_widths,
         align="edge",
         color=hist_color,
@@ -480,20 +502,25 @@ def plot_hist(
 
     # Show values on top of bars if requested
     if show_values:
-        for i, count in enumerate(counts):
-            if count > 0:  # Only show non-zero counts
+        for i, height in enumerate(heights):
+            if height > 0:  # Only show non-zero values
                 x_pos = bin_edges[i] + bin_widths[i] / 2  # Center of bar
-                y_pos = count
-                ax.text(
-                    x_pos, y_pos, str(int(count)), ha="center", va="bottom", fontsize=9
-                )
+                y_pos = height
+                if density:
+                    ax.text(x_pos, y_pos, f"{height:.3f}", ha="center", va="bottom", fontsize=9)
+                else:
+                    ax.text(x_pos, y_pos, str(int(height)), ha="center", va="bottom", fontsize=9)
 
     # Set x-axis ticks to match bin edges for clarity
     ax.set_xticks(bin_edges)
 
     ax.set_title(title)
     ax.set_xlabel(xlabel)
-    ax.set_ylabel(ylabel)
+    # Use default ylabel if user didn't specify
+    if ylabel == "Frequency" and density:
+        ax.set_ylabel(ylabel_default)
+    else:
+        ax.set_ylabel(ylabel)
     return
 
 
