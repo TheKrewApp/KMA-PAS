@@ -4,6 +4,7 @@
   * [unique](#kma_pas.table.unique)
   * [table](#kma_pas.table.table)
   * [prop\_table](#kma_pas.table.prop_table)
+  * [addmargins](#kma_pas.table.addmargins)
   * [cbind](#kma_pas.table.cbind)
   * [droplevels](#kma_pas.table.droplevels)
   * [crosstab](#kma_pas.table.crosstab)
@@ -29,22 +30,135 @@ Return unique elements from the Series.
 #### table
 
 ```python
-def table(data: pd.Series) -> pd.Series
+def table(data: pd.Series, *additional:
+          pd.Series) -> Union[pd.Series, pd.DataFrame]
 ```
 
 Create a frequency table (like R's table()).
+
+**Arguments**:
+
+- `data` _pd.Series_ - First variable for the table
+- `*additional` _pd.Series_ - Additional variables for contingency tables
+  
+
+**Returns**:
+
+- `pd.Series` - If only one variable provided (frequency table)
+- `pd.DataFrame` - If multiple variables provided (contingency table)
+  
+
+**Example**:
+
+  >>> # Single variable frequency table
+  >>> table(diam['cut'])
+  cut
+  Fair         1610
+  Good         4906
+  Ideal       21551
+  Premium     13791
+  Very Good   12082
+  
+  >>> # Two-way contingency table (like R)
+  >>> table(diam['cut'], diam['color'])
+  color       D     E     F     G     H     I     J
+  cut
+  Fair       163   224   312   314   303   175   119
+  Good       662   933   909   871   702   522   307
+  Ideal     2834  3903  3826  4884  3115  2093   896
+  ...
 
 <a id="kma_pas.table.prop_table"></a>
 
 #### prop\_table
 
 ```python
-def prop_table(data: pd.Series,
-               percentile: bool = True,
-               decimal: Optional[int] = None) -> pd.Series
+def prop_table(
+        data: Union[pd.Series, pd.DataFrame],
+        margin: Optional[Union[int, Literal[0, 1]]] = None,
+        percentile: bool = False,
+        decimal: Optional[int] = None) -> Union[pd.Series, pd.DataFrame]
 ```
 
 Create a proportion table (like R's prop.table()).
+
+**Arguments**:
+
+- `data` _pd.Series | pd.DataFrame_ - Input data or contingency table
+  - Series: Frequency counts for single variable
+  - DataFrame: Contingency table from table() or crosstab()
+- `margin` _int | None, optional_ - Which margin to compute proportions over. Default: None
+  - None: Proportions of total (all cells sum to 1)
+  - 0 or 1: Row proportions (each row sums to 1)
+  - 1 or 2: Column proportions (each column sums to 1)
+- `percentile` _bool, optional_ - If True, multiply by 100 for percentages. Default: False
+- `decimal` _int, optional_ - Round to n decimal places. Default: None
+  
+
+**Returns**:
+
+  pd.Series | pd.DataFrame: Proportion table matching input type
+  
+
+**Example**:
+
+  >>> # Single variable
+  >>> data = pd.Series(['A', 'A', 'B', 'B', 'B'])
+  >>> prop_table(data)  # Proportions
+  A    0.4
+  B    0.6
+  
+  >>> # Contingency table - all proportions
+  >>> tab = table(cut, color)
+  >>> prop_table(tab)  # Each cell / grand total
+  
+  >>> # Row proportions (R: prop.table(tab, 1))
+  >>> prop_table(tab, margin=1)  # Each row sums to 1.0
+  
+  >>> # Column proportions (R: prop.table(tab, 2))
+  >>> prop_table(tab, margin=2)  # Each column sums to 1.0
+  
+
+**Notes**:
+
+  In R: prop.table(tab, 1) = row proportions, prop.table(tab, 2) = col proportions
+  In Python: margin=1 = rows, margin=2 = columns (same as R!)
+
+<a id="kma_pas.table.addmargins"></a>
+
+#### addmargins
+
+```python
+def addmargins(data: pd.DataFrame, margins_name: str = "Sum") -> pd.DataFrame
+```
+
+Add row and column totals to a table (like R's addmargins()).
+
+**Arguments**:
+
+- `data` _pd.DataFrame_ - Input table (frequencies or proportions)
+- `margins_name` _str, optional_ - Name for the margin row/column. Default: "Sum"
+  
+
+**Returns**:
+
+- `pd.DataFrame` - Table with row and column totals added
+  
+
+**Example**:
+
+  >>> tab = table(cut, color)
+  >>> addmargins(tab)
+  color      D    E    F    G    H    I    J  Sum
+  cut
+  Fair      10   20   15   18   22   25   12  122
+  Good      30   40   35   38   42   45   32  262
+  ...
+  Sum      100  150  120  140  160  180  110  960
+  
+  >>> # With proportions
+  >>> prop_tab = prop_table(tab)
+  >>> addmargins(prop_tab)  # Margins will sum to 1.0
 
 <a id="kma_pas.table.cbind"></a>
 

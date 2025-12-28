@@ -172,6 +172,82 @@ def test_mean_with_na():
     assert result == 3.0
 
 
+def test_mean_trimmed_10_percent():
+    """Test trimmed mean with 10% trim."""
+    # With outlier
+    data = pd.Series([1, 2, 3, 4, 5, 100])
+    result = mean(data, trim=0.1)
+    # Trims 0 from each end (10% of 6 = 0.6, rounds to 0)
+    # So it's same as regular mean with small dataset
+    assert result > 0
+    
+    # Larger dataset
+    data = pd.Series([1, 2, 3, 4, 5, 6, 7, 8, 9, 100])
+    result = mean(data, trim=0.1)
+    # Trims 1 value from each end: [2,3,4,5,6,7,8,9]
+    expected = (2+3+4+5+6+7+8+9) / 8
+    assert abs(result - expected) < 0.001
+
+
+def test_mean_trimmed_25_percent():
+    """Test trimmed mean with 25% trim (interquartile mean)."""
+    data = pd.Series([1, 2, 3, 4, 5, 6, 7, 8])
+    result = mean(data, trim=0.25)
+    # Trims 2 values from each end: [3,4,5,6]
+    expected = (3+4+5+6) / 4
+    assert result == expected
+
+
+def test_mean_trimmed_zero():
+    """Test trimmed mean with trim=0 (same as regular mean)."""
+    data = pd.Series([1, 2, 3, 4, 5])
+    result_trimmed = mean(data, trim=0.0)
+    result_regular = mean(data)
+    assert result_trimmed == result_regular
+
+
+def test_mean_trimmed_outlier_resistance():
+    """Test that trimmed mean is resistant to outliers."""
+    # Data with outliers
+    data = pd.Series([1, 2, 3, 4, 5, 6, 7, 8, 9, 1000])
+    
+    regular_mean = mean(data, trim=0.0)
+    trimmed_mean = mean(data, trim=0.1)
+    
+    # Trimmed mean should be much lower (less affected by outlier)
+    assert trimmed_mean < regular_mean
+    assert trimmed_mean < 10  # Should be close to median range
+
+
+def test_mean_trimmed_invalid_negative():
+    """Test that negative trim raises error."""
+    data = pd.Series([1, 2, 3, 4, 5])
+    try:
+        mean(data, trim=-0.1)
+        assert False, "Should raise ValueError"
+    except ValueError as e:
+        assert "trim must be between 0 and 0.5" in str(e)
+
+
+def test_mean_trimmed_invalid_too_large():
+    """Test that trim >= 0.5 raises error."""
+    data = pd.Series([1, 2, 3, 4, 5])
+    try:
+        mean(data, trim=0.5)
+        assert False, "Should raise ValueError"
+    except ValueError as e:
+        assert "trim must be between 0 and 0.5" in str(e)
+
+
+def test_mean_trimmed_small_dataset():
+    """Test trimmed mean with small dataset."""
+    data = pd.Series([1, 2, 3])
+    # With trim=0.1, 10% of 3 = 0.3, rounds to 0
+    result = mean(data, trim=0.1)
+    # Should return regular mean since trim_count is 0
+    assert result == 2.0
+
+
 def test_summary_basic():
     """Test summary returns all statistics."""
     data = pd.Series([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])

@@ -6,6 +6,9 @@
   * [sort](#kma_pas.utilities.sort)
   * [poly\_data](#kma_pas.utilities.poly_data)
   * [density](#kma_pas.utilities.density)
+  * [nrow](#kma_pas.utilities.nrow)
+  * [sample](#kma_pas.utilities.sample)
+  * [ifelse](#kma_pas.utilities.ifelse)
 
 <a id="kma_pas.utilities"></a>
 
@@ -63,25 +66,47 @@ Generate histogram data - mimics R's hist() function.
 
 ```python
 def factor(data: Union[pd.Series, list, np.ndarray],
-           labels: List[str],
+           labels: Optional[List[str]] = None,
            levels: Optional[List[Union[int, float, str]]] = None,
            ordered: bool = False) -> pd.Series
 ```
 
-Mimics R's factor() function.
+Mimics R's factor() function - converts data to categorical.
 
 **Arguments**:
 
-- `data` - The input data (Pandas Series, list, or array).
-- `labels` - The new human-readable labels.
-- `levels` - (Optional) The specific values in 'data' to map.
-  If None, unique values in 'data' are sorted and used.
-- `ordered` - (Optional) Whether the categorical data is ordinal.
+- `data` _pd.Series | list | np.ndarray_ - The input data
+- `labels` _List[str], optional_ - New human-readable labels.
+  If None, uses the data values themselves as labels. Default: None
+- `levels` _List, optional_ - Specific values/order for categories.
+  If None, uses sorted unique values from data. Default: None
+- `ordered` _bool, optional_ - Whether the categorical is ordinal. Default: False
   
 
 **Returns**:
 
-- `pd.Series` - A Series with 'category' dtype.
+- `pd.Series` - A Series with 'category' dtype
+  
+
+**Example**:
+
+  >>> # With labels (remapping)
+  >>> data = pd.Series([1, 2, 3, 1, 2])
+  >>> factor(data, labels=["low", "medium", "high"])
+  0       low
+  1    medium
+  2      high
+  3       low
+  4    medium
+  
+  >>> # Without labels (use values as-is)
+  >>> data = pd.Series(['A', 'B', 'C', 'A'])
+  >>> factor(data, levels=['A', 'B', 'C', 'D'])  # D not in data but in levels
+  0    A
+  1    B
+  2    C
+  3    A
+- `Categories` - ['A', 'B', 'C', 'D']
 
 <a id="kma_pas.utilities.sort"></a>
 
@@ -157,4 +182,150 @@ estimate of the probability density function.
   >>> data = pd.Series([1, 2, 2, 3, 3, 3, 4, 4, 5])
   >>> x, y = density(data, bw="nrd0", kernel="gaussian")
   >>> # Use x, y to plot density curve
+
+<a id="kma_pas.utilities.nrow"></a>
+
+#### nrow
+
+```python
+def nrow(data: pd.DataFrame) -> int
+```
+
+Get number of rows in a DataFrame - mimics R's nrow() function.
+
+**Arguments**:
+
+- `data` _pd.DataFrame_ - Input DataFrame
+  
+
+**Returns**:
+
+- `int` - Number of rows in the DataFrame
+  
+
+**Example**:
+
+  >>> df = pd.DataFrame({'a': [1, 2, 3], 'b': [4, 5, 6]})
+  >>> nrow(df)
+  3
+  
+  >>> # R equivalent: nrow(diamonds)
+  >>> nrow(diamonds)
+  53940
+
+<a id="kma_pas.utilities.sample"></a>
+
+#### sample
+
+```python
+def sample(
+        data: Union[pd.DataFrame, pd.Series, int],
+        size: Optional[int] = None,
+        replace: bool = False,
+        random_state: Optional[int] = None) -> Union[pd.DataFrame, pd.Series]
+```
+
+Random sampling - mimics R's sample() function.
+
+Samples random rows from a DataFrame/Series or random integers from a range.
+
+**Arguments**:
+
+  data (pd.DataFrame | pd.Series | int):
+  - DataFrame or Series: Sample rows from this data
+  - int: Sample integers from range 1 to n (inclusive)
+- `size` _int, optional_ - Number of items to sample.
+  If None, samples all rows (equivalent to shuffling). Default: None
+- `replace` _bool, optional_ - Whether to sample with replacement. Default: False
+  - False: Each row/value can only be sampled once
+  - True: Same row/value can be sampled multiple times
+- `random_state` _int, optional_ - Random seed for reproducibility.
+  Use same value to get same results. Default: None
+  
+
+**Returns**:
+
+  pd.DataFrame | pd.Series: Sampled data with reset index (0-indexed)
+  
+
+**Examples**:
+
+  >>> # Sample 500 rows from DataFrame (R: diamonds[sample(nrow(diamonds), 500), ])
+  >>> diam = sample(diamonds, 500)
+  
+  >>> # Sample with reproducible results
+  >>> sample(diamonds, 100, random_state=42)
+  
+  >>> # Sample WITH replacement (can get duplicates)
+  >>> sample(diamonds, 1000, replace=True)
+  
+  >>> # Sample integers from 1 to 10 (R: sample(10, 5))
+  >>> sample(10, 5)
+  0    7
+  1    3
+  2    9
+  3    1
+  4    5
+  
+
+**Notes**:
+
+  When sampling from DataFrame, returns a new DataFrame with original column structure
+  but with index reset to 0, 1, 2, ...
+
+<a id="kma_pas.utilities.ifelse"></a>
+
+#### ifelse
+
+```python
+def ifelse(condition, yes, no)
+```
+
+Conditional element selection (like R's ifelse()).
+
+Vectorized conditional: returns 'yes' where condition is True, 'no' otherwise.
+
+**Arguments**:
+
+- `condition` _pd.Series | np.ndarray | list_ - Boolean condition(s)
+- `yes` - Value(s) to return when condition is True
+- `no` - Value(s) to return when condition is False
+  
+
+**Returns**:
+
+  pd.Series | np.ndarray: Selected values based on condition
+  
+
+**Example**:
+
+  >>> x = pd.Series([1, 2, 3, 4, 5])
+  >>> ifelse(x > 3, 'high', 'low')
+  0     low
+  1     low
+  2     low
+  3    high
+  4    high
+  
+  >>> # Nested ifelse for multiple conditions
+  >>> ifelse(x <= 2, 'low', ifelse(x <= 4, 'medium', 'high'))
+  0       low
+  1       low
+  2    medium
+  3    medium
+  4      high
+  
+  >>> # With numeric returns
+  >>> ifelse(x > 3, x * 2, x)
+  0    1
+  1    2
+  2    3
+  3    8
+  4   10
+  
+
+**Notes**:
+
+  This mimics R's ifelse() function for vectorized conditionals.
+  For DataFrame operations, consider using df.where() or np.where().
 

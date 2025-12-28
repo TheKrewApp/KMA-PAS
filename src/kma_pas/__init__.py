@@ -1,4 +1,4 @@
-__version__ = "0.2.0"
+__version__ = "1.0.0"
 # Expose key functions to the top level
 from .io import load_rdata, save_json, save_csv
 from .frequency import freq_abs, freq_rel, freq_cum_abs, freq_cum_rel
@@ -18,6 +18,22 @@ from .utilities import (
     hist,
     factor,
     poly_data,
+    nrow,
+    sample,
+    ifelse,
+)
+from .math import (
+    log,
+    log10,
+    log2,
+    sqrt,
+    pow,
+    exp,
+    abs,
+    round,
+    floor,
+    ceil,
+    reciprocal,
 )
 from .descriptive import (
     min,
@@ -36,6 +52,17 @@ from .descriptive import (
     coef_var,
     scale,
     modus,
+    cov,
+    cor,
 )
-from .table import unique, table, prop_table, cbind, droplevels, pivot, tapply
+from .table import (
+    unique,
+    table,
+    prop_table,
+    addmargins,
+    cbind,
+    droplevels,
+    pivot,
+    tapply,
+)
 from .internal import clean_series

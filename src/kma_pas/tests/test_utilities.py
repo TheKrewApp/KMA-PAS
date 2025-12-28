@@ -6,6 +6,8 @@ from kma_pas.utilities import (
     factor,
     sort,
     poly_data,
+    nrow,
+    sample,
 )
 
 
@@ -288,3 +290,85 @@ def test_density_empty_data():
         assert False, "Should raise ValueError"
     except ValueError as e:
         assert "at least one non-NA value" in str(e)
+
+
+def test_nrow_basic():
+    """Test nrow with basic DataFrame."""
+    df = pd.DataFrame({'a': [1, 2, 3], 'b': [4, 5, 6]})
+    assert nrow(df) == 3
+
+
+def test_nrow_empty():
+    """Test nrow with empty DataFrame."""
+    df = pd.DataFrame()
+    assert nrow(df) == 0
+
+
+def test_nrow_single_row():
+    """Test nrow with single row."""
+    df = pd.DataFrame({'a': [1]})
+    assert nrow(df) == 1
+
+
+def test_sample_dataframe_basic():
+    """Test sample with DataFrame."""
+    df = pd.DataFrame({'a': [1, 2, 3, 4, 5], 'b': [10, 20, 30, 40, 50]})
+    result = sample(df, 3)
+    assert len(result) == 3
+    assert isinstance(result, pd.DataFrame)
+    assert list(result.columns) == ['a', 'b']
+
+
+def test_sample_dataframe_with_replacement():
+    """Test sample with replacement."""
+    df = pd.DataFrame({'a': [1, 2, 3]})
+    result = sample(df, 10, replace=True)
+    assert len(result) == 10
+    # Check that values are from original data
+    assert all(val in [1, 2, 3] for val in result['a'])
+
+
+def test_sample_dataframe_all_rows():
+    """Test sample without size (shuffle all rows)."""
+    df = pd.DataFrame({'a': [1, 2, 3, 4, 5]})
+    result = sample(df)
+    assert len(result) == 5
+    # Should contain same values, possibly in different order
+    assert sorted(result['a'].tolist()) == [1, 2, 3, 4, 5]
+
+
+def test_sample_series_basic():
+    """Test sample with Series."""
+    s = pd.Series([1, 2, 3, 4, 5])
+    result = sample(s, 3)
+    assert len(result) == 3
+    assert isinstance(result, pd.Series)
+
+
+def test_sample_integer_basic():
+    """Test sample from integer (R's sample(n, size))."""
+    result = sample(5, 3)
+    assert len(result) == 3
+    assert isinstance(result, pd.Series)
+    assert all(1 <= val <= 5 for val in result)
+
+
+def test_sample_random_state():
+    """Test sample with random_state for reproducibility."""
+    df = pd.DataFrame({'a': [1, 2, 3, 4, 5]})
+    result1 = sample(df, 3, random_state=42)
+    result2 = sample(df, 3, random_state=42)
+    assert result1.equals(result2)
+
+
+def test_sample_r_equivalent():
+    """Test R equivalent: diamonds[sample(nrow(diamonds), 500), ]"""
+    diamonds = pd.DataFrame({
+        'carat': [0.23, 0.21, 0.23, 0.29, 0.31] * 200,
+        'price': [326, 326, 327, 334, 335] * 200
+    })
+    # R: diam <- diamonds[sample(nrow(diamonds), 500), ]
+    # Python: diam = sample(diamonds, 500)
+    diam = sample(diamonds, 500)
+    assert nrow(diam) == 500
+    assert list(diam.columns) == ['carat', 'price']

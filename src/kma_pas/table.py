@@ -9,6 +9,7 @@ Functions:
 - unique: Get unique elements from a Series.
 - table: Create a frequency table (like R's table()).
 - prop_table: Create a proportion table (like R's prop.table()).
+- addmargins: Add row and column totals (like R's addmargins()).
 - cbind: Combine Series as columns (like R's cbind()).
 - droplevels: Drop selected levels from a categorical Series. If not selected drop unused levels from all.
 - crosstab: Create contingency tables for categorical data.
@@ -25,23 +26,156 @@ def unique(data: pd.Series, dropna: bool = True) -> pd.Series:
     return d
 
 
-def table(data: pd.Series) -> pd.Series:
-    """Create a frequency table (like R's table())."""
-    return data.value_counts().sort_index()
+def table(
+    data: pd.Series,
+    *additional: pd.Series,
+) -> Union[pd.Series, pd.DataFrame]:
+    """Create a frequency table (like R's table()).
+    
+    Args:
+        data (pd.Series): First variable for the table
+        *additional (pd.Series): Additional variables for contingency tables
+    
+    Returns:
+        pd.Series: If only one variable provided (frequency table)
+        pd.DataFrame: If multiple variables provided (contingency table)
+    
+    Example:
+        >>> # Single variable frequency table
+        >>> table(diam['cut'])
+        cut
+        Fair         1610
+        Good         4906
+        Ideal       21551
+        Premium     13791
+        Very Good   12082
+        
+        >>> # Two-way contingency table (like R)
+        >>> table(diam['cut'], diam['color'])
+        color       D     E     F     G     H     I     J
+        cut                                              
+        Fair       163   224   312   314   303   175   119
+        Good       662   933   909   871   702   522   307
+        Ideal     2834  3903  3826  4884  3115  2093   896
+        ...
+    """
+    if len(additional) == 0:
+        # Single variable - return Series
+        return data.value_counts().sort_index()
+    elif len(additional) == 1:
+        # Two variables - return DataFrame (contingency table)
+        return pd.crosstab(index=data, columns=additional[0])
+    else:
+        # Multiple variables - use first as index, rest as columns
+        return pd.crosstab(index=data, columns=list(additional))
 
 
 def prop_table(
-    data: pd.Series, percentile: bool = True, decimal: Optional[int] = None
-) -> pd.Series:
-    """Create a proportion table (like R's prop.table())."""
-
-    result = data.value_counts(normalize=True).sort_index()
-
+    data: Union[pd.Series, pd.DataFrame],
+    margin: Optional[Union[int, Literal[0, 1]]] = None,
+    percentile: bool = False,
+    decimal: Optional[int] = None,
+) -> Union[pd.Series, pd.DataFrame]:
+    """Create a proportion table (like R's prop.table()).
+    
+    Args:
+        data (pd.Series | pd.DataFrame): Input data or contingency table
+            - Series: Frequency counts for single variable
+            - DataFrame: Contingency table from table() or crosstab()
+        margin (int | None, optional): Which margin to compute proportions over. Default: None
+            - None: Proportions of total (all cells sum to 1)
+            - 0 or 1: Row proportions (each row sums to 1)
+            - 1 or 2: Column proportions (each column sums to 1)
+        percentile (bool, optional): If True, multiply by 100 for percentages. Default: False
+        decimal (int, optional): Round to n decimal places. Default: None
+    
+    Returns:
+        pd.Series | pd.DataFrame: Proportion table matching input type
+    
+    Example:
+        >>> # Single variable
+        >>> data = pd.Series(['A', 'A', 'B', 'B', 'B'])
+        >>> prop_table(data)  # Proportions
+        A    0.4
+        B    0.6
+        
+        >>> # Contingency table - all proportions
+        >>> tab = table(cut, color)
+        >>> prop_table(tab)  # Each cell / grand total
+        
+        >>> # Row proportions (R: prop.table(tab, 1))
+        >>> prop_table(tab, margin=1)  # Each row sums to 1.0
+        
+        >>> # Column proportions (R: prop.table(tab, 2))
+        >>> prop_table(tab, margin=2)  # Each column sums to 1.0
+    
+    Note:
+        In R: prop.table(tab, 1) = row proportions, prop.table(tab, 2) = col proportions
+        In Python: margin=1 = rows, margin=2 = columns (same as R!)
+    """
+    if isinstance(data, pd.Series):
+        # Single variable - frequency proportions
+        result = data.value_counts(normalize=True).sort_index()
+    elif isinstance(data, pd.DataFrame):
+        # Contingency table
+        if margin is None:
+            # Total proportions (all cells)
+            result = data / data.sum().sum()
+        elif margin == 1:
+            # Row proportions (each row sums to 1)
+            result = data.div(data.sum(axis=1), axis=0)
+        elif margin == 2:
+            # Column proportions (each column sums to 1)
+            result = data.div(data.sum(axis=0), axis=1)
+        else:
+            raise ValueError("margin must be None, 1 (rows), or 2 (columns)")
+    else:
+        raise TypeError("data must be pd.Series or pd.DataFrame")
+    
     if percentile:
         result = result * 100
-
+    
     if decimal is not None:
         result = result.round(decimal)
+    
+    return result
+
+
+def addmargins(
+    data: pd.DataFrame,
+    margins_name: str = "Sum",
+) -> pd.DataFrame:
+    """Add row and column totals to a table (like R's addmargins()).
+    
+    Args:
+        data (pd.DataFrame): Input table (frequencies or proportions)
+        margins_name (str, optional): Name for the margin row/column. Default: "Sum"
+    
+    Returns:
+        pd.DataFrame: Table with row and column totals added
+    
+    Example:
+        >>> tab = table(cut, color)
+        >>> addmargins(tab)
+        color      D    E    F    G    H    I    J  Sum
+        cut                                           
+        Fair      10   20   15   18   22   25   12  122
+        Good      30   40   35   38   42   45   32  262
+        ...
+        Sum      100  150  120  140  160  180  110  960
+        
+        >>> # With proportions
+        >>> prop_tab = prop_table(tab)
+        >>> addmargins(prop_tab)  # Margins will sum to 1.0
+    """
+    result = data.copy()
+    
+    # Add row totals
+    result[margins_name] = result.sum(axis=1)
+    
+    # Add column totals (including the new margin column)
+    result.loc[margins_name] = result.sum(axis=0)
+    
     return result
 
 

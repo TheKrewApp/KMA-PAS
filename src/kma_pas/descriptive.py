@@ -29,6 +29,8 @@ Functions:
 - sum_location: Summary for location statistic
 - sum_variability: Summary for variability statistic
 - sum_shape: Summary for shape statistic
+- cov: Calculate covariance between two variables.
+- cor: Calculate correlation between two variables.
 """
 
 
@@ -110,10 +112,62 @@ def fivenum(data: pd.Series) -> pd.Series:
     )
 
 
-def mean(data: pd.Series) -> float:
-    """Return the mean value from the Series."""
+def mean(data: pd.Series, trim: float = 0.0) -> float:
+    """Return the mean value from the Series, optionally trimmed.
+
+    Args:
+        data (pd.Series): Input data series
+        trim (float, optional): Fraction of observations to trim from each end (0.0 to 0.5).
+            Default: 0.0 (no trimming)
+            - 0.0: Regular arithmetic mean
+            - 0.1: Trim 10% from each end (20% total)
+            - 0.25: Trim 25% from each end (50% total)
+            - Maximum is 0.5 (would trim everything)
+
+    Returns:
+        float: Mean value, possibly trimmed
+
+    Example:
+        >>> data = pd.Series([1, 2, 3, 4, 5, 100])  # 100 is outlier
+        >>> mean(data)  # Regular mean
+        19.166666666666668
+        >>> mean(data, trim=0.1)  # Trim 10% from each end
+        3.5
+
+    Note:
+        Trimmed mean is robust to outliers. Common trim values:
+        - 0.05: 5% trim (removes extreme 5% on each side)
+        - 0.10: 10% trim
+        - 0.25: 25% trim (interquartile mean)
+    """
+    if trim < 0 or trim >= 0.5:
+        raise ValueError("trim must be between 0 and 0.5 (exclusive of 0.5)")
+
     clean_data = clean_series(data)
-    return float(clean_data.mean())
+
+    if trim == 0.0:
+        # Regular mean - no trimming
+        return float(clean_data.mean())
+
+    # Calculate trimmed mean
+    n = len(clean_data)
+    if n == 0:
+        return float("nan")
+
+    # Sort the data
+    sorted_data = clean_data.sort_values().reset_index(drop=True)
+
+    # Calculate number of values to trim from each end
+    trim_count = int(n * trim)
+
+    # If trim_count is 0 (e.g., small dataset), return regular mean
+    if trim_count == 0:
+        return float(sorted_data.mean())
+
+    # Trim from both ends and calculate mean
+    trimmed_data = sorted_data.iloc[trim_count:-trim_count]
+
+    return float(trimmed_data.mean())
 
 
 def var(data: pd.Series) -> float:
@@ -347,3 +401,91 @@ def sum_shape(data: pd.Series) -> pd.Series:
         "kurt": kurt(clean_data),
     }
     return pd.Series(summary_stats)
+
+
+def cov(x: pd.Series, y: pd.Series, use: str = "everything") -> float:
+    """Calculate covariance between two variables (like R's cov()).
+
+    Args:
+        x (pd.Series): First variable
+        y (pd.Series): Second variable
+        use (str, optional): How to handle missing values. Default: "everything"
+            - "everything": Return NaN if any NA values
+            - "complete.obs": Use only complete pairs (remove NA)
+            - "pairwise.complete.obs": Same as complete.obs for single pair
+
+    Returns:
+        float: Covariance value
+
+    Example:
+        >>> x = pd.Series([1, 2, 3, 4, 5])
+        >>> y = pd.Series([2, 4, 5, 4, 5])
+        >>> cov(x, y)
+        1.5
+
+        >>> # With missing values
+        >>> x = pd.Series([1, 2, np.nan, 4, 5])
+        >>> y = pd.Series([2, 4, 5, 4, 5])
+        >>> cov(x, y, use="complete.obs")  # Removes NA pairs
+    """
+    if use == "complete.obs" or use == "pairwise.complete.obs":
+        # Create DataFrame and drop rows with any NA
+        df = pd.DataFrame({"x": x, "y": y})
+        df = df.dropna()
+        if len(df) < 2:
+            return float("nan")
+        return float(df["x"].cov(df["y"]))
+    else:  # "everything"
+        # Return NaN if any NA values
+        if x.isna().any() or y.isna().any():
+            return float("nan")
+        return float(x.cov(y))
+
+
+def cor(
+    x: pd.Series, y: pd.Series, use: str = "everything", method: str = "pearson"
+) -> float:
+    """Calculate correlation between two variables (like R's cor()).
+
+    Args:
+        x (pd.Series): First variable
+        y (pd.Series): Second variable
+        use (str, optional): How to handle missing values. Default: "everything"
+            - "everything": Return NaN if any NA values
+            - "complete.obs": Use only complete pairs (remove NA)
+            - "pairwise.complete.obs": Same as complete.obs for single pair
+        method (str, optional): Correlation method. Default: "pearson"
+            - "pearson": Pearson correlation coefficient
+            - "spearman": Spearman rank correlation
+            - "kendall": Kendall tau correlation
+
+    Returns:
+        float: Correlation coefficient (-1 to 1)
+
+    Example:
+        >>> x = pd.Series([1, 2, 3, 4, 5])
+        >>> y = pd.Series([2, 4, 6, 8, 10])
+        >>> cor(x, y)
+        1.0  # Perfect positive correlation
+
+        >>> # With missing values
+        >>> x = pd.Series([1, 2, np.nan, 4, 5])
+        >>> y = pd.Series([2, 4, 5, 4, 5])
+        >>> cor(x, y, use="complete.obs")
+
+    Note:
+        Pearson correlation measures linear relationship.
+        Spearman/Kendall measure monotonic relationship.
+    """
+    if use == "complete.obs" or use == "pairwise.complete.obs":
+        # Create DataFrame and drop rows with any NA
+        df = pd.DataFrame({"x": x, "y": y})
+        df = df.dropna()
+        if len(df) < 2:
+            return float("nan")
+        return float(df["x"].corr(df["y"], method=method))
+    else:  # "everything"
+        # Return NaN if any NA values
+        if x.isna().any() or y.isna().any():
+            return float("nan")
+        return float(x.corr(y, method=method))

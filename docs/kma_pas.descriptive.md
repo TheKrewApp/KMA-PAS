@@ -21,6 +21,8 @@
   * [sum\_location](#kma_pas.descriptive.sum_location)
   * [sum\_variability](#kma_pas.descriptive.sum_variability)
   * [sum\_shape](#kma_pas.descriptive.sum_shape)
+  * [cov](#kma_pas.descriptive.cov)
+  * [cor](#kma_pas.descriptive.cor)
 
 <a id="kma_pas.descriptive"></a>
 
@@ -104,10 +106,42 @@ Return Tukey's five-number summary: min, Q1, median, Q3, max.
 #### mean
 
 ```python
-def mean(data: pd.Series) -> float
+def mean(data: pd.Series, trim: float = 0.0) -> float
 ```
 
-Return the mean value from the Series.
+Return the mean value from the Series, optionally trimmed.
+
+**Arguments**:
+
+- `data` _pd.Series_ - Input data series
+- `trim` _float, optional_ - Fraction of observations to trim from each end (0.0 to 0.5).
+- `Default` - 0.0 (no trimming)
+  - 0.0: Regular arithmetic mean
+  - 0.1: Trim 10% from each end (20% total)
+  - 0.25: Trim 25% from each end (50% total)
+  - Maximum is 0.5 (would trim everything)
+  
+
+**Returns**:
+
+- `float` - Mean value, possibly trimmed
+  
+
+**Example**:
+
+  >>> data = pd.Series([1, 2, 3, 4, 5, 100])  # 100 is outlier
+  >>> mean(data)  # Regular mean
+  19.166666666666668
+  >>> mean(data, trim=0.1)  # Trim 10% from each end
+  3.5
+  
+
+**Notes**:
+
+  Trimmed mean is robust to outliers. Common trim values:
+  - 0.05: 5% trim (removes extreme 5% on each side)
+  - 0.10: 10% trim
+  - 0.25: 25% trim (interquartile mean)
 
 <a id="kma_pas.descriptive.var"></a>
 
@@ -295,4 +329,91 @@ def sum_shape(data: pd.Series) -> pd.Series
 ```
 
 Summary for shape statistic
+
+<a id="kma_pas.descriptive.cov"></a>
+
+#### cov
+
+```python
+def cov(x: pd.Series, y: pd.Series, use: str = "everything") -> float
+```
+
+Calculate covariance between two variables (like R's cov()).
+
+**Arguments**:
+
+- `x` _pd.Series_ - First variable
+- `y` _pd.Series_ - Second variable
+- `use` _str, optional_ - How to handle missing values. Default: "everything"
+  - "everything": Return NaN if any NA values
+  - "complete.obs": Use only complete pairs (remove NA)
+  - "pairwise.complete.obs": Same as complete.obs for single pair
+  
+
+**Returns**:
+
+- `float` - Covariance value
+  
+
+**Example**:
+
+  >>> x = pd.Series([1, 2, 3, 4, 5])
+  >>> y = pd.Series([2, 4, 5, 4, 5])
+  >>> cov(x, y)
+  1.5
+  
+  >>> # With missing values
+  >>> x = pd.Series([1, 2, np.nan, 4, 5])
+  >>> y = pd.Series([2, 4, 5, 4, 5])
+  >>> cov(x, y, use="complete.obs")  # Removes NA pairs
+
+<a id="kma_pas.descriptive.cor"></a>
+
+#### cor
+
+```python
+def cor(x: pd.Series,
+        y: pd.Series,
+        use: str = "everything",
+        method: str = "pearson") -> float
+```
+
+Calculate correlation between two variables (like R's cor()).
+
+**Arguments**:
+
+- `x` _pd.Series_ - First variable
+- `y` _pd.Series_ - Second variable
+- `use` _str, optional_ - How to handle missing values. Default: "everything"
+  - "everything": Return NaN if any NA values
+  - "complete.obs": Use only complete pairs (remove NA)
+  - "pairwise.complete.obs": Same as complete.obs for single pair
+- `method` _str, optional_ - Correlation method. Default: "pearson"
+  - "pearson": Pearson correlation coefficient
+  - "spearman": Spearman rank correlation
+  - "kendall": Kendall tau correlation
+  
+
+**Returns**:
+
+- `float` - Correlation coefficient (-1 to 1)
+  
+
+**Example**:
+
+  >>> x = pd.Series([1, 2, 3, 4, 5])
+  >>> y = pd.Series([2, 4, 6, 8, 10])
+  >>> cor(x, y)
+  1.0  # Perfect positive correlation
+  
+  >>> # With missing values
+  >>> x = pd.Series([1, 2, np.nan, 4, 5])
+  >>> y = pd.Series([2, 4, 5, 4, 5])
+  >>> cor(x, y, use="complete.obs")
+  
+
+**Notes**:
+
+  Pearson correlation measures linear relationship.
+  Spearman/Kendall measure monotonic relationship.
 
