@@ -11,6 +11,9 @@
   * [plot\_box](#kma_pas.graphs.plot_box)
   * [plot\_distribution](#kma_pas.graphs.plot_distribution)
   * [plot\_poly](#kma_pas.graphs.plot_poly)
+  * [plot\_qq](#kma_pas.graphs.plot_qq)
+  * [plot\_pmf](#kma_pas.graphs.plot_pmf)
+  * [plot\_cdf](#kma_pas.graphs.plot_cdf)
 
 <a id="kma_pas.graphs"></a>
 
@@ -204,7 +207,8 @@ def plot_hist(ax: Axes,
               alpha: float = 0.7,
               breaks: int | str = "Sturges",
               break_type: str = "pretty",
-              show_values: bool = False)
+              show_values: bool = False,
+              density: bool = False)
 ```
 
 Create a histogram showing the distribution of continuous data.
@@ -231,6 +235,9 @@ Create a histogram showing the distribution of continuous data.
   - "pretty": Nice round numbers (like R)
   - "uniform": Exact data range
 - `show_values` _bool, optional_ - If True, displays counts on top of bars. Default: False
+- `density` _bool, optional_ - If True, plots probability density instead of frequency.
+  This makes the histogram compatible with density curves from dnorm().
+  Area under histogram = 1. Default: False
   
 
 **Returns**:
@@ -243,6 +250,12 @@ Create a histogram showing the distribution of continuous data.
   >>> fig, ax = plt.subplots()
   >>> data = pd.Series([1, 2, 2, 3, 3, 3, 4, 4, 5])
   >>> plot_hist(ax, data, breaks=5, title="Data Distribution", xlabel="Value")
+  
+  >>> # With density for overlaying normal curve
+  >>> plot_hist(ax, data, density=True)
+  >>> x = seq(min(data), max(data), by=0.1)
+  >>> y = dnorm(x, mean(data), sd(data))
+  >>> plot_line(ax, y, x=x, color='red')
 
 <a id="kma_pas.graphs.plot_line"></a>
 
@@ -500,4 +513,183 @@ Create a frequency polygon showing frequency distribution with connected lines.
   >>> labels = ['A', 'B', 'C', 'D', 'E']
   >>> values = pd.Series([10, 20, 15, 25, 18])
   >>> plot_poly(ax, values, labels=labels, title="Frequency Distribution", marker='o')
+
+<a id="kma_pas.graphs.plot_qq"></a>
+
+#### plot\_qq
+
+```python
+def plot_qq(ax: Axes,
+            values: pd.Series | Sequence[Union[int, float]],
+            xlabel: str = "Theoretical Quantiles",
+            ylabel: str = "Sample Quantiles",
+            color: str = "#2c3e50",
+            title: str = "Q-Q Plot",
+            line_color: str = "#e74c3c",
+            show_legend: bool = True,
+            show_bands: bool = True,
+            band_alpha: float = 0.2) -> None
+```
+
+Create a Q-Q (Quantile-Quantile) plot to assess normality.
+
+A Q-Q plot compares the quantiles of the sample data against the quantiles
+of a theoretical normal distribution. If the data is normally distributed,
+the points will approximately lie on a straight line.
+
+**Arguments**:
+
+- `ax` _Axes_ - Matplotlib axes object to draw the plot on
+- `values` _pd.Series | Sequence_ - Input data to test for normality
+- `xlabel` _str, optional_ - Label for x-axis (theoretical quantiles). Default: "Theoretical Quantiles"
+- `ylabel` _str, optional_ - Label for y-axis (sample quantiles). Default: "Sample Quantiles"
+- `color` _str, optional_ - Color for data points. Default: "`2c3e50`"
+- `title` _str, optional_ - Plot title. Default: "Q-Q Plot"
+- `line_color` _str, optional_ - Color for reference line. Default: "`e74c3c`"
+- `show_legend` _bool, optional_ - If True, shows legend with regression line equation. Default: True
+- `show_bands` _bool, optional_ - If True, shows confidence bands around the line (like R). Default: True
+- `band_alpha` _float, optional_ - Transparency of confidence bands. Default: 0.2
+  
+
+**Returns**:
+
+- `None` - Modifies the axes object in place
+  
+
+**Example**:
+
+  >>> fig, ax = plt.subplots()
+  >>> import numpy as np
+  >>> # Normal data - points should lie on line
+  >>> normal_data = pd.Series(np.random.normal(0, 1, 100))
+  >>> plot_qq(ax, normal_data, title="Normal Data Q-Q Plot")
+  >>> plt.show()
+  >>>
+  >>> # Without confidence bands
+  >>> plot_qq(ax, normal_data, show_bands=False)
+  >>> plt.show()
+  >>>
+  >>> # Skewed data - points will deviate from line
+  >>> skewed_data = pd.Series(np.random.exponential(1, 100))
+  >>> plot_qq(ax, skewed_data, title="Skewed Data Q-Q Plot")
+  >>> plt.show()
+  
+  Interpretation:
+  - Points on the line: Data follows normal distribution
+  - Points within bands: Acceptable deviation from normality
+  - S-shaped curve: Heavy-tailed distribution
+  - Inverted S-curve: Light-tailed distribution
+  - Points above line at ends: Right-skewed
+  - Points below line at ends: Left-skewed
+
+<a id="kma_pas.graphs.plot_pmf"></a>
+
+#### plot\_pmf
+
+```python
+def plot_pmf(ax: Axes,
+             x: Union[np.ndarray, List[int], pd.Series],
+             pmf_values: Union[np.ndarray, List[float], pd.Series],
+             xlabel: str = "x",
+             ylabel: str = "P(X = x)",
+             color: str = "green",
+             title: str = "Probability Mass Function",
+             marker_size: int = 8) -> None
+```
+
+Plot probability mass function for discrete distributions (like R's plot with type='h').
+
+Creates a stem plot with points showing the probability mass at each value.
+Perfect for visualizing binomial, Poisson, geometric distributions, etc.
+
+**Arguments**:
+
+- `ax` _Axes_ - Matplotlib axes object to draw the plot on
+- `x` _np.ndarray | List[int] | pd.Series_ - x-values (discrete values)
+- `pmf_values` _np.ndarray | List[float] | pd.Series_ - Probability mass at each x
+- `xlabel` _str, optional_ - Label for x-axis. Default: "x"
+- `ylabel` _str, optional_ - Label for y-axis. Default: "P(X = x)"
+- `color` _str, optional_ - Color for stems and points. Default: "green"
+- `title` _str, optional_ - Plot title. Default: "Probability Mass Function"
+- `marker_size` _int, optional_ - Size of markers at each point. Default: 8
+  
+
+**Returns**:
+
+- `None` - Modifies the axes object in place
+  
+
+**Example**:
+
+  >>> from kma_pas import dbinom, plot_pmf, setup_plots, show_plots
+  >>> import numpy as np
+  >>>
+  >>> # Plot binomial PMF
+  >>> fig, ax = setup_plots()
+  >>> x = np.arange(0, 11)
+  >>> pmf = dbinom(x, size=10, prob=0.5)
+  >>> plot_pmf(ax, x, pmf, title="Bi(10, 0.5) PMF")
+  >>> show_plots()
+  
+  R equivalent:
+  plot(0:10, dbinom(0:10, 10, 0.5), col=3, type="h")
+  points(0:10, dbinom(0:10, 10, 0.5), col=3, pch=19)
+
+<a id="kma_pas.graphs.plot_cdf"></a>
+
+#### plot\_cdf
+
+```python
+def plot_cdf(ax: Axes,
+             x: Union[np.ndarray, List[int], pd.Series],
+             cdf_values: Union[np.ndarray, List[float], pd.Series],
+             xlabel: str = "x",
+             ylabel: str = "P(X ≤ x)",
+             color: str = "green",
+             title: str = "Cumulative Distribution Function",
+             marker_size: int = 6,
+             show_steps: bool = True) -> None
+```
+
+Plot cumulative distribution function for discrete distributions (like R's step plot).
+
+Creates a step plot showing the cumulative probability at each value,
+with optional vertical dotted lines connecting the steps.
+
+**Arguments**:
+
+- `ax` _Axes_ - Matplotlib axes object to draw the plot on
+- `x` _np.ndarray | List[int] | pd.Series_ - x-values (discrete values)
+- `cdf_values` _np.ndarray | List[float] | pd.Series_ - Cumulative probability at each x
+- `xlabel` _str, optional_ - Label for x-axis. Default: "x"
+- `ylabel` _str, optional_ - Label for y-axis. Default: "P(X ≤ x)"
+- `color` _str, optional_ - Color for lines and points. Default: "green"
+- `title` _str, optional_ - Plot title. Default: "Cumulative Distribution Function"
+- `marker_size` _int, optional_ - Size of markers at each point. Default: 6
+- `show_steps` _bool, optional_ - If True, shows vertical dotted lines at jumps. Default: True
+  
+
+**Returns**:
+
+- `None` - Modifies the axes object in place
+  
+
+**Example**:
+
+  >>> from kma_pas import pbinom, plot_cdf, setup_plots, show_plots
+  >>> import numpy as np
+  >>>
+  >>> # Plot binomial CDF
+  >>> fig, ax = setup_plots()
+  >>> x = np.arange(0, 11)
+  >>> cdf = pbinom(x, size=10, prob=0.5)
+  >>> plot_cdf(ax, x, cdf, title="Bi(10, 0.5) CDF")
+  >>> show_plots()
+  
+  R equivalent:
+  plot(0:10, pbinom(0:10, 10, 0.5), col=3, ylim=c(0,1), pch=20)
+  for(i in 0:10) {
+  lines(c(i-1,i), c(pbinom(i-1,10,0.5), pbinom(i-1,10,0.5)), col=3)
+  lines(c(i,i), c(pbinom(i-1,10,0.5), pbinom(i,10,0.5)), col=3, lty=3)
+  }
 

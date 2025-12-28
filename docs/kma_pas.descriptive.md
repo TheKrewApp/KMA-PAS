@@ -23,6 +23,8 @@
   * [sum\_shape](#kma_pas.descriptive.sum_shape)
   * [cov](#kma_pas.descriptive.cov)
   * [cor](#kma_pas.descriptive.cor)
+  * [trimmed\_mean](#kma_pas.descriptive.trimmed_mean)
+  * [bowley](#kma_pas.descriptive.bowley)
 
 <a id="kma_pas.descriptive"></a>
 
@@ -416,4 +418,69 @@ Calculate correlation between two variables (like R's cor()).
 
   Pearson correlation measures linear relationship.
   Spearman/Kendall measure monotonic relationship.
+
+<a id="kma_pas.descriptive.trimmed_mean"></a>
+
+#### trimmed\_mean
+
+```python
+def trimmed_mean(data: pd.Series, trim: float = 0.0) -> float
+```
+
+Calculate the trimmed mean of the Series.
+
+**Arguments**:
+
+- `data` - Input Series
+- `trim` - Fraction (0 to 0.5) of observations to be trimmed from each end
+  before the mean is computed. trim=0.1 removes 10% from each end.
+  
+
+**Returns**:
+
+  Trimmed mean value
+  
+
+**Example**:
+
+  >>> s = pd.Series([1, 2, 3, 4, 5, 100])
+  >>> trimmed_mean(s, trim=0.1)  # Removes lowest and highest 10%
+
+<a id="kma_pas.descriptive.bowley"></a>
+
+#### bowley
+
+```python
+def bowley(data: pd.Series, alpha: float = 0.25) -> float
+```
+
+Calculate Bowley's quantile skewness measure based on the interquartile range.
+
+This is a robust measure of skewness that uses quantiles instead of moments,
+making it less sensitive to outliers than the classical skewness measure.
+
+**Arguments**:
+
+- `data` - Input Series
+- `alpha` - Lower quantile of the range to be regarded (default 0.25 for quartiles)
+  The function uses quantiles at alpha, 0.5, and (1-alpha)
+  
+
+**Returns**:
+
+  Bowley's quantile skewness coefficient
+  - Value near 0 indicates symmetry
+  - Positive value indicates right skewness
+  - Negative value indicates left skewness
+  
+  Formula:
+  (Q3 + Q1 - 2*Q2) / (Q3 - Q1)
+  where Q1, Q2, Q3 are quantiles at alpha, 0.5, and (1-alpha)
+  
+
+**Example**:
+
+  >>> s = pd.Series([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+  >>> bowley(s)  # Should be close to 0 for symmetric data
+  >>> bowley(s, alpha=0.125)  # Use octiles instead of quartiles
 

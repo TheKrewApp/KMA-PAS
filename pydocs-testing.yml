@@ -1,0 +1,12 @@
+loaders:
+  - type: python
+    search_path: [src]
+    modules:
+      - kma_pas.testing
+
+renderer:
+  type: markdown
+  render_toc: true
+  descriptive_class_title: false
+  render_module_header: true
+  filename: docs/kma_pas.testing.md

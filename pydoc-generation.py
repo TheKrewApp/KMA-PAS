@@ -14,6 +14,7 @@ modules = {
     "descriptive": "kma_pas.descriptive",
     "math": "kma_pas.math",
     "distributions": "kma_pas.distributions",
+    "testing": "kma_pas.testing",
 }
 
 for name, module in modules.items():

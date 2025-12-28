@@ -42,6 +42,7 @@
 | [`nrow`](kma_pas.utilities.md#kma_pas.utilities.nrow)           | Get number of rows in a DataFrame                      |
 | [`sample`](kma_pas.utilities.md#kma_pas.utilities.sample)       | Draw a random sample from a Series or DataFrame        |
 | [`ifelse`](kma_pas.utilities.md#kma_pas.utilities.ifelse)       | Vectorized conditional selection from two Series       |
+| [`seq`](kma_pas.utilities.md#kma_pas.utilities.seq)             | Generate a sequence of numbers                         |
 
 ### ⚙️ [Descriptive Statistics](kma_pas.descriptive.md) `STABLE`
 
@@ -69,6 +70,8 @@
 | [`sum_shape`](kma_pas.descriptive.md#kma_pas.descriptiove.sum_shape)             | Get summary of shape statistics from a Series or DataFrame column                    |
 | [`cov`](kma_pas.descriptive.md#kma_pas.descriptiove.cov)                         | Get covariance between two Series or DataFrame columns                               |
 | [`cor`](kma_pas.descriptive.md#kma_pas.descriptiove.cor)                         | Get correlation between two Series or DataFrame columns                              |
+| [`trimmed_mean`](kma_pas.descriptive.md#kma_pas.descriptiove.trimmed_mean)       | Get trimmed mean from a Series or DataFrame column                                   |
+| [`bowley`](kma_pas.descriptive.md#kma_pas.descriptiove.bowley)                   | Get Bowley's skewness from a Series or DataFrame column                              |
 
 ### 📋 [Table Functions](kma_pas.table.md) `STABLE`
 
@@ -85,16 +88,19 @@
 
 ### 📈 [Graphs](kma_pas.graphs.md) `STABLE`
 
-| Function                                                                  | Description                                                              |
-| ------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| [`plot_bar`](kma_pas.graphs.md#kma_pas.graphs.plot_bar)                   | Create a bar plot from a Series or DataFrame                             |
-| [`plot_pie`](kma_pas.graphs.md#kma_pas.graphs.plot_pie)                   | Create a pie chart from a Series or DataFrame                            |
-| [`plot_hist`](kma_pas.graphs.md#kma_pas.graphs.plot_hist)                 | Create a histogram from a Series or DataFrame                            |
-| [`plot_line`](kma_pas.graphs.md#kma_pas.graphs.plot_line)                 | Create a line plot from a Series or DataFrame                            |
-| [`plot_scatter`](kma_pas.graphs.md#kma_pas.graphs.plot_scatter)           | Create a scatter plot from two Series or DataFrame                       |
-| [`plot_box`](kma_pas.graphs.md#kma_pas.graphs.plot_box)                   | Create a box plot from a Series or DataFrame                             |
-| [`plot_distribution`](kma_pas.graphs.md#kma_pas.graphs.plot_distribution) | Create a distribution plot from a Series or DataFrame !! MIGHT CHANGE !! |
-| [`plot_poly`](kma_pas.graphs.md#kma_pas.graphs.plot_poly)                 | Create a frequency polygon from a Series or DataFrame                    |
+| Function                                                                  | Description                                                               |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| [`plot_bar`](kma_pas.graphs.md#kma_pas.graphs.plot_bar)                   | Create a bar plot from a Series or DataFrame                              |
+| [`plot_pie`](kma_pas.graphs.md#kma_pas.graphs.plot_pie)                   | Create a pie chart from a Series or DataFrame                             |
+| [`plot_hist`](kma_pas.graphs.md#kma_pas.graphs.plot_hist)                 | Create a histogram from a Series or DataFrame                             |
+| [`plot_line`](kma_pas.graphs.md#kma_pas.graphs.plot_line)                 | Create a line plot from a Series or DataFrame                             |
+| [`plot_scatter`](kma_pas.graphs.md#kma_pas.graphs.plot_scatter)           | Create a scatter plot from two Series or DataFrame                        |
+| [`plot_box`](kma_pas.graphs.md#kma_pas.graphs.plot_box)                   | Create a box plot from a Series or DataFrame                              |
+| [`plot_distribution`](kma_pas.graphs.md#kma_pas.graphs.plot_distribution) | Create a distribution plot from a Series or DataFrame !! MIGHT CHANGE !!  |
+| [`plot_poly`](kma_pas.graphs.md#kma_pas.graphs.plot_poly)                 | Create a frequency polygon from a Series or DataFrame                     |
+| [`plot_qq`](kma_pas.graphs.md#kma_pas.graphs.plot_qq)                     | Create a Q-Q plot from a Series or DataFrame                              |
+| [`plot_pmf`](kma_pas.graphs.md#kma_pas.graphs.plot_pmf)                   | Create a probability mass function plot from a Series or DataFrame        |
+| [`plot_cdf`](kma_pas.graphs.md#kma_pas.graphs.plot_cdf)                   | Create a cumulative distribution function plot from a Series or DataFrame |
 
 ### ➗ [Mathematical Functions](kma_pas.math.md) `STABLE`
 
@@ -103,14 +109,53 @@
 | [`log`](kma_pas.math.md#kma_pas.math.log)               | Calculate natural logarithm of a Series      |
 | [`log2`](kma_pas.math.md#kma_pas.math.log2)             | Calculate base-2 logarithm of a Series       |
 | [`log10`](kma_pas.math.md#kma_pas.math.log10)           | Calculate base-10 logarithm of a Series      |
-| [`exp`](kma_pas.math.md#kma_pas.math.exp)               | Calculate exponential of a Series            |
-| [`pow`](kma_pas.math.md#kma_pas.math.pow)               | Calculate power of a Series                  |
 | [`sqrt`](kma_pas.math.md#kma_pas.math.sqrt)             | Calculate square root of a Series            |
-| [`reciprocal`](kma_pas.math.md#kma_pas.math.reciprocal) | Calculate reciprocal of a Series             |
+| [`pow`](kma_pas.math.md#kma_pas.math.pow)               | Calculate power of a Series                  |
+| [`exp`](kma_pas.math.md#kma_pas.math.exp)               | Calculate exponential of a Series            |
 | [`abs`](kma_pas.math.md#kma_pas.math.abs)               | Calculate absolute values of a Series        |
 | [`round`](kma_pas.math.md#kma_pas.math.round)           | Round values of a Series to specified digits |
-| [`ceiling`](kma_pas.math.md#kma_pas.math.ceiling)       | Calculate ceiling of values in a Series      |
 | [`floor`](kma_pas.math.md#kma_pas.math.floor)           | Calculate floor of values in a Series        |
+| [`ceil`](kma_pas.math.md#kma_pas.math.ceil)             | Calculate ceiling of values in a Series      |
+| [`reciprocal`](kma_pas.math.md#kma_pas.math.reciprocal) | Calculate reciprocal of a Series             |
+
+### 🔗 [Distributions](kma_pas.distributions.md) `STABLE`
+
+| Function                                                          | Description                                                       |
+| ----------------------------------------------------------------- | ----------------------------------------------------------------- |
+| [`dnorm`](kma_pas.distributions.md#kma_pas.distributions.dnorm)   | Calculate normal distribution density                             |
+| [`pnorm`](kma_pas.distributions.md#kma_pas.distributions.pnorm)   | Calculate normal distribution cumulative density function         |
+| [`qnorm`](kma_pas.distributions.md#kma_pas.distributions.qnorm)   | Calculate normal distribution quantile function                   |
+| [`rnorm`](kma_pas.distributions.md#kma_pas.distributions.rnorm)   | Generate random samples from normal distribution                  |
+| [`dunif`](kma_pas.distributions.md#kma_pas.distributions.dunif)   | Calculate uniform distribution density                            |
+| [`punif`](kma_pas.distributions.md#kma_pas.distributions.punif)   | Calculate uniform distribution cumulative density function        |
+| [`runif`](kma_pas.distributions.md#kma_pas.distributions.runif)   | Generate random samples from uniform distribution                 |
+| [`dbinom`](kma_pas.distributions.md#kma_pas.distributions.dbinom) | Calculate binomial distribution density                           |
+| [`pbinom`](kma_pas.distributions.md#kma_pas.distributions.pbinom) | Calculate binomial distribution cumulative density function       |
+| [`qbinom`](kma_pas.distributions.md#kma_pas.distributions.qbinom) | Calculate binomial distribution quantile function                 |
+| [`rbinom`](kma_pas.distributions.md#kma_pas.distributions.rbinom) | Generate random samples from binomial distribution                |
+| [`dpois`](kma_pas.distributions.md#kma_pas.distributions.dpois)   | Calculate Poisson distribution density                            |
+| [`ppois`](kma_pas.distributions.md#kma_pas.distributions.ppois)   | Calculate Poisson distribution cumulative density function        |
+| [`qpois`](kma_pas.distributions.md#kma_pas.distributions.qpois)   | Calculate Poisson distribution quantile function                  |
+| [`rpois`](kma_pas.distributions.md#kma_pas.distributions.rpois)   | Generate random samples from Poisson distribution                 |
+| [`dgeom`](kma_pas.distributions.md#kma_pas.distributions.dgeom)   | Calculate geometric distribution density                          |
+| [`pgeom`](kma_pas.distributions.md#kma_pas.distributions.pgeom)   | Calculate geometric distribution cumulative density function      |
+| [`qgeom`](kma_pas.distributions.md#kma_pas.distributions.qgeom)   | Calculate geometric distribution quantile function                |
+| [`rgeom`](kma_pas.distributions.md#kma_pas.distributions.rgeom)   | Generate random samples from geometric distribution               |
+| [`dhyper`](kma_pas.distributions.md#kma_pas.distributions.dhyper) | Calculate hypergeometric distribution density                     |
+| [`phyper`](kma_pas.distributions.md#kma_pas.distributions.phyper) | Calculate hypergeometric distribution cumulative density function |
+| [`qhyper`](kma_pas.distributions.md#kma_pas.distributions.qhyper) | Calculate hypergeometric distribution quantile function           |
+| [`rhyper`](kma_pas.distributions.md#kma_pas.distributions.rhyper) | Generate random samples from hypergeometric distribution          |
+
+### ⁉️ [Testing](kma_pas.testing.md) `STABLE`
+
+| Function                                                            | Description                                 |
+| ------------------------------------------------------------------- | ------------------------------------------- |
+| [`shapiro_test`](kma_pas.testing.md#kma_pas.testing.shapiro_test)   | Perform Shapiro-Wilk normality test         |
+| [`t_test`](kma_pas.testing.md#kma_pas.testing.t_test)               | Perform Student's t-test                    |
+| [`var_test`](kma_pas.testing.md#kma_pas.testing.var_test)           | Perform F-test for equality of variances    |
+| [`ks_test`](kma_pas.testing.md#kma_pas.testing.ks_test)             | Perform Kolmogorov-Smirnov test             |
+| [`lillie_test`](kma_pas.testing.md#kma_pas.testing.lillie_test)     | Perform Lilliefors test for normality       |
+| [`anderson_test`](kma_pas.testing.md#kma_pas.testing.anderson_test) | Perform Anderson-Darling test for normality |
 
 ---
 

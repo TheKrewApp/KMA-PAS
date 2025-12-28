@@ -9,6 +9,7 @@
   * [nrow](#kma_pas.utilities.nrow)
   * [sample](#kma_pas.utilities.sample)
   * [ifelse](#kma_pas.utilities.ifelse)
+  * [seq](#kma_pas.utilities.seq)
 
 <a id="kma_pas.utilities"></a>
 
@@ -143,11 +144,13 @@ Generate frequency polygon data.
 #### density
 
 ```python
-def density(data: pd.Series,
-            bw: Union[str, float] = "nrd0",
-            kernel: str = "gaussian",
-            n: int = 512,
-            scale: int = 2) -> Tuple[np.ndarray, np.ndarray]
+def density(
+        data: pd.Series,
+        bw: Union[str, float] = "nrd0",
+        kernel: str = "gaussian",
+        n: int = 512,
+        scale: Union[int, float,
+                     None] = None) -> Tuple[np.ndarray, np.ndarray]
 ```
 
 Kernel Density Estimation (KDE) - mimics R's density() function.
@@ -157,31 +160,46 @@ estimate of the probability density function.
 
 **Arguments**:
 
-- `data` - Input data series
-- `bw` - Bandwidth selection method or numeric value:
-  - "nrd0": Default, Silverman's rule of thumb
+- `data` _pd.Series_ - Input data series
+- `bw` _str | float, optional_ - Bandwidth selection method or numeric value. Default: "nrd0"
+  - "nrd0": Silverman's rule of thumb (default)
   - "nrd": Scott's rule
   - float: Manual bandwidth value
-- `kernel` - Kernel function to use:
-  - "gaussian": Gaussian (normal) kernel (default)
+- `kernel` _str, optional_ - Kernel function to use. Default: "gaussian"
+  - "gaussian": Gaussian (normal) kernel
   - "epanechnikov": Epanechnikov kernel
   - "uniform": Uniform (rectangular) kernel
-- `n` - Number of equally spaced points for density estimation (default 512)
-- `scale` - Scaling factor for density values (default 2).
+- `n` _int, optional_ - Number of equally spaced points for density estimation. Default: 512
+- `scale` _int | float | None, optional_ - Scaling factor for density values. Default: None
+  - None: Returns actual probability density (use with density=True histograms)
+  - numeric: Scales density by (n * scale) for overlay on frequency histograms
   
 
 **Returns**:
 
   Tuple[np.ndarray, np.ndarray]: (x, y) coordinates where:
   - x: Array of points where density is estimated
-  - y: Array of estimated density values (scaled if scale parameter provided)
+  - y: Array of estimated density values
   
 
 **Example**:
 
+  >>> # For density histogram (plot_hist with density=True)
   >>> data = pd.Series([1, 2, 2, 3, 3, 3, 4, 4, 5])
-  >>> x, y = density(data, bw="nrd0", kernel="gaussian")
-  >>> # Use x, y to plot density curve
+  >>> x, y = density(data, bw=1)
+  >>> plot_hist(ax, data, density=True)
+  >>> plot_line(ax, y, x=x)
+  
+  >>> # For frequency histogram (old style, needs scaling)
+  >>> x, y = density(data, bw=1, scale=2)
+  >>> plot_hist(ax, data, density=False)
+  >>> plot_line(ax, y, x=x)
+  
+
+**Notes**:
+
+  Changed in version: scale default changed from 2 to None for better
+  compatibility with density histograms. Use scale=2 for frequency histograms.
 
 <a id="kma_pas.utilities.nrow"></a>
 
@@ -328,4 +346,49 @@ Vectorized conditional: returns 'yes' where condition is True, 'no' otherwise.
 
   This mimics R's ifelse() function for vectorized conditionals.
   For DataFrame operations, consider using df.where() or np.where().
+
+<a id="kma_pas.utilities.seq"></a>
+
+#### seq
+
+```python
+def seq(start, stop, by=1, length_out=None)
+```
+
+Generate regular sequences (like R's seq()).
+
+**Arguments**:
+
+- `start` _float_ - Starting value of the sequence
+- `stop` _float_ - End value of the sequence (inclusive)
+- `by` _float, optional_ - Increment of the sequence. Default: 1
+- `length_out` _int, optional_ - Desired length of sequence.
+  If provided, 'by' is ignored. Default: None
+  
+
+**Returns**:
+
+- `np.ndarray` - Regular sequence from start to stop
+  
+
+**Example**:
+
+  >>> seq(1, 10)
+  array([ 1,  2,  3,  4,  5,  6,  7,  8,  9, 10])
+  
+  >>> seq(0, 1, by=0.1)
+  array([0. , 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1. ])
+  
+  >>> seq(1, 10, length_out=5)
+  array([ 1.  ,  3.25,  5.5 ,  7.75, 10.  ])
+  
+  >>> # R equivalent
+  >>> seq(4, 8, by=0.02)
+  >>> seq(1, 100, length.out=50)
+  
+
+**Notes**:
+
+  Unlike Python's range(), the endpoint (stop) is included.
+  This matches R's seq() behavior.
 
