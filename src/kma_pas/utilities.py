@@ -294,7 +294,7 @@ def density(
     bw: Union[str, float] = "nrd0",
     kernel: str = "gaussian",
     n: int = 512,
-    scale: int = 2,
+    scale: Union[int, float, None] = None,
 ) -> Tuple[np.ndarray, np.ndarray]:
     """Kernel Density Estimation (KDE) - mimics R's density() function.
 
@@ -302,27 +302,40 @@ def density(
     estimate of the probability density function.
 
     Args:
-        data: Input data series
-        bw: Bandwidth selection method or numeric value:
-            - "nrd0": Default, Silverman's rule of thumb
+        data (pd.Series): Input data series
+        bw (str | float, optional): Bandwidth selection method or numeric value. Default: "nrd0"
+            - "nrd0": Silverman's rule of thumb (default)
             - "nrd": Scott's rule
             - float: Manual bandwidth value
-        kernel: Kernel function to use:
-            - "gaussian": Gaussian (normal) kernel (default)
+        kernel (str, optional): Kernel function to use. Default: "gaussian"
+            - "gaussian": Gaussian (normal) kernel
             - "epanechnikov": Epanechnikov kernel
             - "uniform": Uniform (rectangular) kernel
-        n: Number of equally spaced points for density estimation (default 512)
-        scale: Scaling factor for density values (default 2).
+        n (int, optional): Number of equally spaced points for density estimation. Default: 512
+        scale (int | float | None, optional): Scaling factor for density values. Default: None
+            - None: Returns actual probability density (use with density=True histograms)
+            - numeric: Scales density by (n * scale) for overlay on frequency histograms
 
     Returns:
         Tuple[np.ndarray, np.ndarray]: (x, y) coordinates where:
             - x: Array of points where density is estimated
-            - y: Array of estimated density values (scaled if scale parameter provided)
+            - y: Array of estimated density values
 
     Example:
+        >>> # For density histogram (plot_hist with density=True)
         >>> data = pd.Series([1, 2, 2, 3, 3, 3, 4, 4, 5])
-        >>> x, y = density(data, bw="nrd0", kernel="gaussian")
-        >>> # Use x, y to plot density curve
+        >>> x, y = density(data, bw=1)
+        >>> plot_hist(ax, data, density=True)
+        >>> plot_line(ax, y, x=x)
+        
+        >>> # For frequency histogram (old style, needs scaling)
+        >>> x, y = density(data, bw=1, scale=2)
+        >>> plot_hist(ax, data, density=False)
+        >>> plot_line(ax, y, x=x)
+    
+    Note:
+        Changed in version: scale default changed from 2 to None for better
+        compatibility with density histograms. Use scale=2 for frequency histograms.
     """
     clean_data = clean_series(data)
 
@@ -376,7 +389,7 @@ def density(
 
         y[i] = np.sum(kernel_vals) / (len(clean_data) * bw_value)
 
-    # Apply scaling if requested (for histogram overlay)
+    # Apply scaling if requested (for frequency histogram overlay)
     if scale is not None:
         y = y * len(clean_data) * scale
 
