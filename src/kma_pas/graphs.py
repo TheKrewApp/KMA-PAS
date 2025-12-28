@@ -20,7 +20,8 @@ functions:
 - plot_box: Create a box plot (single or multiple, accepts DataFrame from pivot).
 - plot_distribution: Create a distribution plot.
 - plot_poly: Create a frequency polygon.
-"""
+- plot_qq: Create a Q-Q plot for normality testing.
+""" 
 
 
 # ==================================================
@@ -989,3 +990,88 @@ def plot_poly(
     ax.set_title(title)
     ax.set_xlabel(xlabel)
     ax.set_ylabel(ylabel)
+
+
+# ==================================================
+# Q-Q Plot for normality testing
+# ==================================================
+
+def plot_qq(
+    ax: Axes,
+    values: pd.Series | Sequence[Union[int, float]],
+    xlabel: str = "Theoretical Quantiles",
+    ylabel: str = "Sample Quantiles",
+    color: str = "#2c3e50",
+    title: str = "Q-Q Plot",
+    line_color: str = "#e74c3c",
+    show_legend: bool = True,
+) -> None:
+    """
+    Create a Q-Q (Quantile-Quantile) plot to assess normality.
+    
+    A Q-Q plot compares the quantiles of the sample data against the quantiles
+    of a theoretical normal distribution. If the data is normally distributed,
+    the points will approximately lie on a straight line.
+    
+    Args:
+        ax: Matplotlib axes object to draw the plot on
+        values: Input data to test for normality
+        xlabel: Label for x-axis (theoretical quantiles). Default: "Theoretical Quantiles"
+        ylabel: Label for y-axis (sample quantiles). Default: "Sample Quantiles"
+        color: Color for data points. Default: "#2c3e50"
+        title: Plot title. Default: "Q-Q Plot"
+        line_color: Color for reference line. Default: "#e74c3c"
+        show_legend: If True, shows legend with regression line equation. Default: True
+    
+    Returns:
+        None: Modifies the axes object in place
+    
+    Example:
+        >>> fig, ax = plt.subplots()
+        >>> import numpy as np
+        >>> # Normal data - points should lie on line
+        >>> normal_data = pd.Series(np.random.normal(0, 1, 100))
+        >>> plot_qq(ax, normal_data, title="Normal Data Q-Q Plot")
+        >>> plt.show()
+        >>> 
+        >>> # Skewed data - points will deviate from line
+        >>> skewed_data = pd.Series(np.random.exponential(1, 100))
+        >>> plot_qq(ax, skewed_data, title="Skewed Data Q-Q Plot")
+        >>> plt.show()
+    
+    Interpretation:
+        - Points on the line: Data follows normal distribution
+        - S-shaped curve: Heavy-tailed distribution
+        - Inverted S-curve: Light-tailed distribution
+        - Points above line at ends: Right-skewed
+        - Points below line at ends: Left-skewed
+    """
+    from scipy import stats
+    
+    clean_data = clean_series(values)
+    
+    # Calculate theoretical quantiles and sample quantiles
+    (theoretical_quantiles, sample_quantiles), (slope, intercept, r) = stats.probplot(
+        clean_data, dist="norm", plot=None
+    )
+    
+    # Plot the points
+    ax.scatter(theoretical_quantiles, sample_quantiles, color=color, alpha=0.7, s=30)
+    
+    # Plot the reference line
+    # Use the full range of theoretical quantiles for the line
+    line_x = np.array([theoretical_quantiles.min(), theoretical_quantiles.max()])
+    line_y = slope * line_x + intercept
+    ax.plot(line_x, line_y, color=line_color, linewidth=2, 
+            label=f"y = {slope:.2f}x + {intercept:.2f}" if show_legend else None)
+    
+    # Add grid for better readability
+    ax.grid(True, alpha=0.3, linestyle='--')
+    
+    # Set labels and title
+    ax.set_xlabel(xlabel)
+    ax.set_ylabel(ylabel)
+    ax.set_title(title)
+    
+    if show_legend:
+        ax.legend()
