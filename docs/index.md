@@ -39,6 +39,9 @@
 | [`sort`](kma_pas.utilities.md#kma_pas.utilities.sort)           | Sort a Series                                          |
 | [`poly_data`](kma_pas.utilities.md#kma_pas.utilities.poly_data) | Generate frequency polygon data from labels and values |
 | [`density`](kma_pas.utilities.md#kma_pas.utilities.density)     | Estimate density using Gaussian kernel density         |
+| [`nrow`](kma_pas.utilities.md#kma_pas.utilities.nrow)           | Get number of rows in a DataFrame                      |
+| [`sample`](kma_pas.utilities.md#kma_pas.utilities.sample)       | Draw a random sample from a Series or DataFrame        |
+| [`ifelse`](kma_pas.utilities.md#kma_pas.utilities.ifelse)       | Vectorized conditional selection from two Series       |
 
 ### ⚙️ [Descriptive Statistics](kma_pas.descriptive.md) `STABLE`
 
@@ -64,6 +67,8 @@
 | [`sum_location`](kma_pas.descriptive.md#kma_pas.descriptiove.sum_location)       | Get summary of location statistics from a Series or DataFrame column                 |
 | [`sum_variability`](kma_pas.descriptive.md#kma_pas.descriptiove.sum_variability) | Get summary of variability statistics from a Series or DataFrame column              |
 | [`sum_shape`](kma_pas.descriptive.md#kma_pas.descriptiove.sum_shape)             | Get summary of shape statistics from a Series or DataFrame column                    |
+| [`cov`](kma_pas.descriptive.md#kma_pas.descriptiove.cov)                         | Get covariance between two Series or DataFrame columns                               |
+| [`cor`](kma_pas.descriptive.md#kma_pas.descriptiove.cor)                         | Get correlation between two Series or DataFrame columns                              |
 
 ### 📋 [Table Functions](kma_pas.table.md) `STABLE`
 

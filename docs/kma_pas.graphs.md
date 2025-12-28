@@ -303,7 +303,8 @@ def plot_scatter(ax: Axes,
                  ylabel: str = "",
                  color: str | List[str] = "blue",
                  x: List[int] | pd.Series | None = None,
-                 title: str = "")
+                 title: str = "",
+                 size: Union[int, List[int], pd.Series, None] = None)
 ```
 
 Create a scatter plot showing the relationship between two variables.
@@ -314,12 +315,14 @@ Create a scatter plot showing the relationship between two variables.
   values (pd.Series | pd.DataFrame | Sequence):
   - If x parameter provided: y-values for the scatter points
   - pd.DataFrame with 2 columns: First column = x, second column = y
+  - pd.DataFrame (crosstab): Index = x, columns = y, values = frequencies/sizes
   - pd.Series: y-values, uses indices as x-values
 - `xlabel` _str, optional_ - Label for the x-axis. If empty, preserves existing label. Default: ""
 - `ylabel` _str, optional_ - Label for the y-axis. If empty, preserves existing label. Default: ""
 - `color` _str | List[str], optional_ - Marker color. Default: "blue"
 - `x` _pd.Series | List, optional_ - X-values for the scatter points. If None, derives from values. Default: None
 - `title` _str, optional_ - Title of the plot. If empty, preserves existing title. Default: ""
+- `size` _int | List | pd.Series, optional_ - Marker sizes. If None, uses default size. Default: None
   
 
 **Returns**:
@@ -329,10 +332,15 @@ Create a scatter plot showing the relationship between two variables.
 
 **Example**:
 
+  >>> # Simple scatter
   >>> fig, ax = plt.subplots()
   >>> x = pd.Series([1, 2, 3, 4, 5])
   >>> y = pd.Series([2.1, 3.9, 6.2, 7.8, 10.1])
-  >>> plot_scatter(ax, y, x=x, title="Correlation Plot", xlabel="X", ylabel="Y")
+  >>> plot_scatter(ax, y, x=x, title="Correlation Plot")
+  
+  >>> # From crosstab (frequency table)
+  >>> t = crosstab(depth, table)
+  >>> plot_scatter(ax, t)  # Plots depth vs table with size = frequency
 
 <a id="kma_pas.graphs.plot_box"></a>
 
