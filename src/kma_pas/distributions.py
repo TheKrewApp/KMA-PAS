@@ -11,6 +11,12 @@ Functions for common distributions:
 - pnorm: Normal distribution cumulative probability
 - qnorm: Normal distribution quantiles
 - rnorm: Random normal variates
+- dlnorm: Lognormal distribution density
+- plnorm: Lognormal distribution cumulative probability
+- qlnorm: Lognormal distribution quantiles
+- dexp: Exponential distribution density
+- pexp: Exponential distribution cumulative probability
+- qexp: Exponential distribution quantiles
 - dunif: Uniform distribution density
 - punif: Uniform distribution cumulative probability
 - runif: Random uniform variates
@@ -673,3 +679,220 @@ def rhyper(nn: int, m: int, n: int, k: int) -> np.ndarray:
         ```
     """
     return stats.hypergeom.rvs(M=m + n, n=m, N=k, size=nn)
+
+
+# ==================================================
+# Lognormal distribution
+# ==================================================
+
+def dlnorm(
+    x: Union[float, np.ndarray, pd.Series],
+    meanlog: float = 0,
+    sdlog: float = 1
+) -> Union[float, np.ndarray]:
+    """Calculate lognormal distribution density (like R's dlnorm()).
+
+    Returns the probability density function (PDF) value at x for a lognormal distribution.
+    
+    A variable X has lognormal distribution if ln(X) ~ N(meanlog, sdlog^2).
+
+    Args:
+        x (float | np.ndarray | pd.Series): Value(s) at which to evaluate density (must be > 0)
+        meanlog (float, optional): Mean of log(X). Default: 0
+        sdlog (float, optional): Standard deviation of log(X). Default: 1
+
+    Returns:
+        float | np.ndarray: Density value(s) at x
+
+    Example:
+        ```py
+        # Density at x = 1
+        dlnorm(1, meanlog=0, sdlog=1)
+        ```
+
+    Note:
+        - Mean of X: exp(meanlog + sdlog^2/2)
+        - Variance of X: (exp(sdlog^2) - 1) * exp(2*meanlog + sdlog^2)
+
+    R equivalent:
+        dlnorm(x, meanlog, sdlog)
+    """
+    return stats.lognorm.pdf(x, s=sdlog, scale=np.exp(meanlog))
+
+
+def plnorm(
+    q: Union[float, np.ndarray, pd.Series],
+    meanlog: float = 0,
+    sdlog: float = 1,
+    lower_tail: bool = True
+) -> Union[float, np.ndarray]:
+    """Calculate lognormal distribution cumulative probability (like R's plnorm()).
+
+    Returns P(X <= q) for a lognormal distribution.
+
+    Args:
+        q (float | np.ndarray | pd.Series): Quantile value(s)
+        meanlog (float, optional): Mean of log(X). Default: 0
+        sdlog (float, optional): Standard deviation of log(X). Default: 1
+        lower_tail (bool, optional): If True, returns P(X <= q), else P(X > q). Default: True
+
+    Returns:
+        float | np.ndarray: Probability value(s)
+
+    Example:
+        ```py
+        # P(X <= 1) for LN(0, 1)
+        plnorm(1, meanlog=0, sdlog=1)  # Should be 0.5 (median)
+        ```
+
+    R equivalent:
+        plnorm(q, meanlog, sdlog, lower.tail=TRUE)
+    """
+    result = stats.lognorm.cdf(q, s=sdlog, scale=np.exp(meanlog))
+    if not lower_tail:
+        result = 1 - result
+    return result
+
+
+def qlnorm(
+    p: Union[float, np.ndarray, pd.Series],
+    meanlog: float = 0,
+    sdlog: float = 1,
+    lower_tail: bool = True
+) -> Union[float, np.ndarray]:
+    """Calculate lognormal distribution quantiles (like R's qlnorm()).
+
+    Returns the value x such that P(X <= x) = p for a lognormal distribution.
+
+    Args:
+        p (float | np.ndarray | pd.Series): Probability value(s) between 0 and 1
+        meanlog (float, optional): Mean of log(X). Default: 0
+        sdlog (float, optional): Standard deviation of log(X). Default: 1
+        lower_tail (bool, optional): If True, p = P(X <= x), else p = P(X > x). Default: True
+
+    Returns:
+        float | np.ndarray: Quantile value(s)
+
+    Example:
+        ```py
+        # Median of LN(0, 1)
+        qlnorm(0.5, meanlog=0, sdlog=1)  # Returns 1.0
+        
+        # First quartile
+        qlnorm(0.25, meanlog=0, sdlog=1)
+        ```
+
+    R equivalent:
+        qlnorm(p, meanlog, sdlog, lower.tail=TRUE)
+    """
+    if not lower_tail:
+        p = 1 - np.array(p)
+    return stats.lognorm.ppf(p, s=sdlog, scale=np.exp(meanlog))
+
+
+# ==================================================
+# Exponential distribution
+# ==================================================
+
+def dexp(
+    x: Union[float, np.ndarray, pd.Series],
+    rate: float = 1
+) -> Union[float, np.ndarray]:
+    """Calculate exponential distribution density (like R's dexp()).
+
+    Returns the probability density function (PDF) value at x for an exponential distribution.
+
+    Args:
+        x (float | np.ndarray | pd.Series): Value(s) at which to evaluate density (must be >= 0)
+        rate (float, optional): Rate parameter (lambda). Default: 1
+
+    Returns:
+        float | np.ndarray: Density value(s) at x
+
+    Example:
+        ```py
+        # Density at x = 1 with rate = 2
+        dexp(1, rate=2)
+        ```
+
+    Note:
+        - Mean: 1/rate
+        - Variance: 1/rate^2
+        - CDF: P(X <= t) = 1 - exp(-rate * t)
+
+    R equivalent:
+        dexp(x, rate)
+    """
+    return stats.expon.pdf(x, scale=1/rate)
+
+
+def pexp(
+    q: Union[float, np.ndarray, pd.Series],
+    rate: float = 1,
+    lower_tail: bool = True
+) -> Union[float, np.ndarray]:
+    """Calculate exponential distribution cumulative probability (like R's pexp()).
+
+    Returns P(X <= q) for an exponential distribution.
+
+    Args:
+        q (float | np.ndarray | pd.Series): Quantile value(s)
+        rate (float, optional): Rate parameter (lambda). Default: 1
+        lower_tail (bool, optional): If True, returns P(X <= q), else P(X > q). Default: True
+
+    Returns:
+        float | np.ndarray: Probability value(s)
+
+    Example:
+        ```py
+        # P(X <= 2) with rate = 0.5
+        pexp(2, rate=0.5)
+        
+        # P(X > 2) with rate = 0.5
+        pexp(2, rate=0.5, lower_tail=False)
+        ```
+
+    Note:
+        Formula: P(X <= t) = 1 - exp(-rate * t)
+
+    R equivalent:
+        pexp(q, rate, lower.tail=TRUE)
+    """
+    result = stats.expon.cdf(q, scale=1/rate)
+    if not lower_tail:
+        result = 1 - result
+    return result
+
+
+def qexp(
+    p: Union[float, np.ndarray, pd.Series],
+    rate: float = 1,
+    lower_tail: bool = True
+) -> Union[float, np.ndarray]:
+    """Calculate exponential distribution quantiles (like R's qexp()).
+
+    Returns the value x such that P(X <= x) = p for an exponential distribution.
+
+    Args:
+        p (float | np.ndarray | pd.Series): Probability value(s) between 0 and 1
+        rate (float, optional): Rate parameter (lambda). Default: 1
+        lower_tail (bool, optional): If True, p = P(X <= x), else p = P(X > x). Default: True
+
+    Returns:
+        float | np.ndarray: Quantile value(s)
+
+    Example:
+        ```py
+        # Median with rate = 0.5
+        qexp(0.5, rate=0.5)
+        
+        # 90th percentile
+        qexp(0.9, rate=0.5)
+        ```
+
+    R equivalent:
+        qexp(p, rate, lower.tail=TRUE)
+    """
+    if not lower_tail:
+        p = 1 - np.array(p)
+    return stats.expon.ppf(p, scale=1/rate)
