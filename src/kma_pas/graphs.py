@@ -1032,23 +1032,26 @@ def plot_qq(
     title: str = "Q-Q Plot",
     line_color: str = "#e74c3c",
     show_legend: bool = True,
+    show_bands: bool = True,
+    band_alpha: float = 0.2,
 ) -> None:
-    """
-    Create a Q-Q (Quantile-Quantile) plot to assess normality.
+    """Create a Q-Q (Quantile-Quantile) plot to assess normality.
     
     A Q-Q plot compares the quantiles of the sample data against the quantiles
     of a theoretical normal distribution. If the data is normally distributed,
     the points will approximately lie on a straight line.
     
     Args:
-        ax: Matplotlib axes object to draw the plot on
-        values: Input data to test for normality
-        xlabel: Label for x-axis (theoretical quantiles). Default: "Theoretical Quantiles"
-        ylabel: Label for y-axis (sample quantiles). Default: "Sample Quantiles"
-        color: Color for data points. Default: "#2c3e50"
-        title: Plot title. Default: "Q-Q Plot"
-        line_color: Color for reference line. Default: "#e74c3c"
-        show_legend: If True, shows legend with regression line equation. Default: True
+        ax (Axes): Matplotlib axes object to draw the plot on
+        values (pd.Series | Sequence): Input data to test for normality
+        xlabel (str, optional): Label for x-axis (theoretical quantiles). Default: "Theoretical Quantiles"
+        ylabel (str, optional): Label for y-axis (sample quantiles). Default: "Sample Quantiles"
+        color (str, optional): Color for data points. Default: "#2c3e50"
+        title (str, optional): Plot title. Default: "Q-Q Plot"
+        line_color (str, optional): Color for reference line. Default: "#e74c3c"
+        show_legend (bool, optional): If True, shows legend with regression line equation. Default: True
+        show_bands (bool, optional): If True, shows confidence bands around the line (like R). Default: True
+        band_alpha (float, optional): Transparency of confidence bands. Default: 0.2
     
     Returns:
         None: Modifies the axes object in place
@@ -1061,6 +1064,10 @@ def plot_qq(
         >>> plot_qq(ax, normal_data, title="Normal Data Q-Q Plot")
         >>> plt.show()
         >>> 
+        >>> # Without confidence bands
+        >>> plot_qq(ax, normal_data, show_bands=False)
+        >>> plt.show()
+        >>> 
         >>> # Skewed data - points will deviate from line
         >>> skewed_data = pd.Series(np.random.exponential(1, 100))
         >>> plot_qq(ax, skewed_data, title="Skewed Data Q-Q Plot")
@@ -1068,6 +1075,7 @@ def plot_qq(
     
     Interpretation:
         - Points on the line: Data follows normal distribution
+        - Points within bands: Acceptable deviation from normality
         - S-shaped curve: Heavy-tailed distribution
         - Inverted S-curve: Light-tailed distribution
         - Points above line at ends: Right-skewed
@@ -1076,24 +1084,56 @@ def plot_qq(
     from scipy import stats
     
     clean_data = clean_series(values)
+    n = len(clean_data)
     
     # Calculate theoretical quantiles and sample quantiles
     (theoretical_quantiles, sample_quantiles), (slope, intercept, r) = stats.probplot(
         clean_data, dist="norm", plot=None
     )
     
+    # Plot confidence bands (like R's qqplot)
+    if show_bands:
+        # Calculate standard error for each quantile
+        # Using the approximation for normal Q-Q plot bands
+        # Based on the quantile positions
+        sorted_data = np.sort(clean_data)
+        
+        # Calculate positions (probabilities) for each point
+        # Using Blom's approximation: (i - 3/8) / (n + 1/4)
+        positions = (np.arange(1, n + 1) - 0.375) / (n + 0.25)
+        
+        # Standard error approximation for Q-Q plot
+        # SE ≈ sqrt(p(1-p)/n) / φ(z_p) where φ is the PDF at theoretical quantile
+        from scipy.stats import norm
+        
+        # Calculate standard errors
+        se = np.sqrt(positions * (1 - positions) / n) / norm.pdf(theoretical_quantiles)
+        
+        # Scale by the slope to get SE in data units
+        se_scaled = se * slope * clean_data.std()
+        
+        # Confidence bands (approximately 95% confidence)
+        upper_band = slope * theoretical_quantiles + intercept + 1.96 * se_scaled
+        lower_band = slope * theoretical_quantiles + intercept - 1.96 * se_scaled
+        
+        # Plot the bands
+        ax.fill_between(theoretical_quantiles, lower_band, upper_band,
+                        color=line_color, alpha=band_alpha, 
+                        label='95% Confidence Band' if show_legend else None)
+    
     # Plot the points
-    ax.scatter(theoretical_quantiles, sample_quantiles, color=color, alpha=0.7, s=30)
+    ax.scatter(theoretical_quantiles, sample_quantiles, color=color, alpha=0.7, s=30,
+               zorder=3, label='Sample Data' if show_legend and show_bands else None)
     
     # Plot the reference line
     # Use the full range of theoretical quantiles for the line
     line_x = np.array([theoretical_quantiles.min(), theoretical_quantiles.max()])
     line_y = slope * line_x + intercept
-    ax.plot(line_x, line_y, color=line_color, linewidth=2, 
+    ax.plot(line_x, line_y, color=line_color, linewidth=2, zorder=2,
             label=f"y = {slope:.2f}x + {intercept:.2f}" if show_legend else None)
     
     # Add grid for better readability
-    ax.grid(True, alpha=0.3, linestyle='--')
+    ax.grid(True, alpha=0.3, linestyle='--', zorder=1)
     
     # Set labels and title
     ax.set_xlabel(xlabel)
