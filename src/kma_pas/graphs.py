@@ -20,7 +20,8 @@ functions:
 - plot_box: Create a box plot (single or multiple, accepts DataFrame from pivot).
 - plot_distribution: Create a distribution plot.
 - plot_poly: Create a frequency polygon.
-"""
+- plot_qq: Create a Q-Q plot for normality testing.
+""" 
 
 
 # ==================================================
@@ -409,6 +410,7 @@ def plot_hist(
     breaks: int | str = "Sturges",
     break_type: str = "pretty",
     show_values: bool = False,
+    density: bool = False,
 ):
     """Create a histogram showing the distribution of continuous data.
 
@@ -433,6 +435,9 @@ def plot_hist(
             - "pretty": Nice round numbers (like R)
             - "uniform": Exact data range
         show_values (bool, optional): If True, displays counts on top of bars. Default: False
+        density (bool, optional): If True, plots probability density instead of frequency.
+            This makes the histogram compatible with density curves from dnorm().
+            Area under histogram = 1. Default: False
 
     Returns:
         None: Modifies the axes object in place
@@ -441,6 +446,12 @@ def plot_hist(
         >>> fig, ax = plt.subplots()
         >>> data = pd.Series([1, 2, 2, 3, 3, 3, 4, 4, 5])
         >>> plot_hist(ax, data, breaks=5, title="Data Distribution", xlabel="Value")
+        
+        >>> # With density for overlaying normal curve
+        >>> plot_hist(ax, data, density=True)
+        >>> x = seq(min(data), max(data), by=0.1)
+        >>> y = dnorm(x, mean(data), sd(data))
+        >>> plot_line(ax, y, x=x, color='red')
     """
     if values is None:
         raise ValueError("Values must be provided for histogram plotting")
@@ -462,6 +473,18 @@ def plot_hist(
     # Calculate bin widths from consecutive edges
     bin_widths = np.diff(bin_edges)
 
+    # Convert to density if requested (like R's freq=FALSE)
+    if density:
+        # Density = count / (total * bin_width)
+        # Area of each bar = density * bin_width
+        # Total area = sum(density * bin_width) = 1
+        total = counts.sum()
+        heights = counts / (total * bin_widths)
+        ylabel_default = "Density"
+    else:
+        heights = counts
+        ylabel_default = "Frequency"
+
     hist_color = (
         color if isinstance(color, str) else (color[0] if color else "lightblue")
     )
@@ -469,7 +492,7 @@ def plot_hist(
     # Plot bars using bin edges (use bin_edges[:-1] for left edges)
     ax.bar(
         bin_edges[:-1],
-        counts,
+        heights,
         width=bin_widths,
         align="edge",
         color=hist_color,
@@ -479,20 +502,25 @@ def plot_hist(
 
     # Show values on top of bars if requested
     if show_values:
-        for i, count in enumerate(counts):
-            if count > 0:  # Only show non-zero counts
+        for i, height in enumerate(heights):
+            if height > 0:  # Only show non-zero values
                 x_pos = bin_edges[i] + bin_widths[i] / 2  # Center of bar
-                y_pos = count
-                ax.text(
-                    x_pos, y_pos, str(int(count)), ha="center", va="bottom", fontsize=9
-                )
+                y_pos = height
+                if density:
+                    ax.text(x_pos, y_pos, f"{height:.3f}", ha="center", va="bottom", fontsize=9)
+                else:
+                    ax.text(x_pos, y_pos, str(int(height)), ha="center", va="bottom", fontsize=9)
 
     # Set x-axis ticks to match bin edges for clarity
     ax.set_xticks(bin_edges)
 
     ax.set_title(title)
     ax.set_xlabel(xlabel)
-    ax.set_ylabel(ylabel)
+    # Use default ylabel if user didn't specify
+    if ylabel == "Frequency" and density:
+        ax.set_ylabel(ylabel_default)
+    else:
+        ax.set_ylabel(ylabel)
     return
 
 
@@ -989,3 +1017,128 @@ def plot_poly(
     ax.set_title(title)
     ax.set_xlabel(xlabel)
     ax.set_ylabel(ylabel)
+
+
+# ==================================================
+# Q-Q Plot for normality testing
+# ==================================================
+
+def plot_qq(
+    ax: Axes,
+    values: pd.Series | Sequence[Union[int, float]],
+    xlabel: str = "Theoretical Quantiles",
+    ylabel: str = "Sample Quantiles",
+    color: str = "#2c3e50",
+    title: str = "Q-Q Plot",
+    line_color: str = "#e74c3c",
+    show_legend: bool = True,
+    show_bands: bool = True,
+    band_alpha: float = 0.2,
+) -> None:
+    """Create a Q-Q (Quantile-Quantile) plot to assess normality.
+    
+    A Q-Q plot compares the quantiles of the sample data against the quantiles
+    of a theoretical normal distribution. If the data is normally distributed,
+    the points will approximately lie on a straight line.
+    
+    Args:
+        ax (Axes): Matplotlib axes object to draw the plot on
+        values (pd.Series | Sequence): Input data to test for normality
+        xlabel (str, optional): Label for x-axis (theoretical quantiles). Default: "Theoretical Quantiles"
+        ylabel (str, optional): Label for y-axis (sample quantiles). Default: "Sample Quantiles"
+        color (str, optional): Color for data points. Default: "#2c3e50"
+        title (str, optional): Plot title. Default: "Q-Q Plot"
+        line_color (str, optional): Color for reference line. Default: "#e74c3c"
+        show_legend (bool, optional): If True, shows legend with regression line equation. Default: True
+        show_bands (bool, optional): If True, shows confidence bands around the line (like R). Default: True
+        band_alpha (float, optional): Transparency of confidence bands. Default: 0.2
+    
+    Returns:
+        None: Modifies the axes object in place
+    
+    Example:
+        >>> fig, ax = plt.subplots()
+        >>> import numpy as np
+        >>> # Normal data - points should lie on line
+        >>> normal_data = pd.Series(np.random.normal(0, 1, 100))
+        >>> plot_qq(ax, normal_data, title="Normal Data Q-Q Plot")
+        >>> plt.show()
+        >>> 
+        >>> # Without confidence bands
+        >>> plot_qq(ax, normal_data, show_bands=False)
+        >>> plt.show()
+        >>> 
+        >>> # Skewed data - points will deviate from line
+        >>> skewed_data = pd.Series(np.random.exponential(1, 100))
+        >>> plot_qq(ax, skewed_data, title="Skewed Data Q-Q Plot")
+        >>> plt.show()
+    
+    Interpretation:
+        - Points on the line: Data follows normal distribution
+        - Points within bands: Acceptable deviation from normality
+        - S-shaped curve: Heavy-tailed distribution
+        - Inverted S-curve: Light-tailed distribution
+        - Points above line at ends: Right-skewed
+        - Points below line at ends: Left-skewed
+    """
+    from scipy import stats
+    
+    clean_data = clean_series(values)
+    n = len(clean_data)
+    
+    # Calculate theoretical quantiles and sample quantiles
+    (theoretical_quantiles, sample_quantiles), (slope, intercept, r) = stats.probplot(
+        clean_data, dist="norm", plot=None
+    )
+    
+    # Plot confidence bands (like R's qqplot)
+    if show_bands:
+        # Calculate standard error for each quantile
+        # Using the approximation for normal Q-Q plot bands
+        # Based on the quantile positions
+        sorted_data = np.sort(clean_data)
+        
+        # Calculate positions (probabilities) for each point
+        # Using Blom's approximation: (i - 3/8) / (n + 1/4)
+        positions = (np.arange(1, n + 1) - 0.375) / (n + 0.25)
+        
+        # Standard error approximation for Q-Q plot
+        # SE ≈ sqrt(p(1-p)/n) / φ(z_p) where φ is the PDF at theoretical quantile
+        from scipy.stats import norm
+        
+        # Calculate standard errors
+        se = np.sqrt(positions * (1 - positions) / n) / norm.pdf(theoretical_quantiles)
+        
+        # Scale by the slope to get SE in data units
+        se_scaled = se * slope * clean_data.std()
+        
+        # Confidence bands (approximately 95% confidence)
+        upper_band = slope * theoretical_quantiles + intercept + 1.96 * se_scaled
+        lower_band = slope * theoretical_quantiles + intercept - 1.96 * se_scaled
+        
+        # Plot the bands
+        ax.fill_between(theoretical_quantiles, lower_band, upper_band,
+                        color=line_color, alpha=band_alpha, 
+                        label='95% Confidence Band' if show_legend else None)
+    
+    # Plot the points
+    ax.scatter(theoretical_quantiles, sample_quantiles, color=color, alpha=0.7, s=30,
+               zorder=3, label='Sample Data' if show_legend and show_bands else None)
+    
+    # Plot the reference line
+    # Use the full range of theoretical quantiles for the line
+    line_x = np.array([theoretical_quantiles.min(), theoretical_quantiles.max()])
+    line_y = slope * line_x + intercept
+    ax.plot(line_x, line_y, color=line_color, linewidth=2, zorder=2,
+            label=f"y = {slope:.2f}x + {intercept:.2f}" if show_legend else None)
+    
+    # Add grid for better readability
+    ax.grid(True, alpha=0.3, linestyle='--', zorder=1)
+    
+    # Set labels and title
+    ax.set_xlabel(xlabel)
+    ax.set_ylabel(ylabel)
+    ax.set_title(title)
+    
+    if show_legend:
+        ax.legend()
