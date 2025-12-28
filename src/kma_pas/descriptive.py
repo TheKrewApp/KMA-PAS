@@ -1,6 +1,7 @@
 from typing import Tuple, Literal
 import pandas as pd
 import numpy as np
+from scipy import stats
 
 from kma_pas.internal import clean_series
 
@@ -31,6 +32,9 @@ Functions:
 - sum_shape: Summary for shape statistic
 - cov: Calculate covariance between two variables.
 - cor: Calculate correlation between two variables.
+- trimmed_mean: Calculate the trimmed mean.
+- bowley: Calculate Bowley's quantile skewness.
+- shapiro_test: Perform Shapiro-Wilk test for normality.
 """
 
 
@@ -489,3 +493,131 @@ def cor(
         if x.isna().any() or y.isna().any():
             return float("nan")
         return float(x.corr(y, method=method))
+
+
+def trimmed_mean(data: pd.Series, trim: float = 0.0) -> float:
+    """
+    Calculate the trimmed mean of the Series.
+    
+    Args:
+        data: Input Series
+        trim: Fraction (0 to 0.5) of observations to be trimmed from each end
+              before the mean is computed. trim=0.1 removes 10% from each end.
+    
+    Returns:
+        Trimmed mean value
+    
+    Example:
+        >>> s = pd.Series([1, 2, 3, 4, 5, 100])
+        >>> trimmed_mean(s, trim=0.1)  # Removes lowest and highest 10%
+    """
+    clean_data = clean_series(data)
+    
+    if trim < 0 or trim >= 0.5:
+        raise ValueError("trim must be between 0 and 0.5")
+    
+    if trim == 0:
+        return float(clean_data.mean())
+    
+    # Calculate number of observations to trim from each end
+    n = len(clean_data)
+    n_trim = int(n * trim)
+    
+    # Sort and trim
+    sorted_data = clean_data.sort_values()
+    trimmed_data = sorted_data.iloc[n_trim:(n - n_trim)]
+    
+    return float(trimmed_data.mean())
+
+
+def bowley(data: pd.Series, alpha: float = 0.25) -> float:
+    """
+    Calculate Bowley's quantile skewness measure based on the interquartile range.
+    
+    This is a robust measure of skewness that uses quantiles instead of moments,
+    making it less sensitive to outliers than the classical skewness measure.
+    
+    Args:
+        data: Input Series
+        alpha: Lower quantile of the range to be regarded (default 0.25 for quartiles)
+               The function uses quantiles at alpha, 0.5, and (1-alpha)
+    
+    Returns:
+        Bowley's quantile skewness coefficient
+        - Value near 0 indicates symmetry
+        - Positive value indicates right skewness
+        - Negative value indicates left skewness
+    
+    Formula:
+        (Q3 + Q1 - 2*Q2) / (Q3 - Q1)
+        where Q1, Q2, Q3 are quantiles at alpha, 0.5, and (1-alpha)
+    
+    Example:
+        >>> s = pd.Series([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+        >>> bowley(s)  # Should be close to 0 for symmetric data
+        >>> bowley(s, alpha=0.125)  # Use octiles instead of quartiles
+    """
+    clean_data = clean_series(data)
+    
+    if alpha <= 0 or alpha >= 0.5:
+        raise ValueError("alpha must be between 0 and 0.5")
+    
+    # Calculate quantiles
+    q1 = clean_data.quantile(alpha)
+    q2 = clean_data.quantile(0.5)  # median
+    q3 = clean_data.quantile(1 - alpha)
+    
+    # Bowley's formula
+    denominator = q3 - q1
+    if denominator == 0:
+        return 0.0
+    
+    return float((q3 + q1 - 2 * q2) / denominator)
+
+
+def shapiro_test(data: pd.Series) -> Tuple[float, float]:
+    """
+    Perform Shapiro-Wilk test for normality.
+    
+    The Shapiro-Wilk test tests the null hypothesis that the data was drawn
+    from a normal distribution.
+    
+    Args:
+        data: Input Series (sample size should be between 3 and 5000)
+    
+    Returns:
+        Tuple of (statistic, p_value)
+        - statistic: W statistic (closer to 1 indicates more normal)
+        - p_value: p-value for the hypothesis test
+                   If p < 0.05, reject null hypothesis (data not normal)
+                   If p >= 0.05, fail to reject (data could be normal)
+    
+    Example:
+        >>> s = pd.Series(np.random.normal(0, 1, 100))
+        >>> stat, p = shapiro_test(s)
+        >>> if p < 0.05:
+        ...     print("Data is not normally distributed")
+        ... else:
+        ...     print("Data could be normally distributed")
+    
+    Note:
+        - For small samples (n < 50), the test may lack power
+        - For large samples (n > 5000), even small deviations from normality
+          may lead to rejection of the null hypothesis
+    """
+    clean_data = clean_series(data)
+    
+    if len(clean_data) < 3:
+        raise ValueError("Sample size must be at least 3")
+    
+    if len(clean_data) > 5000:
+        import warnings
+        warnings.warn(
+            "Sample size is large (>5000). Test may be too sensitive to minor deviations.",
+            UserWarning
+        )
+    
+    # Perform Shapiro-Wilk test
+    statistic, p_value = stats.shapiro(clean_data)
+    
+    return float(statistic), float(p_value)
