@@ -91,6 +91,22 @@
 | [`plot_distribution`](kma_pas.graphs.md#kma_pas.graphs.plot_distribution) | Create a distribution plot from a Series or DataFrame !! MIGHT CHANGE !! |
 | [`plot_poly`](kma_pas.graphs.md#kma_pas.graphs.plot_poly)                 | Create a frequency polygon from a Series or DataFrame                    |
 
+### ➗ [Mathematical Functions](kma_pas.math.md) `STABLE`
+
+| Function                                                | Description                                  |
+| ------------------------------------------------------- | -------------------------------------------- |
+| [`log`](kma_pas.math.md#kma_pas.math.log)               | Calculate natural logarithm of a Series      |
+| [`log2`](kma_pas.math.md#kma_pas.math.log2)             | Calculate base-2 logarithm of a Series       |
+| [`log10`](kma_pas.math.md#kma_pas.math.log10)           | Calculate base-10 logarithm of a Series      |
+| [`exp`](kma_pas.math.md#kma_pas.math.exp)               | Calculate exponential of a Series            |
+| [`pow`](kma_pas.math.md#kma_pas.math.pow)               | Calculate power of a Series                  |
+| [`sqrt`](kma_pas.math.md#kma_pas.math.sqrt)             | Calculate square root of a Series            |
+| [`reciprocal`](kma_pas.math.md#kma_pas.math.reciprocal) | Calculate reciprocal of a Series             |
+| [`abs`](kma_pas.math.md#kma_pas.math.abs)               | Calculate absolute values of a Series        |
+| [`round`](kma_pas.math.md#kma_pas.math.round)           | Round values of a Series to specified digits |
+| [`ceiling`](kma_pas.math.md#kma_pas.math.ceiling)       | Calculate ceiling of values in a Series      |
+| [`floor`](kma_pas.math.md#kma_pas.math.floor)           | Calculate floor of values in a Series        |
+
 ---
 
 **Generate docs:** `poetry run python pydoc-generation.py`

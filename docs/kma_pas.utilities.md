@@ -6,6 +6,8 @@
   * [sort](#kma_pas.utilities.sort)
   * [poly\_data](#kma_pas.utilities.poly_data)
   * [density](#kma_pas.utilities.density)
+  * [nrow](#kma_pas.utilities.nrow)
+  * [sample](#kma_pas.utilities.sample)
 
 <a id="kma_pas.utilities"></a>
 
@@ -157,4 +159,94 @@ estimate of the probability density function.
   >>> data = pd.Series([1, 2, 2, 3, 3, 3, 4, 4, 5])
   >>> x, y = density(data, bw="nrd0", kernel="gaussian")
   >>> # Use x, y to plot density curve
+
+<a id="kma_pas.utilities.nrow"></a>
+
+#### nrow
+
+```python
+def nrow(data: pd.DataFrame) -> int
+```
+
+Get number of rows in a DataFrame - mimics R's nrow() function.
+
+**Arguments**:
+
+- `data` _pd.DataFrame_ - Input DataFrame
+  
+
+**Returns**:
+
+- `int` - Number of rows in the DataFrame
+  
+
+**Example**:
+
+  >>> df = pd.DataFrame({'a': [1, 2, 3], 'b': [4, 5, 6]})
+  >>> nrow(df)
+  3
+  
+  >>> # R equivalent: nrow(diamonds)
+  >>> nrow(diamonds)
+  53940
+
+<a id="kma_pas.utilities.sample"></a>
+
+#### sample
+
+```python
+def sample(
+        data: Union[pd.DataFrame, pd.Series, int],
+        size: Optional[int] = None,
+        replace: bool = False,
+        random_state: Optional[int] = None) -> Union[pd.DataFrame, pd.Series]
+```
+
+Random sampling - mimics R's sample() function.
+
+Samples random rows from a DataFrame/Series or random integers from a range.
+
+**Arguments**:
+
+  data (pd.DataFrame | pd.Series | int):
+  - DataFrame or Series: Sample rows from this data
+  - int: Sample integers from range 1 to n (inclusive)
+- `size` _int, optional_ - Number of items to sample.
+  If None, samples all rows (equivalent to shuffling). Default: None
+- `replace` _bool, optional_ - Whether to sample with replacement. Default: False
+  - False: Each row/value can only be sampled once
+  - True: Same row/value can be sampled multiple times
+- `random_state` _int, optional_ - Random seed for reproducibility.
+  Use same value to get same results. Default: None
+  
+
+**Returns**:
+
+  pd.DataFrame | pd.Series: Sampled data with reset index (0-indexed)
+  
+
+**Examples**:
+
+  >>> # Sample 500 rows from DataFrame (R: diamonds[sample(nrow(diamonds), 500), ])
+  >>> diam = sample(diamonds, 500)
+  
+  >>> # Sample with reproducible results
+  >>> sample(diamonds, 100, random_state=42)
+  
+  >>> # Sample WITH replacement (can get duplicates)
+  >>> sample(diamonds, 1000, replace=True)
+  
+  >>> # Sample integers from 1 to 10 (R: sample(10, 5))
+  >>> sample(10, 5)
+  0    7
+  1    3
+  2    9
+  3    1
+  4    5
+  
+
+**Notes**:
+
+  When sampling from DataFrame, returns a new DataFrame with original column structure
+  but with index reset to 0, 1, 2, ...
 

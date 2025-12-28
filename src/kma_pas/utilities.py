@@ -13,6 +13,8 @@ Functions:
 - factor: Mimics R's factor() function.
 - sort: Sort the Series.
 - poly_data: Generate frequency polygon data.
+- nrow: Get number of rows in a DataFrame.
+- sample: Random sampling from DataFrame or Series.
 """
 
 
@@ -351,3 +353,82 @@ def density(
         y = y * len(clean_data) * scale
 
     return x, y
+
+
+def nrow(data: pd.DataFrame) -> int:
+    """Get number of rows in a DataFrame - mimics R's nrow() function.
+    
+    Args:
+        data (pd.DataFrame): Input DataFrame
+        
+    Returns:
+        int: Number of rows in the DataFrame
+        
+    Example:
+        >>> df = pd.DataFrame({'a': [1, 2, 3], 'b': [4, 5, 6]})
+        >>> nrow(df)
+        3
+        
+        >>> # R equivalent: nrow(diamonds)
+        >>> nrow(diamonds)
+        53940
+    """
+    return len(data)
+
+
+def sample(
+    data: Union[pd.DataFrame, pd.Series, int],
+    size: Optional[int] = None,
+    replace: bool = False,
+    random_state: Optional[int] = None,
+) -> Union[pd.DataFrame, pd.Series]:
+    """Random sampling - mimics R's sample() function.
+    
+    Samples random rows from a DataFrame/Series or random integers from a range.
+    
+    Args:
+        data (pd.DataFrame | pd.Series | int): 
+            - DataFrame or Series: Sample rows from this data
+            - int: Sample integers from range 1 to n (inclusive)
+        size (int, optional): Number of items to sample. 
+            If None, samples all rows (equivalent to shuffling). Default: None
+        replace (bool, optional): Whether to sample with replacement. Default: False
+            - False: Each row/value can only be sampled once
+            - True: Same row/value can be sampled multiple times
+        random_state (int, optional): Random seed for reproducibility. 
+            Use same value to get same results. Default: None
+        
+    Returns:
+        pd.DataFrame | pd.Series: Sampled data with reset index (0-indexed)
+        
+    Examples:
+        >>> # Sample 500 rows from DataFrame (R: diamonds[sample(nrow(diamonds), 500), ])
+        >>> diam = sample(diamonds, 500)
+        
+        >>> # Sample with reproducible results
+        >>> sample(diamonds, 100, random_state=42)
+        
+        >>> # Sample WITH replacement (can get duplicates)
+        >>> sample(diamonds, 1000, replace=True)
+        
+        >>> # Sample integers from 1 to 10 (R: sample(10, 5))
+        >>> sample(10, 5)
+        0    7
+        1    3
+        2    9
+        3    1
+        4    5
+        
+    Note:
+        When sampling from DataFrame, returns a new DataFrame with original column structure
+        but with index reset to 0, 1, 2, ...
+    """
+    if isinstance(data, int):
+        # Sample from 1 to n (R behavior: sample(n, size))
+        data = pd.Series(range(1, data + 1))
+    
+    if size is None:
+        size = len(data)
+    
+    # Use pandas sample method
+    return data.sample(n=size, replace=replace, random_state=random_state).reset_index(drop=True)

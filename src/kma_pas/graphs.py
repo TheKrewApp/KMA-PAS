@@ -31,9 +31,9 @@ class PlotFunction(Protocol):
         self,
         ax: Axes,
         values: pd.Series | pd.DataFrame | Sequence[Union[int, float]],
-        title: str = "",
-        xlabel: str = "",
-        ylabel: str = "",
+        title: str,
+        xlabel: str,
+        ylabel: str,
         color: str | List[str] = "",
         *args: Any,
         **kwargs: Any,
@@ -119,7 +119,32 @@ def setup_plots(
     figsize: Tuple[int, int] = (10, 6),
     maximize: bool = True,
 ) -> Tuple[Figure, Tuple]:
-    """Setup the plotting environment and return figure and axes."""
+    """Setup the plotting environment and create figure with subplots.
+
+    Args:
+        nrows (int, optional): Number of subplot rows. Default: 1
+        ncols (int, optional): Number of subplot columns. Default: 1
+        figsize (Tuple[int, int], optional): Figure size as (width, height) in inches. Default: (10, 6)
+        maximize (bool, optional): If True, attempts to maximize the window (GUI backends only). Default: True
+
+    Returns:
+        Tuple[Figure, Axes]: 
+            - Figure: Matplotlib figure object
+            - Axes: Matplotlib axes object(s). Returns:
+                - Single Axes if nrows=1 and ncols=1
+                - 1D array of Axes if nrows=1 or ncols=1 (but not both)
+                - 2D array of Axes if nrows>1 and ncols>1
+
+    Example:
+        >>> # Single plot
+        >>> fig, ax = setup_plots()
+        >>> plot_bar(ax, values, labels=labels)
+        
+        >>> # Multiple plots in grid
+        >>> fig, axes = setup_plots(nrows=2, ncols=2, figsize=(12, 10))
+        >>> plot_hist(axes[0, 0], data1)
+        >>> plot_scatter(axes[0, 1], data2)
+    """
     fig, axes = plt.subplots(nrows, ncols, figsize=figsize)
     if maximize:
         manager = plt.get_current_fig_manager()
@@ -144,7 +169,19 @@ def setup_plots(
 
 
 def show_plots():
-    """Display all created plots."""
+    """Display all created plots in a window.
+    
+    Call this function after creating all plots to display them.
+    Blocks execution until the plot window is closed.
+
+    Returns:
+        None
+
+    Example:
+        >>> fig, ax = setup_plots()
+        >>> plot_hist(ax, data)
+        >>> show_plots()  # Opens plot window
+    """
     plt.show()
 
 
@@ -156,11 +193,11 @@ def show_plots():
 def plot_bar(
     ax: Axes,
     values: pd.Series | pd.DataFrame | Sequence[Union[int, float]],
-    xlabel: str = "",
-    ylabel: str = "",
+    xlabel: str = "Categories",
+    ylabel: str = "Frequency",
     color: str | List[str] = "",
     labels: Sequence[Union[str, int]] = [],
-    title: str = "",
+    title: str = "Bar Graph",
     edgecolor: str = "black",
     show_values: bool = False,
     stacked: bool = False,
@@ -168,22 +205,41 @@ def plot_bar(
     width: float = 0.8,
     horizontal: bool = False,
 ):
-    """Create a bar graph.
+    """Create a bar graph with single or grouped/stacked bars.
 
     Args:
-        ax: Matplotlib axes to plot on
-        values: Single series/list for simple bar, or DataFrame for grouped/stacked bars
-        xlabel: X-axis label
-        ylabel: Y-axis label
-        color: Color for bars (string) or list of colors. Use "" for automatic color selection.
-        labels: Labels for x-axis categories
-        title: Plot title
-        edgecolor: Edge color for bars
-        show_values: Show values on top of bars
-        stacked: Stack bars (only works with DataFrame values)
-        rotated: Rotation angle for x-axis labels
-        width: Bar width
-        horizontal: Create horizontal bars instead of vertical
+        ax (Axes): Matplotlib axes object to draw the plot on
+        values (pd.Series | pd.DataFrame | Sequence): 
+            - pd.Series or list: Creates a simple bar chart with one bar per value
+            - pd.DataFrame: Creates grouped or stacked bars (one group per row, one series per column)
+        xlabel (str, optional): Label for the x-axis. Default: "Categories"
+        ylabel (str, optional): Label for the y-axis. Default: "Frequency"
+        color (str | List[str], optional): 
+            - Single color string (e.g., "red", "#FF0000"): All bars use this color
+            - List of colors: Each bar/series gets a different color
+            - Empty string "": Automatically selects colors from palette (default)
+        labels (Sequence[str | int], optional): Custom labels for categories on x-axis. 
+            If empty, uses indices
+        title (str, optional): Title of the plot. Default: "Bar Graph"
+        edgecolor (str, optional): Color of bar edges. Default: "black"
+        show_values (bool, optional): If True, displays values on top of bars. Default: False
+        stacked (bool, optional): If True and values is DataFrame, creates stacked bars. Default: False
+        rotated (int, optional): Rotation angle for x-axis labels in degrees. Default: 0
+        width (float, optional): Width of bars (0.0 to 1.0). Default: 0.8
+        horizontal (bool, optional): If True, creates horizontal bars. Default: False
+
+    Returns:
+        None: Modifies the axes object in place
+
+    Example:
+        >>> fig, ax = plt.subplots()
+        >>> values = pd.Series([10, 20, 15, 25])
+        >>> labels = ['A', 'B', 'C', 'D']
+        >>> plot_bar(ax, values, labels=labels, title="Sales by Category", color="skyblue")
+        
+        >>> # Grouped bars with DataFrame
+        >>> df = pd.DataFrame({'Q1': [10, 20], 'Q2': [15, 25]}, index=['Product A', 'Product B'])
+        >>> plot_bar(ax, df, title="Quarterly Sales")
     """
     # Handle DataFrame for multiple series (grouped or stacked bars)
     if isinstance(values, pd.DataFrame):
@@ -273,28 +329,38 @@ def plot_bar(
 def plot_pie(
     ax: Axes,
     values: pd.Series | Sequence[Union[int, float]],
-    xlabel: str = "",
-    ylabel: str = "",
     color: str | List[str] = "",
     labels: Sequence[Union[str, int]] = [],
-    title: str = "",
+    title: str = "Pie Chart",
     edgecolor: str = "black",
     show_values: bool = False,
     precision: int = 1,
 ):
-    """Create a pie chart.
+    """Create a pie chart showing proportions of categorical data.
 
     Args:
-        ax: Matplotlib axes to plot on
-        values: Values for pie slices
-        xlabel: X-axis label (not typically used for pie charts)
-        ylabel: Y-axis label (not typically used for pie charts)
-        color: Color for slices (string) or list of colors. Use "" for automatic color selection.
-        labels: Labels for each slice
-        title: Plot title
-        edgecolor: Edge color for slices
-        show_values: Show percentage values on labels
-        precision: Decimal precision for percentages
+        ax (Axes): Matplotlib axes object to draw the plot on
+        values (pd.Series | Sequence): Values for each pie slice (will be converted to percentages)
+        xlabel (str, optional): X-axis label (not typically used for pie charts). Default: ""
+        ylabel (str, optional): Y-axis label (not typically used for pie charts). Default: ""
+        color (str | List[str], optional):
+            - Single color: Not recommended for pie charts
+            - List of colors: Each slice gets a different color
+            - Empty string "": Automatically selects colors from palette (default)
+        labels (Sequence[str | int], optional): Labels for each slice. If empty, uses indices
+        title (str, optional): Title of the plot. Default: ""
+        edgecolor (str, optional): Color of slice edges. Default: "black"
+        show_values (bool, optional): If True, displays percentages in labels. Default: False
+        precision (int, optional): Decimal places for percentage values. Default: 1
+
+    Returns:
+        None: Modifies the axes object in place
+
+    Example:
+        >>> fig, ax = plt.subplots()
+        >>> values = pd.Series([30, 50, 20])
+        >>> labels = ['Category A', 'Category B', 'Category C']
+        >>> plot_pie(ax, values, labels=labels, title="Market Share", show_values=True)
     """
     clean_values = clean_series(values)
     # Convert labels to strings and handle NA values
@@ -334,30 +400,47 @@ def plot_pie(
 def plot_hist(
     ax: Axes,
     values: pd.Series | pd.DataFrame | Sequence[Union[int, float]],
-    xlabel: str = "",
+    xlabel: str = "Values",
     ylabel: str = "Frequency",
     color: str | List[str] = "blue",
-    title: str = "",
+    title: str = "Histogram",
     edgecolor: str = "black",
     alpha: float = 0.7,
     breaks: int | str = "Sturges",
     break_type: str = "pretty",
     show_values: bool = False,
 ):
-    """Create a histogram.
+    """Create a histogram showing the distribution of continuous data.
 
     Args:
-        ax: Matplotlib axes to plot on
-        values: Single series/list or DataFrame for raw data
-        xlabel: X-axis label
-        ylabel: Y-axis label
-        color: Color for histogram (string or list)
-        title: Plot title
-        edgecolor: Edge color for bars
-        alpha: Transparency level
-        breaks: Number of bins/subsections (default 6)
-        break_type: Binning method - "auto", "sturges", "fd", "doane", "scott", "rice", "sqrt", "uniform", "pretty" (default "pretty")
-        show_values: Show counts on top of bars
+        ax (Axes): Matplotlib axes object to draw the plot on
+        values (pd.Series | pd.DataFrame | Sequence): Raw data values to bin into histogram.
+            If DataFrame, uses first column only
+        xlabel (str, optional): Label for the x-axis. Default: "Values"
+        ylabel (str, optional): Label for the y-axis. Default: "Frequency"
+        color (str | List[str], optional): Color for histogram bars. Default: "blue"
+        title (str, optional): Title of the plot. Default: "Histogram"
+        edgecolor (str, optional): Color of bar edges. Default: "black"
+        alpha (float, optional): Transparency level (0.0-1.0). Default: 0.7
+        breaks (int | str, optional): Number of bins or binning method. Default: "Sturges"
+            - int: Fixed number of bins
+            - "Sturges": Sturges' formula (default, like R)
+            - "Scott": Scott's rule
+            - "FD": Freedman-Diaconis rule
+            - "Rice": Rice rule
+            - "Sqrt": Square root rule
+        break_type (str, optional): Binning strategy. Default: "pretty"
+            - "pretty": Nice round numbers (like R)
+            - "uniform": Exact data range
+        show_values (bool, optional): If True, displays counts on top of bars. Default: False
+
+    Returns:
+        None: Modifies the axes object in place
+
+    Example:
+        >>> fig, ax = plt.subplots()
+        >>> data = pd.Series([1, 2, 2, 3, 3, 3, 4, 4, 5])
+        >>> plot_hist(ax, data, breaks=5, title="Data Distribution", xlabel="Value")
     """
     if values is None:
         raise ValueError("Values must be provided for histogram plotting")
@@ -374,7 +457,7 @@ def plot_hist(
     # Extract columns (remove NaN row)
     hist_clean = hist_data.dropna()
     bin_edges = hist_data["breaks"].values  # All edges (including last)
-    counts = hist_clean["counts"].values    # Counts (without NaN)
+    counts = hist_clean["counts"].values  # Counts (without NaN)
 
     # Calculate bin widths from consecutive edges
     bin_widths = np.diff(bin_edges)
@@ -406,7 +489,7 @@ def plot_hist(
 
     # Set x-axis ticks to match bin edges for clarity
     ax.set_xticks(bin_edges)
-    
+
     ax.set_title(title)
     ax.set_xlabel(xlabel)
     ax.set_ylabel(ylabel)
@@ -423,7 +506,38 @@ def plot_line(
     title: str = "",
     linestyle: str = "-",
 ):
-    """Create a line graph."""
+    """Create a line graph connecting data points.
+
+    Args:
+        ax (Axes): Matplotlib axes object to draw the plot on
+        values (pd.Series | pd.DataFrame | Sequence): 
+            - If x parameter provided: y-values for the line
+            - pd.DataFrame with 2 columns: First column = x, second column = y
+            - pd.Series: y-values, uses indices as x-values
+        xlabel (str, optional): Label for the x-axis. If empty, preserves existing label. Default: ""
+        ylabel (str, optional): Label for the y-axis. If empty, preserves existing label. Default: ""
+        color (str | List[str], optional): Line color. Default: "blue"
+        x (pd.Series | List, optional): X-values for the line. If None, derives from values. Default: None
+        title (str, optional): Title of the plot. If empty, preserves existing title. Default: ""
+        linestyle (str, optional): Line style ('-', '--', '-.', ':'). Default: "-"
+
+    Returns:
+        None: Modifies the axes object in place. Preserves existing labels if not explicitly provided.
+
+    Example:
+        >>> fig, ax = plt.subplots()
+        >>> x = pd.Series([1, 2, 3, 4, 5])
+        >>> y = pd.Series([2, 4, 6, 8, 10])
+        >>> plot_line(ax, y, x=x, title="Linear Growth", xlabel="Time", ylabel="Value")
+        
+        >>> # Overlay on existing plot without changing labels
+        >>> plot_line(ax, y2, x=x, color="red")  # Labels preserved
+    """
+    # Save current labels to preserve them if not explicitly provided
+    current_title = ax.get_title()
+    current_xlabel = ax.get_xlabel()
+    current_ylabel = ax.get_ylabel()
+    
     # Handle different input formats
     if x is not None:
         # Old style: x and y provided separately (values is actually y)
@@ -441,10 +555,12 @@ def plot_line(
     # Use pandas plot method
     plot_color = color if isinstance(color, str) else (color[0] if color else "blue")
     df = pd.Series(clean_y.values, index=clean_x.values)
-    df.plot(kind="line", ax=ax, color=plot_color, linestyle=linestyle)
-    ax.set_title(title)
-    ax.set_xlabel(xlabel)
-    ax.set_ylabel(ylabel)
+    df.plot(kind="line", ax=ax, color=plot_color, linestyle=linestyle, legend=False)
+    
+    # Set labels only if explicitly provided, otherwise restore previous
+    ax.set_title(title if title else current_title)
+    ax.set_xlabel(xlabel if xlabel else current_xlabel)
+    ax.set_ylabel(ylabel if ylabel else current_ylabel)
 
 
 def plot_scatter(
@@ -456,7 +572,34 @@ def plot_scatter(
     x: List[int] | pd.Series | None = None,
     title: str = "",
 ):
-    """Create a scatter plot."""
+    """Create a scatter plot showing the relationship between two variables.
+
+    Args:
+        ax (Axes): Matplotlib axes object to draw the plot on
+        values (pd.Series | pd.DataFrame | Sequence):
+            - If x parameter provided: y-values for the scatter points
+            - pd.DataFrame with 2 columns: First column = x, second column = y
+            - pd.Series: y-values, uses indices as x-values
+        xlabel (str, optional): Label for the x-axis. If empty, preserves existing label. Default: ""
+        ylabel (str, optional): Label for the y-axis. If empty, preserves existing label. Default: ""
+        color (str | List[str], optional): Marker color. Default: "blue"
+        x (pd.Series | List, optional): X-values for the scatter points. If None, derives from values. Default: None
+        title (str, optional): Title of the plot. If empty, preserves existing title. Default: ""
+
+    Returns:
+        None: Modifies the axes object in place. Preserves existing labels if not explicitly provided.
+
+    Example:
+        >>> fig, ax = plt.subplots()
+        >>> x = pd.Series([1, 2, 3, 4, 5])
+        >>> y = pd.Series([2.1, 3.9, 6.2, 7.8, 10.1])
+        >>> plot_scatter(ax, y, x=x, title="Correlation Plot", xlabel="X", ylabel="Y")
+    """
+    # Save current labels to preserve them if not explicitly provided
+    current_title = ax.get_title()
+    current_xlabel = ax.get_xlabel()
+    current_ylabel = ax.get_ylabel()
+    
     # Handle different input formats
     if x is not None:
         # Old style: x and y provided separately (values is actually y)
@@ -474,36 +617,60 @@ def plot_scatter(
     # Use pandas plot method
     plot_color = color if isinstance(color, str) else (color[0] if color else "blue")
     df = pd.DataFrame({"x": clean_x, "y": clean_y})
-    df.plot(kind="scatter", x="x", y="y", ax=ax, color=plot_color)
-    ax.set_title(title)
-    ax.set_xlabel(xlabel)
-    ax.set_ylabel(ylabel)
+    df.plot(kind="scatter", x="x", y="y", ax=ax, color=plot_color, legend=False)
+    
+    # Set labels only if explicitly provided, otherwise restore previous
+    ax.set_title(title if title else current_title)
+    ax.set_xlabel(xlabel if xlabel else current_xlabel)
+    ax.set_ylabel(ylabel if ylabel else current_ylabel)
 
 
 def plot_box(
     ax: Axes,
     values: pd.Series | pd.DataFrame | Sequence[int | float],
-    xlabel: str = "",
-    ylabel: str = "",
+    xlabel: str = "Values",
+    ylabel: str = "Frequency",
     color: str | List[str] = "yellow",
     range: Tuple[float, float] | float | int = 1.5,
-    title: str = "",
+    title: str = "Box Plot",
     edgecolor: str = "orange",
     labels: List[str] = [],
     show_desc: bool = False,
 ):
-    """Create a box plot.
+    """Create a box plot (box-and-whisker diagram) for visualizing data distribution.
 
     Args:
-        values: Single series, list of values, or DataFrame for multiple box plots
-        xlabel: X-axis label
-        ylabel: Y-axis label
-        color: Default face color for single box or all boxes
-        range: Whisker length as multiple of IQR (default 1.5, like R's range)
-        title: Plot title
-        edgecolor: Edge color for boxes
-        labels: Labels for each box plot (when values is a list)
-        show_desc: Show descriptive statistics (min, Q1, median, Q3, max) on the plot
+        ax (Axes): Matplotlib axes object to draw the plot on
+        values (pd.Series | pd.DataFrame | Sequence):
+            - pd.Series or list: Creates a single box plot
+            - pd.DataFrame: Creates multiple box plots (one per column)
+            - List of Series: Creates multiple box plots (one per series)
+        xlabel (str, optional): Label for the x-axis. Default: "Values"
+        ylabel (str, optional): Label for the y-axis. Default: "Frequency"
+        color (str | List[str], optional):
+            - Single color: All boxes use this color
+            - List of colors: Each box gets a different color
+            Default: "yellow"
+        range (float | int, optional): Whisker length as multiple of IQR. Default: 1.5 (like R)
+            - 1.5: Standard (shows outliers beyond 1.5*IQR)
+            - Higher values: Fewer outliers shown
+        title (str, optional): Title of the plot. Default: "Box Plot"
+        edgecolor (str, optional): Color of box edges. Default: "orange"
+        labels (List[str], optional): Labels for each box plot. Default: []
+        show_desc (bool, optional): If True, displays descriptive statistics (min, Q1, median, Q3, max) 
+            on the plot. Default: False
+
+    Returns:
+        None: Modifies the axes object in place
+
+    Example:
+        >>> fig, ax = plt.subplots()
+        >>> data = pd.Series([1, 2, 3, 4, 5, 6, 7, 8, 9])
+        >>> plot_box(ax, data, title="Data Distribution", ylabel="Values")
+        
+        >>> # Multiple box plots from DataFrame
+        >>> df = pd.DataFrame({'Group A': [1, 2, 3], 'Group B': [4, 5, 6]})
+        >>> plot_box(ax, df, title="Group Comparison", show_desc=True)
     """
     # Determine face colors to use
     facecolors = color if isinstance(color, list) else []
@@ -625,14 +792,38 @@ def plot_box(
 def plot_distribution(
     ax: Axes,
     values: pd.Series | pd.DataFrame | Sequence[Union[int, float]],
-    xlabel: str = "",
+    xlabel: str = "Values",
     ylabel: str = "Density",
     color: str | List[str] = "blue",
     bins: int = 10,
-    title: str = "",
+    title: str = "Distribution Plot",
     edgecolor: str = "black",
 ):
-    """Create a distribution plot."""
+    """Create a distribution plot (density histogram) showing probability density.
+
+    Args:
+        ax (Axes): Matplotlib axes object to draw the plot on
+        values (pd.Series | pd.DataFrame | Sequence): Data values for the distribution.
+            If DataFrame, uses first column only
+        xlabel (str, optional): Label for the x-axis. If empty, preserves existing label. Default: "Values"
+        ylabel (str, optional): Label for the y-axis. If empty, preserves existing label. Default: "Density"
+        color (str | List[str], optional): Color for the histogram. Default: "blue"
+        bins (int, optional): Number of bins for the histogram. Default: 10
+        title (str, optional): Title of the plot. If empty, preserves existing title. Default: "Distribution Plot"
+        edgecolor (str, optional): Color of bin edges. Default: "black"
+
+    Returns:
+        None: Modifies the axes object in place. Preserves existing labels if not explicitly provided.
+
+    Note:
+        Unlike plot_hist which shows frequencies, this shows density (probabilities).
+        The area under the curve integrates to 1.0.
+
+    Example:
+        >>> fig, ax = plt.subplots()
+        >>> data = pd.Series(np.random.randn(1000))
+        >>> plot_distribution(ax, data, title="Normal Distribution", bins=30)
+    """
     clean_data = clean_series(values)
     plot_color = color if isinstance(color, str) else (color[0] if color else "blue")
 
@@ -644,24 +835,58 @@ def plot_distribution(
         density=True,
         color=plot_color,
         edgecolor=edgecolor,
+        legend=False,
     )
-    ax.set_title(title)
-    ax.set_xlabel(xlabel)
-    ax.set_ylabel(ylabel)
+    if title:
+        ax.set_title(title)
+    if xlabel:
+        ax.set_xlabel(xlabel)
+    if ylabel:
+        ax.set_ylabel(ylabel)
 
 
 def plot_poly(
     ax: Axes,
     values: pd.Series | pd.DataFrame | Sequence[Union[int, float]],
-    xlabel: str = "",
-    ylabel: str = "",
+    xlabel: str = "Categories",
+    ylabel: str = "Frequency",
     color: str | List[str] = "",
     labels: Sequence[Union[str, int]] = [],
-    title: str = "",
+    title: str = "Frequency Polygon",
     stem_color: str = "black",
     marker: str = " ",
 ):
-    """Create a frequency polygon."""
+    """Create a frequency polygon showing frequency distribution with connected lines.
+
+    Args:
+        ax (Axes): Matplotlib axes object to draw the plot on
+        values (pd.Series | pd.DataFrame | Sequence): Frequency values for each category.
+            If DataFrame, uses first column only
+        xlabel (str, optional): Label for the x-axis. Default: "Categories"
+        ylabel (str, optional): Label for the y-axis. Default: "Frequency"
+        color (str | List[str], optional):
+            - Single color: Line uses this color
+            - Empty string "": Uses default blue color (default)
+        labels (Sequence[str | int], optional): Labels for categories on x-axis. 
+            If empty, uses indices. Default: []
+        title (str, optional): Title of the plot. Default: "Frequency Polygon"
+        stem_color (str, optional): Color of vertical stems from points to baseline. Default: "black"
+        marker (str, optional): Marker style for data points (' ', 'o', '^', 's', etc.). 
+            Default: " " (no marker)
+
+    Returns:
+        None: Modifies the axes object in place
+
+    Note:
+        Missing values (None/NaN) in the data create gaps in the line but maintain
+        their position on the x-axis for proper category spacing.
+
+    Example:
+        >>> fig, ax = plt.subplots()
+        >>> labels = ['A', 'B', 'C', 'D', 'E']
+        >>> values = pd.Series([10, 20, 15, 25, 18])
+        >>> plot_poly(ax, values, labels=labels, title="Frequency Distribution", marker='o')
+    """
     # Convert to lists
     if isinstance(values, pd.Series):
         values_list = values.tolist()
