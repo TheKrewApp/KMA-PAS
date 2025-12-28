@@ -15,6 +15,7 @@ Functions:
 - poly_data: Generate frequency polygon data.
 - nrow: Get number of rows in a DataFrame.
 - sample: Random sampling from DataFrame or Series.
+- ifelse: Conditional element selection (like R's ifelse()).
 """
 
 
@@ -25,37 +26,37 @@ def _pretty_breaks(data: pd.Series, breaks: int = 6) -> np.ndarray:
     1. Takes the suggested number of bins
     2. Finds "nice" step sizes from {1, 2, 5} × 10^n
     3. May adjust the actual number of bins to maintain nice numbers
-    
+
     This matches R's hist() default behavior exactly.
 
     Args:
         data: Input data series
         breaks: Suggested number of bins (may be adjusted for nice steps)
-        
+
     Returns:
         Array of bin edges with nice round numbers
     """
     data_clean = data.dropna()
-    
+
     data_min = data_clean.min()
     data_max = data_clean.max()
-    
+
     # Calculate the range
     range_size = data_max - data_min
-    
+
     # If range is 0, return simple breaks
     if range_size == 0:
         return np.array([data_min - 0.5, data_min + 0.5])
-    
+
     # Calculate target step size
     target_step = range_size / breaks
-    
+
     # Find the magnitude (power of 10)
     magnitude = 10 ** np.floor(np.log10(target_step))
-    
+
     # Normalize to range [1, 10)
     normalized = target_step / magnitude
-    
+
     # R's pretty algorithm: choose from {1, 2, 5} × magnitude
     # Use geometric means as thresholds for more balanced binning:
     # sqrt(1*2) ≈ 1.414, sqrt(2*5) ≈ 3.162, sqrt(5*10) ≈ 7.071
@@ -69,15 +70,15 @@ def _pretty_breaks(data: pd.Series, breaks: int = 6) -> np.ndarray:
         nice_step = 5.0 * magnitude
     else:
         nice_step = 10.0 * magnitude
-    
+
     # Find nice start and end points that encompass the data
     start = np.floor(data_min / nice_step) * nice_step
     end = np.ceil(data_max / nice_step) * nice_step
-    
+
     # Generate breaks
     # Use a slightly larger epsilon to ensure we include the end point
     breaks_array = np.arange(start, end + nice_step * 0.5, nice_step)
-    
+
     return breaks_array
 
 
@@ -111,13 +112,13 @@ def hist(
          - counts: Frequencies per bin (length n, last value is NaN)
          - mids: Bin midpoints (length n, last value is NaN)
          - density: Density values per bin (length n, last value is NaN)
-         
+
     Note:
         Due to "pretty" rounding, the actual number of bins may differ slightly
         from the requested/calculated number to maintain nice round bin edges.
         To match R exactly, you may need to specify the bin count manually.
     """
-    
+
     if dropna:
         data = data.dropna()
 
@@ -128,21 +129,21 @@ def hist(
         if breaks_lower == "sturges":
             n_bins = int(np.ceil(np.log2(len(data))) + 1)
         elif breaks_lower == "scott":
-            h = 3.5 * data.std() / (len(data) ** (1/3))
+            h = 3.5 * data.std() / (len(data) ** (1 / 3))
             n_bins = int(np.ceil((data.max() - data.min()) / h))
         elif breaks_lower == "fd":  # Freedman-Diaconis
             iqr = np.percentile(data, 75) - np.percentile(data, 25)
-            h = 2 * iqr / (len(data) ** (1/3))
+            h = 2 * iqr / (len(data) ** (1 / 3))
             n_bins = int(np.ceil((data.max() - data.min()) / h))
         elif breaks_lower in ["sqrt", "square-root"]:
             n_bins = int(np.ceil(np.sqrt(len(data))))
         elif breaks_lower == "rice":
-            n_bins = int(np.ceil(2 * (len(data) ** (1/3))))
+            n_bins = int(np.ceil(2 * (len(data) ** (1 / 3))))
         else:
             # Fall back to numpy's method
             n_bins, _ = np.histogram(data, bins=breaks_lower)
             n_bins = len(n_bins)
-        
+
         # Apply pretty breaks with calculated number
         if break_type == "pretty":
             bin_edges = _pretty_breaks(data, breaks=n_bins)
@@ -168,42 +169,63 @@ def hist(
 
     # Calculate midpoints
     mids = (bin_edges[:-1] + bin_edges[1:]) / 2
-    
+
     # Calculate density
     bin_widths = np.diff(bin_edges)
     density = counts / (len(data) * bin_widths)
-    
+
     # Create DataFrame with all histogram information
     # breaks contains ALL edges (n+1 elements)
     # Other columns have n elements, so we pad with NaN to align
-    result = pd.DataFrame({
-        'breaks': bin_edges,
-        'counts': list(counts) + [np.nan],
-        'mids': list(mids) + [np.nan],
-        'density': list(density) + [np.nan]
-    })
-    
+    result = pd.DataFrame(
+        {
+            "breaks": bin_edges,
+            "counts": list(counts) + [np.nan],
+            "mids": list(mids) + [np.nan],
+            "density": list(density) + [np.nan],
+        }
+    )
+
     return result
 
 
 def factor(
     data: Union[pd.Series, list, np.ndarray],
-    labels: List[str],
+    labels: Optional[List[str]] = None,
     levels: Optional[List[Union[int, float, str]]] = None,
     ordered: bool = False,
 ) -> pd.Series:
-    """
-    Mimics R's factor() function.
+    """Mimics R's factor() function - converts data to categorical.
 
     Args:
-        data: The input data (Pandas Series, list, or array).
-        labels: The new human-readable labels.
-        levels: (Optional) The specific values in 'data' to map.
-                If None, unique values in 'data' are sorted and used.
-        ordered: (Optional) Whether the categorical data is ordinal.
+        data (pd.Series | list | np.ndarray): The input data
+        labels (List[str], optional): New human-readable labels.
+            If None, uses the data values themselves as labels. Default: None
+        levels (List, optional): Specific values/order for categories.
+            If None, uses sorted unique values from data. Default: None
+        ordered (bool, optional): Whether the categorical is ordinal. Default: False
 
     Returns:
-        pd.Series: A Series with 'category' dtype.
+        pd.Series: A Series with 'category' dtype
+
+    Example:
+        >>> # With labels (remapping)
+        >>> data = pd.Series([1, 2, 3, 1, 2])
+        >>> factor(data, labels=["low", "medium", "high"])
+        0       low
+        1    medium
+        2      high
+        3       low
+        4    medium
+
+        >>> # Without labels (use values as-is)
+        >>> data = pd.Series(['A', 'B', 'C', 'A'])
+        >>> factor(data, levels=['A', 'B', 'C', 'D'])  # D not in data but in levels
+        0    A
+        1    B
+        2    C
+        3    A
+        Categories: ['A', 'B', 'C', 'D']
     """
     # Ensure it's a Series
     if not isinstance(data, pd.Series):
@@ -211,10 +233,16 @@ def factor(
     else:
         s = data.copy()
 
-    # R Logic: If levels are missing, find sorted unique values
+    # If levels are missing, find sorted unique values
     if levels is None:
         # We drop NA values for finding levels, just like R
-        levels = sorted(s.dropna().unique())
+        levels = sorted(s.dropna().unique(), key=lambda x: (isinstance(x, str), x))
+
+    # If labels not provided, use levels as labels (no remapping)
+    if labels is None:
+        # Create categorical directly from data with specified levels
+        result = pd.Categorical(s, categories=levels, ordered=ordered)
+        return pd.Series(result, index=s.index)
 
     # Validation: R throws error if lengths differ
     if len(levels) != len(labels):
@@ -357,18 +385,18 @@ def density(
 
 def nrow(data: pd.DataFrame) -> int:
     """Get number of rows in a DataFrame - mimics R's nrow() function.
-    
+
     Args:
         data (pd.DataFrame): Input DataFrame
-        
+
     Returns:
         int: Number of rows in the DataFrame
-        
+
     Example:
         >>> df = pd.DataFrame({'a': [1, 2, 3], 'b': [4, 5, 6]})
         >>> nrow(df)
         3
-        
+
         >>> # R equivalent: nrow(diamonds)
         >>> nrow(diamonds)
         53940
@@ -383,34 +411,34 @@ def sample(
     random_state: Optional[int] = None,
 ) -> Union[pd.DataFrame, pd.Series]:
     """Random sampling - mimics R's sample() function.
-    
+
     Samples random rows from a DataFrame/Series or random integers from a range.
-    
+
     Args:
-        data (pd.DataFrame | pd.Series | int): 
+        data (pd.DataFrame | pd.Series | int):
             - DataFrame or Series: Sample rows from this data
             - int: Sample integers from range 1 to n (inclusive)
-        size (int, optional): Number of items to sample. 
+        size (int, optional): Number of items to sample.
             If None, samples all rows (equivalent to shuffling). Default: None
         replace (bool, optional): Whether to sample with replacement. Default: False
             - False: Each row/value can only be sampled once
             - True: Same row/value can be sampled multiple times
-        random_state (int, optional): Random seed for reproducibility. 
+        random_state (int, optional): Random seed for reproducibility.
             Use same value to get same results. Default: None
-        
+
     Returns:
         pd.DataFrame | pd.Series: Sampled data with reset index (0-indexed)
-        
+
     Examples:
         >>> # Sample 500 rows from DataFrame (R: diamonds[sample(nrow(diamonds), 500), ])
         >>> diam = sample(diamonds, 500)
-        
+
         >>> # Sample with reproducible results
         >>> sample(diamonds, 100, random_state=42)
-        
+
         >>> # Sample WITH replacement (can get duplicates)
         >>> sample(diamonds, 1000, replace=True)
-        
+
         >>> # Sample integers from 1 to 10 (R: sample(10, 5))
         >>> sample(10, 5)
         0    7
@@ -418,7 +446,7 @@ def sample(
         2    9
         3    1
         4    5
-        
+
     Note:
         When sampling from DataFrame, returns a new DataFrame with original column structure
         but with index reset to 0, 1, 2, ...
@@ -426,9 +454,59 @@ def sample(
     if isinstance(data, int):
         # Sample from 1 to n (R behavior: sample(n, size))
         data = pd.Series(range(1, data + 1))
-    
+
     if size is None:
         size = len(data)
-    
+
     # Use pandas sample method
-    return data.sample(n=size, replace=replace, random_state=random_state).reset_index(drop=True)
+    return data.sample(n=size, replace=replace, random_state=random_state).reset_index(
+        drop=True
+    )
+
+
+def ifelse(condition, yes, no):
+    """Conditional element selection (like R's ifelse()).
+
+    Vectorized conditional: returns 'yes' where condition is True, 'no' otherwise.
+
+    Args:
+        condition (pd.Series | np.ndarray | list): Boolean condition(s)
+        yes: Value(s) to return when condition is True
+        no: Value(s) to return when condition is False
+
+    Returns:
+        pd.Series | np.ndarray: Selected values based on condition
+
+    Example:
+        >>> x = pd.Series([1, 2, 3, 4, 5])
+        >>> ifelse(x > 3, 'high', 'low')
+        0     low
+        1     low
+        2     low
+        3    high
+        4    high
+
+        >>> # Nested ifelse for multiple conditions
+        >>> ifelse(x <= 2, 'low', ifelse(x <= 4, 'medium', 'high'))
+        0       low
+        1       low
+        2    medium
+        3    medium
+        4      high
+
+        >>> # With numeric returns
+        >>> ifelse(x > 3, x * 2, x)
+        0    1
+        1    2
+        2    3
+        3    8
+        4   10
+
+    Note:
+        This mimics R's ifelse() function for vectorized conditionals.
+        For DataFrame operations, consider using df.where() or np.where().
+    """
+    if isinstance(condition, pd.Series):
+        return pd.Series(np.where(condition, yes, no), index=condition.index)
+    else:
+        return np.where(condition, yes, no)

@@ -4,6 +4,7 @@ from kma_pas.table import (
     unique,
     table,
     prop_table,
+    addmargins,
     cbind,
     droplevels,
     pivot,
@@ -97,6 +98,49 @@ def test_table_with_na():
     assert result[2] == 1
 
 
+def test_table_two_variables():
+    """Test table with two variables (contingency table)."""
+    var1 = pd.Series(['A', 'A', 'B', 'B', 'A', 'B'])
+    var2 = pd.Series(['X', 'Y', 'X', 'Y', 'X', 'Y'])
+    result = table(var1, var2)
+    # Should return DataFrame
+    assert isinstance(result, pd.DataFrame)
+    assert result.loc['A', 'X'] == 2
+    assert result.loc['A', 'Y'] == 1
+    assert result.loc['B', 'X'] == 1
+    assert result.loc['B', 'Y'] == 2
+
+
+def test_table_two_variables_like_r():
+    """Test table(rez, barva) like R example."""
+    rez = pd.Series(['Good', 'Ideal', 'Premium', 'Good', 'Ideal', 'Premium'])
+    barva = pd.Series(['E', 'E', 'I', 'J', 'E', 'I'])
+    tab = table(rez, barva)
+    assert isinstance(tab, pd.DataFrame)
+    assert 'E' in tab.columns
+    assert 'I' in tab.columns
+    assert 'J' in tab.columns
+    assert 'Good' in tab.index
+    assert 'Ideal' in tab.index
+    assert 'Premium' in tab.index
+
+
+def test_table_single_variable_returns_series():
+    """Test that table with single variable returns Series."""
+    data = pd.Series(['a', 'b', 'a', 'c'])
+    result = table(data)
+    assert isinstance(result, pd.Series)
+    assert result['a'] == 2
+
+
+def test_table_two_variables_returns_dataframe():
+    """Test that table with two variables returns DataFrame."""
+    var1 = pd.Series([1, 1, 2, 2])
+    var2 = pd.Series(['A', 'B', 'A', 'B'])
+    result = table(var1, var2)
+    assert isinstance(result, pd.DataFrame)
+
+
 def test_prop_table_percentile():
     """Test prop_table with percentile."""
     data = pd.Series([1, 1, 2, 2, 2, 2])
@@ -127,6 +171,78 @@ def test_prop_table_single_value():
     data = pd.Series([1, 1, 1])
     result = prop_table(data, percentile=True)
     assert result[1] == 100.0
+
+
+def test_prop_table_dataframe_total():
+    """Test prop_table with DataFrame (total proportions)."""
+    df = pd.DataFrame({'A': [10, 20], 'B': [30, 40]}, index=['X', 'Y'])
+    result = prop_table(df)
+    assert isinstance(result, pd.DataFrame)
+    # Should sum to 1.0
+    assert abs(result.sum().sum() - 1.0) < 0.001
+
+
+def test_prop_table_dataframe_rows():
+    """Test prop_table with DataFrame (row proportions - margin=1)."""
+    df = pd.DataFrame({'A': [10, 20], 'B': [30, 40]}, index=['X', 'Y'])
+    result = prop_table(df, margin=1)
+    # Each row should sum to 1.0
+    assert abs(result.loc['X'].sum() - 1.0) < 0.001
+    assert abs(result.loc['Y'].sum() - 1.0) < 0.001
+
+
+def test_prop_table_dataframe_columns():
+    """Test prop_table with DataFrame (column proportions - margin=2)."""
+    df = pd.DataFrame({'A': [10, 20], 'B': [30, 40]}, index=['X', 'Y'])
+    result = prop_table(df, margin=2)
+    # Each column should sum to 1.0
+    assert abs(result['A'].sum() - 1.0) < 0.001
+    assert abs(result['B'].sum() - 1.0) < 0.001
+
+
+def test_prop_table_like_r():
+    """Test prop_table(tab, 1) and prop_table(tab, 2) like R."""
+    # Create contingency table
+    var1 = pd.Series(['A', 'A', 'B', 'B'])
+    var2 = pd.Series(['X', 'Y', 'X', 'Y'])
+    tab = pd.crosstab(var1, var2)
+    
+    # Row proportions (R: prop.table(tab, 1))
+    row_prop = prop_table(tab, margin=1)
+    assert abs(row_prop.loc['A'].sum() - 1.0) < 0.001
+    
+    # Column proportions (R: prop.table(tab, 2))
+    col_prop = prop_table(tab, margin=2)
+    assert abs(col_prop['X'].sum() - 1.0) < 0.001
+
+
+def test_addmargins_basic():
+    """Test addmargins with basic DataFrame."""
+    df = pd.DataFrame({'A': [10, 20], 'B': [30, 40]}, index=['X', 'Y'])
+    result = addmargins(df)
+    # Should have Sum row and column
+    assert 'Sum' in result.index
+    assert 'Sum' in result.columns
+    # Check totals
+    assert result.loc['X', 'Sum'] == 40  # 10 + 30
+    assert result.loc['Sum', 'A'] == 30  # 10 + 20
+    assert result.loc['Sum', 'Sum'] == 100  # Grand total
+
+
+def test_addmargins_with_proportions():
+    """Test addmargins with proportion table."""
+    df = pd.DataFrame({'A': [0.1, 0.2], 'B': [0.3, 0.4]}, index=['X', 'Y'])
+    result = addmargins(df)
+    # Sum row and column should be added
+    assert abs(result.loc['Sum', 'Sum'] - 1.0) < 0.001  # Should sum to 1.0
+
+
+def test_addmargins_custom_name():
+    """Test addmargins with custom margin name."""
+    df = pd.DataFrame({'A': [10, 20]}, index=['X', 'Y'])
+    result = addmargins(df, margins_name="Total")
+    assert 'Total' in result.index
+    assert 'Total' in result.columns
 
 
 def test_cbind_basic():

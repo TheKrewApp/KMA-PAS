@@ -571,6 +571,7 @@ def plot_scatter(
     color: str | List[str] = "blue",
     x: List[int] | pd.Series | None = None,
     title: str = "",
+    size: Union[int, List[int], pd.Series, None] = None,
 ):
     """Create a scatter plot showing the relationship between two variables.
 
@@ -579,21 +580,28 @@ def plot_scatter(
         values (pd.Series | pd.DataFrame | Sequence):
             - If x parameter provided: y-values for the scatter points
             - pd.DataFrame with 2 columns: First column = x, second column = y
+            - pd.DataFrame (crosstab): Index = x, columns = y, values = frequencies/sizes
             - pd.Series: y-values, uses indices as x-values
         xlabel (str, optional): Label for the x-axis. If empty, preserves existing label. Default: ""
         ylabel (str, optional): Label for the y-axis. If empty, preserves existing label. Default: ""
         color (str | List[str], optional): Marker color. Default: "blue"
         x (pd.Series | List, optional): X-values for the scatter points. If None, derives from values. Default: None
         title (str, optional): Title of the plot. If empty, preserves existing title. Default: ""
+        size (int | List | pd.Series, optional): Marker sizes. If None, uses default size. Default: None
 
     Returns:
         None: Modifies the axes object in place. Preserves existing labels if not explicitly provided.
 
     Example:
+        >>> # Simple scatter
         >>> fig, ax = plt.subplots()
         >>> x = pd.Series([1, 2, 3, 4, 5])
         >>> y = pd.Series([2.1, 3.9, 6.2, 7.8, 10.1])
-        >>> plot_scatter(ax, y, x=x, title="Correlation Plot", xlabel="X", ylabel="Y")
+        >>> plot_scatter(ax, y, x=x, title="Correlation Plot")
+        
+        >>> # From crosstab (frequency table)
+        >>> t = crosstab(depth, table)
+        >>> plot_scatter(ax, t)  # Plots depth vs table with size = frequency
     """
     # Save current labels to preserve them if not explicitly provided
     current_title = ax.get_title()
@@ -605,19 +613,48 @@ def plot_scatter(
         # Old style: x and y provided separately (values is actually y)
         clean_x = clean_series(x)
         clean_y = clean_series(values)
-    elif isinstance(values, pd.DataFrame) and len(values.columns) >= 2:
-        # DataFrame with x in first column, y in second
-        clean_x = clean_series(values.iloc[:, 0])
-        clean_y = clean_series(values.iloc[:, 1])
+        sizes = size if size is not None else 50
+    elif isinstance(values, pd.DataFrame):
+        # Check if it's a crosstab (multi-column with numeric index/columns)
+        if len(values.columns) > 2:
+            # Likely a crosstab - unstack to create scatter points
+            # Index = x values, Columns = y values, Cell values = frequencies/sizes
+            x_vals = []
+            y_vals = []
+            size_vals = []
+            
+            for idx in values.index:
+                for col in values.columns:
+                    freq = values.loc[idx, col]
+                    if pd.notna(freq) and freq > 0:  # Only plot non-zero frequencies
+                        x_vals.append(idx)
+                        y_vals.append(col)
+                        size_vals.append(freq)
+            
+            clean_x = pd.Series(x_vals)
+            clean_y = pd.Series(y_vals)
+            # Scale sizes for better visualization (frequency * scaling factor)
+            sizes = [s * 10 for s in size_vals] if size_vals else 50
+            
+            # Set default labels from DataFrame if not provided
+            if not xlabel and hasattr(values.index, 'name') and values.index.name:
+                xlabel = values.index.name
+            if not ylabel and hasattr(values.columns, 'name') and values.columns.name:
+                ylabel = values.columns.name
+        else:
+            # DataFrame with 2 columns: use as x and y
+            clean_x = clean_series(values.iloc[:, 0])
+            clean_y = clean_series(values.iloc[:, 1])
+            sizes = size if size is not None else 50
     else:
         # Single series: use index as x
         clean_y = clean_series(values)
         clean_x = pd.Series(range(len(clean_y)))
+        sizes = size if size is not None else 50
 
-    # Use pandas plot method
+    # Use matplotlib scatter directly for more control
     plot_color = color if isinstance(color, str) else (color[0] if color else "blue")
-    df = pd.DataFrame({"x": clean_x, "y": clean_y})
-    df.plot(kind="scatter", x="x", y="y", ax=ax, color=plot_color, legend=False)
+    ax.scatter(clean_x, clean_y, s=sizes, c=plot_color, alpha=0.6, edgecolors='black', linewidth=0.5)
     
     # Set labels only if explicitly provided, otherwise restore previous
     ax.set_title(title if title else current_title)

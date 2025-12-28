@@ -158,6 +158,33 @@ def test_plot_scatter_custom_color():
     plt.close(fig)
 
 
+def test_plot_scatter_crosstab():
+    """Test plot_scatter with crosstab/contingency table."""
+    fig, ax = plt.subplots(1, 1)
+    # Create a simple crosstab-like DataFrame
+    crosstab_data = pd.DataFrame({
+        10: [5, 0, 3],
+        20: [0, 8, 2],
+        30: [4, 1, 0]
+    }, index=[1.0, 2.0, 3.0])
+    crosstab_data.index.name = 'depth'
+    crosstab_data.columns.name = 'table'
+    
+    plot_scatter(ax, crosstab_data, title="Depth vs Table")
+    assert ax.get_title() == "Depth vs Table"
+    plt.close(fig)
+
+
+def test_plot_scatter_with_size():
+    """Test plot_scatter with custom sizes."""
+    fig, ax = plt.subplots(1, 1)
+    x = pd.Series([1, 2, 3])
+    y = pd.Series([3, 2, 1])
+    sizes = [50, 100, 150]
+    plot_scatter(ax, y, x=x, size=sizes)
+    plt.close(fig)
+
+
 def test_plot_box_basic():
     """Test plot_box with basic data."""
     fig, ax = plt.subplots(1, 1)

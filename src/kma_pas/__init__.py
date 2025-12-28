@@ -20,6 +20,7 @@ from .utilities import (
     poly_data,
     nrow,
     sample,
+    ifelse,
 )
 from .math import (
     log,
@@ -51,6 +52,17 @@ from .descriptive import (
     coef_var,
     scale,
     modus,
+    cov,
+    cor,
 )
-from .table import unique, table, prop_table, cbind, droplevels, pivot, tapply
+from .table import (
+    unique,
+    table,
+    prop_table,
+    addmargins,
+    cbind,
+    droplevels,
+    pivot,
+    tapply,
+)
 from .internal import clean_series
