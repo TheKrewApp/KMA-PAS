@@ -23,6 +23,8 @@
   * [sum\_shape](#kma_pas.descriptive.sum_shape)
   * [cov](#kma_pas.descriptive.cov)
   * [cor](#kma_pas.descriptive.cor)
+  * [trimmed\_mean](#kma_pas.descriptive.trimmed_mean)
+  * [bowley](#kma_pas.descriptive.bowley)
 
 <a id="kma_pas.descriptive"></a>
 
@@ -129,11 +131,13 @@ Return the mean value from the Series, optionally trimmed.
 
 **Example**:
 
-  >>> data = pd.Series([1, 2, 3, 4, 5, 100])  # 100 is outlier
-  >>> mean(data)  # Regular mean
-  19.166666666666668
-  >>> mean(data, trim=0.1)  # Trim 10% from each end
-  3.5
+    ```py
+    data = pd.Series([1, 2, 3, 4, 5, 100])  # 100 is outlier
+    mean(data)  # Regular mean
+    # 19.166666666666668
+    mean(data, trim=0.1)  # Trim 10% from each end
+    # 3.5
+    ```
   
 
 **Notes**:
@@ -357,15 +361,19 @@ Calculate covariance between two variables (like R's cov()).
 
 **Example**:
 
-  >>> x = pd.Series([1, 2, 3, 4, 5])
-  >>> y = pd.Series([2, 4, 5, 4, 5])
-  >>> cov(x, y)
-  1.5
+    ```py
+    x = pd.Series([1, 2, 3, 4, 5])
+    y = pd.Series([2, 4, 5, 4, 5])
+    cov(x, y)
+    # 1.5
+    ```
   
-  >>> # With missing values
-  >>> x = pd.Series([1, 2, np.nan, 4, 5])
-  >>> y = pd.Series([2, 4, 5, 4, 5])
-  >>> cov(x, y, use="complete.obs")  # Removes NA pairs
+    ```py
+    # With missing values
+    x = pd.Series([1, 2, np.nan, 4, 5])
+    y = pd.Series([2, 4, 5, 4, 5])
+    cov(x, y, use="complete.obs")  # Removes NA pairs
+    ```
 
 <a id="kma_pas.descriptive.cor"></a>
 
@@ -401,19 +409,92 @@ Calculate correlation between two variables (like R's cor()).
 
 **Example**:
 
-  >>> x = pd.Series([1, 2, 3, 4, 5])
-  >>> y = pd.Series([2, 4, 6, 8, 10])
-  >>> cor(x, y)
-  1.0  # Perfect positive correlation
+    ```py
+    x = pd.Series([1, 2, 3, 4, 5])
+    y = pd.Series([2, 4, 6, 8, 10])
+    cor(x, y)
+    # 1.0  # Perfect positive correlation
+    ```
   
-  >>> # With missing values
-  >>> x = pd.Series([1, 2, np.nan, 4, 5])
-  >>> y = pd.Series([2, 4, 5, 4, 5])
-  >>> cor(x, y, use="complete.obs")
+    ```py
+    # With missing values
+    x = pd.Series([1, 2, np.nan, 4, 5])
+    y = pd.Series([2, 4, 5, 4, 5])
+    cor(x, y, use="complete.obs")
+    ```
   
 
 **Notes**:
 
   Pearson correlation measures linear relationship.
   Spearman/Kendall measure monotonic relationship.
+
+<a id="kma_pas.descriptive.trimmed_mean"></a>
+
+#### trimmed\_mean
+
+```python
+def trimmed_mean(data: pd.Series, trim: float = 0.0) -> float
+```
+
+Calculate the trimmed mean of the Series.
+
+**Arguments**:
+
+- `data` - Input Series
+- `trim` - Fraction (0 to 0.5) of observations to be trimmed from each end
+  before the mean is computed. trim=0.1 removes 10% from each end.
+  
+
+**Returns**:
+
+  Trimmed mean value
+  
+
+**Example**:
+
+    ```py
+    s = pd.Series([1, 2, 3, 4, 5, 100])
+    trimmed_mean(s, trim=0.1)  # Removes lowest and highest 10%
+    ```
+
+<a id="kma_pas.descriptive.bowley"></a>
+
+#### bowley
+
+```python
+def bowley(data: pd.Series, alpha: float = 0.25) -> float
+```
+
+Calculate Bowley's quantile skewness measure based on the interquartile range.
+
+This is a robust measure of skewness that uses quantiles instead of moments,
+making it less sensitive to outliers than the classical skewness measure.
+
+**Arguments**:
+
+- `data` - Input Series
+- `alpha` - Lower quantile of the range to be regarded (default 0.25 for quartiles)
+  The function uses quantiles at alpha, 0.5, and (1-alpha)
+  
+
+**Returns**:
+
+  Bowley's quantile skewness coefficient
+  - Value near 0 indicates symmetry
+  - Positive value indicates right skewness
+  - Negative value indicates left skewness
+  
+  Formula:
+  (Q3 + Q1 - 2*Q2) / (Q3 - Q1)
+  where Q1, Q2, Q3 are quantiles at alpha, 0.5, and (1-alpha)
+  
+
+**Example**:
+
+    ```py
+    s = pd.Series([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+    bowley(s)  # Should be close to 0 for symmetric data
+    bowley(s, alpha=0.125)  # Use octiles instead of quartiles
+    ```
 

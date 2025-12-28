@@ -13,6 +13,9 @@ from .graphs import (
     setup_plots,
     show_plots,
     plot_poly,
+    plot_qq,
+    plot_pmf,
+    plot_cdf,
 )
 from .utilities import (
     hist,
@@ -31,6 +34,22 @@ from .distributions import (
     dunif,
     punif,
     runif,
+    dbinom,
+    pbinom,
+    qbinom,
+    rbinom,
+    dpois,
+    ppois,
+    qpois,
+    rpois,
+    dgeom,
+    pgeom,
+    qgeom,
+    rgeom,
+    dhyper,
+    phyper,
+    qhyper,
+    rhyper,
 )
 from .math import (
     log,
@@ -64,6 +83,14 @@ from .descriptive import (
     modus,
     cov,
     cor,
+)
+from .testing import (
+    shapiro_test,
+    lillie_test,
+    anderson_test,
+    t_test,
+    var_test,
+    ks_test,
 )
 from .table import (
     unique,

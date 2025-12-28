@@ -11,6 +11,25 @@ Functions for common distributions:
 - pnorm: Normal distribution cumulative probability
 - qnorm: Normal distribution quantiles
 - rnorm: Random normal variates
+- dunif: Uniform distribution density
+- punif: Uniform distribution cumulative probability
+- runif: Random uniform variates
+- dbinom: Binomial distribution probability mass function
+- pbinom: Binomial distribution cumulative probability
+- qbinom: Binomial distribution quantiles
+- rbinom: Random binomial variates
+- dpois: Poisson distribution probability mass function
+- ppois: Poisson distribution cumulative probability
+- qpois: Poisson distribution quantiles
+- rpois: Random Poisson variates
+- dgeom: Geometric distribution probability mass function
+- pgeom: Geometric distribution cumulative probability
+- qgeom: Geometric distribution quantiles
+- rgeom: Random geometric variates
+- dhyper: Hypergeometric distribution probability mass function
+- phyper: Hypergeometric distribution cumulative probability
+- qhyper: Hypergeometric distribution quantiles
+- rhyper: Random hypergeometric variates
 """
 
 
@@ -30,18 +49,24 @@ def dnorm(
         float | np.ndarray: Density value(s) at x
 
     Example:
-        >>> # Single value
-        >>> dnorm(0)  # Density at mean
-        0.3989422804014327
+        ```py
+        # Single value
+        dnorm(0)  # Density at mean
+        # 0.3989422804014327
+        ```
 
-        >>> # Array of values
-        >>> x = np.array([0, 1, 2])
-        >>> dnorm(x, mean=0, sd=1)
+        ```py
+        # Array of values
+        x = np.array([0, 1, 2])
+        dnorm(x, mean=0, sd=1)
+        ```
 
-        >>> # For plotting
-        >>> x = seq(-3, 3, by=0.1)
-        >>> y = dnorm(x, mean=0, sd=1)
-        >>> plot_line(ax, y, x=x)
+        ```py
+        # For plotting
+        x = seq(-3, 3, by=0.1)
+        y = dnorm(x, mean=0, sd=1)
+        plot_line(ax, y, x=x)
+        ```
 
     Note:
         This is the probability density, not probability!
@@ -70,15 +95,21 @@ def pnorm(
         float | np.ndarray: Probability value(s)
 
     Example:
-        >>> # Probability of value <= 0 in standard normal
-        >>> pnorm(0)
-        0.5
+        ```py
+        # Probability of value <= 0 in standard normal
+        pnorm(0)
+        # 0.5
+        ```
 
-        >>> # Probability of value <= 1.96 in standard normal
-        >>> pnorm(1.96)  # ~0.975 (95% confidence)
+        ```py
+        # Probability of value <= 1.96 in standard normal
+        pnorm(1.96)  # ~0.975 (95% confidence)
+        ```
 
-        >>> # Upper tail probability
-        >>> pnorm(1.96, lower_tail=False)  # P(X > 1.96) = 0.025
+        ```py
+        # Upper tail probability
+        pnorm(1.96, lower_tail=False)  # P(X > 1.96) = 0.025
+        ```
     """
     if lower_tail:
         return stats.norm.cdf(q, loc=mean, scale=sd)
@@ -106,17 +137,23 @@ def qnorm(
         float | np.ndarray: Quantile value(s)
 
     Example:
-        >>> # 50th percentile (median) of standard normal
-        >>> qnorm(0.5)
-        0.0
+        ```py
+        # 50th percentile (median) of standard normal
+        qnorm(0.5)
+        # 0.0
+        ```
 
-        >>> # 97.5th percentile (for 95% confidence interval)
-        >>> qnorm(0.975)
-        1.959963984540054
+        ```py
+        # 97.5th percentile (for 95% confidence interval)
+        qnorm(0.975)
+        # 1.959963984540054
+        ```
 
-        >>> # Multiple quantiles
-        >>> qnorm([0.025, 0.5, 0.975])
-        array([-1.96,  0.  ,  1.96])
+        ```py
+        # Multiple quantiles
+        qnorm([0.025, 0.5, 0.975])
+        # array([-1.96,  0.  ,  1.96])
+        ```
     """
     if lower_tail:
         return stats.norm.ppf(p, loc=mean, scale=sd)
@@ -136,11 +173,15 @@ def rnorm(n: int, mean: float = 0, sd: float = 1) -> np.ndarray:
         np.ndarray: Array of n random values from normal distribution
 
     Example:
-        >>> # Generate 10 random values from standard normal
-        >>> rnorm(10)
+        ```py
+        # Generate 10 random values from standard normal
+        rnorm(10)
+        ```
 
-        >>> # Generate 100 values from N(5, 2)
-        >>> rnorm(100, mean=5, sd=2)
+        ```py
+        # Generate 100 values from N(5, 2)
+        rnorm(100, mean=5, sd=2)
+        ```
 
     Note:
         Use np.random.seed() to set seed for reproducibility.
@@ -199,3 +240,436 @@ def runif(n: int, min: float = 0, max: float = 1) -> np.ndarray:
         np.ndarray: Array of n random values from uniform distribution
     """
     return stats.uniform.rvs(loc=min, scale=max - min, size=n)
+
+
+# Binomial distribution
+def dbinom(
+    x: Union[int, np.ndarray, pd.Series], size: int, prob: float
+) -> Union[float, np.ndarray]:
+    """Calculate binomial distribution probability mass function (like R's dbinom()).
+
+    Args:
+        x (int | np.ndarray | pd.Series): Number of successes
+        size (int): Number of trials
+        prob (float): Probability of success (0 to 1)
+
+    Returns:
+        float | np.ndarray: Probability mass at x
+
+    Example:
+        ```py
+        # P(X = 3) for 10 coin flips
+        dbinom(3, 10, 0.5)
+        ```
+
+        ```py
+        # Probabilities for 0 to 5 successes
+        dbinom(np.arange(0, 6), 10, 0.5)
+        ```
+
+    R equivalent:
+        dbinom(0:5, 10, 0.5)
+    """
+    return stats.binom.pmf(x, n=size, p=prob)
+
+
+def pbinom(
+    q: Union[int, np.ndarray, pd.Series],
+    size: int,
+    prob: float,
+    lower_tail: bool = True,
+) -> Union[float, np.ndarray]:
+    """Calculate binomial distribution cumulative probability (like R's pbinom()).
+
+    Args:
+        q (int | np.ndarray | pd.Series): Quantile (number of successes)
+        size (int): Number of trials
+        prob (float): Probability of success
+        lower_tail (bool, optional): If True, P(X <= q), else P(X > q). Default: True
+
+    Returns:
+        float | np.ndarray: Cumulative probability
+
+    Example:
+        ```py
+        # P(X <= 3) for 10 coin flips
+        pbinom(3, 10, 0.5)
+        ```
+
+        ```py
+        # P(X > 3)
+        pbinom(3, 10, 0.5, lower_tail=False)
+        ```
+
+    R equivalent:
+        pbinom(3, 10, 0.5)
+    """
+    if lower_tail:
+        return stats.binom.cdf(q, n=size, p=prob)
+    else:
+        return stats.binom.sf(q, n=size, p=prob)
+
+
+def qbinom(
+    p: Union[float, np.ndarray, pd.Series],
+    size: int,
+    prob: float,
+    lower_tail: bool = True,
+) -> Union[int, np.ndarray]:
+    """Calculate binomial distribution quantiles (like R's qbinom()).
+
+    Args:
+        p (float | np.ndarray | pd.Series): Probability (0 to 1)
+        size (int): Number of trials
+        prob (float): Probability of success
+        lower_tail (bool, optional): If True, returns q where P(X <= q) = p. Default: True
+
+    Returns:
+        int | np.ndarray: Quantile value(s)
+
+    Example:
+        ```py
+        # How many successes for 50th percentile?
+        qbinom(0.5, 10, 0.5)
+        ```
+    """
+    if lower_tail:
+        return stats.binom.ppf(p, n=size, p=prob)
+    else:
+        return stats.binom.isf(p, n=size, p=prob)
+
+
+def rbinom(n: int, size: int, prob: float) -> np.ndarray:
+    """Generate random binomial variates (like R's rbinom()).
+
+    Args:
+        n (int): Number of observations to generate
+        size (int): Number of trials for each observation
+        prob (float): Probability of success
+
+    Returns:
+        np.ndarray: Array of n random values
+
+    Example:
+        ```py
+        # Simulate 100 sets of 10 coin flips
+        rbinom(100, 10, 0.5)
+        ```
+    """
+    return stats.binom.rvs(n=size, p=prob, size=n)
+
+
+# Poisson distribution
+def dpois(
+    x: Union[int, np.ndarray, pd.Series], lambda_: float
+) -> Union[float, np.ndarray]:
+    """Calculate Poisson distribution probability mass function (like R's dpois()).
+
+    Args:
+        x (int | np.ndarray | pd.Series): Number of events
+        lambda_ (float): Average rate (mean) of events
+
+    Returns:
+        float | np.ndarray: Probability mass at x
+
+    Example:
+        ```py
+        # P(X = 3) when average is 5 events
+        dpois(3, 5)
+        ```
+
+        ```py
+        # Probabilities for 0 to 15 events
+        dpois(np.arange(0, 16), 5)
+        ```
+
+    R equivalent:
+        dpois(0:15, 5)
+    """
+    return stats.poisson.pmf(x, mu=lambda_)
+
+
+def ppois(
+    q: Union[int, np.ndarray, pd.Series], lambda_: float, lower_tail: bool = True
+) -> Union[float, np.ndarray]:
+    """Calculate Poisson distribution cumulative probability (like R's ppois()).
+
+    Args:
+        q (int | np.ndarray | pd.Series): Quantile
+        lambda_ (float): Average rate of events
+        lower_tail (bool, optional): If True, P(X <= q). Default: True
+
+    Returns:
+        float | np.ndarray: Cumulative probability
+
+    Example:
+        ```py
+        # P(X <= 5) when average is 5
+        ppois(5, 5)
+        ```
+
+        ```py
+        # Cumulative probabilities for 0 to 15
+        ppois(np.arange(0, 16), 5)
+        ```
+
+    R equivalent:
+        ppois(0:15, 5)
+    """
+    if lower_tail:
+        return stats.poisson.cdf(q, mu=lambda_)
+    else:
+        return stats.poisson.sf(q, mu=lambda_)
+
+
+def qpois(
+    p: Union[float, np.ndarray, pd.Series], lambda_: float, lower_tail: bool = True
+) -> Union[int, np.ndarray]:
+    """Calculate Poisson distribution quantiles (like R's qpois()).
+
+    Args:
+        p (float | np.ndarray | pd.Series): Probability
+        lambda_ (float): Average rate of events
+        lower_tail (bool, optional): If True, returns q where P(X <= q) = p. Default: True
+
+    Returns:
+        int | np.ndarray: Quantile value(s)
+    """
+    if lower_tail:
+        return stats.poisson.ppf(p, mu=lambda_)
+    else:
+        return stats.poisson.isf(p, mu=lambda_)
+
+
+def rpois(n: int, lambda_: float) -> np.ndarray:
+    """Generate random Poisson variates (like R's rpois()).
+
+    Args:
+        n (int): Number of observations to generate
+        lambda_ (float): Average rate of events
+
+    Returns:
+        np.ndarray: Array of n random values
+
+    Example:
+        ```py
+        # Simulate 100 observations with mean 5
+        rpois(100, 5)
+        ```
+    """
+    return stats.poisson.rvs(mu=lambda_, size=n)
+
+
+# Geometric distribution
+def dgeom(
+    x: Union[int, np.ndarray, pd.Series], prob: float
+) -> Union[float, np.ndarray]:
+    """Calculate geometric distribution probability mass function (like R's dgeom()).
+
+    Number of failures before first success.
+
+    Args:
+        x (int | np.ndarray | pd.Series): Number of failures
+        prob (float): Probability of success
+
+    Returns:
+        float | np.ndarray: Probability mass at x
+
+    Example:
+        ```py
+        # P(X = 5) - probability of 5 failures before first success
+        dgeom(5, 1/6)  # Rolling a die
+        ```
+
+        ```py
+        # Probabilities for 0 to 20 failures
+        dgeom(np.arange(0, 21), 1/6)
+        ```
+
+    R equivalent:
+        dgeom(0:20, 1/6)
+    """
+    return stats.geom.pmf(x + 1, p=prob)  # R uses failures, scipy uses trials
+
+
+def pgeom(
+    q: Union[int, np.ndarray, pd.Series], prob: float, lower_tail: bool = True
+) -> Union[float, np.ndarray]:
+    """Calculate geometric distribution cumulative probability (like R's pgeom()).
+
+    Args:
+        q (int | np.ndarray | pd.Series): Number of failures
+        prob (float): Probability of success
+        lower_tail (bool, optional): If True, P(X <= q). Default: True
+
+    Returns:
+        float | np.ndarray: Cumulative probability
+
+    Example:
+        ```py
+        # P(X <= 5) - probability of at most 5 failures
+        pgeom(5, 1/6)
+        ```
+
+        ```py
+        # Cumulative probabilities
+        pgeom(np.arange(0, 21), 1/6)
+        ```
+
+    R equivalent:
+        pgeom(0:20, 1/6)
+    """
+    if lower_tail:
+        return stats.geom.cdf(q + 1, p=prob)
+    else:
+        return stats.geom.sf(q + 1, p=prob)
+
+
+def qgeom(
+    p: Union[float, np.ndarray, pd.Series], prob: float, lower_tail: bool = True
+) -> Union[int, np.ndarray]:
+    """Calculate geometric distribution quantiles (like R's qgeom()).
+
+    Args:
+        p (float | np.ndarray | pd.Series): Probability
+        prob (float): Probability of success
+        lower_tail (bool, optional): If True, returns q where P(X <= q) = p. Default: True
+
+    Returns:
+        int | np.ndarray: Quantile value(s)
+    """
+    if lower_tail:
+        result = stats.geom.ppf(p, p=prob)
+    else:
+        result = stats.geom.isf(p, p=prob)
+    return result - 1  # Convert from trials to failures
+
+
+def rgeom(n: int, prob: float) -> np.ndarray:
+    """Generate random geometric variates (like R's rgeom()).
+
+    Args:
+        n (int): Number of observations to generate
+        prob (float): Probability of success
+
+    Returns:
+        np.ndarray: Array of n random values (number of failures)
+
+    Example:
+        ```py
+        # Simulate 100 rolls of a die until getting a 6
+        rgeom(100, 1/6)
+        ```
+    """
+    return stats.geom.rvs(p=prob, size=n) - 1
+
+
+# Hypergeometric distribution
+def dhyper(
+    x: Union[int, np.ndarray, pd.Series], m: int, n: int, k: int
+) -> Union[float, np.ndarray]:
+    """Calculate hypergeometric distribution probability mass function (like R's dhyper()).
+
+    Sampling without replacement from finite population.
+
+    Args:
+        x (int | np.ndarray | pd.Series): Number of success draws
+        m (int): Number of success states in population
+        n (int): Number of failure states in population
+        k (int): Number of draws (sample size)
+
+    Returns:
+        float | np.ndarray: Probability mass at x
+
+    Example:
+        ```py
+        # Deck of cards: 10 hearts, 15 other red cards
+        # Draw 18 cards, what's P(X hearts)?
+        dhyper(np.arange(0, 12), 10, 15, 18)
+        ```
+
+    R equivalent:
+        dhyper(0:11, 10, 15, 18)
+    """
+    return stats.hypergeom.pmf(x, M=m + n, n=m, N=k)
+
+
+def phyper(
+    q: Union[int, np.ndarray, pd.Series],
+    m: int,
+    n: int,
+    k: int,
+    lower_tail: bool = True,
+) -> Union[float, np.ndarray]:
+    """Calculate hypergeometric distribution cumulative probability (like R's phyper()).
+
+    Args:
+        q (int | np.ndarray | pd.Series): Quantile (number of successes)
+        m (int): Number of success states in population
+        n (int): Number of failure states in population
+        k (int): Number of draws
+        lower_tail (bool, optional): If True, P(X <= q). Default: True
+
+    Returns:
+        float | np.ndarray: Cumulative probability
+
+    Example:
+        ```py
+        # P(X <= i) for i in 0:11
+        i = np.arange(0, 12)
+        phyper(i, 10, 15, 18)
+        ```
+
+    R equivalent:
+        phyper(0:11, 10, 15, 18)
+    """
+    if lower_tail:
+        return stats.hypergeom.cdf(q, M=m + n, n=m, N=k)
+    else:
+        return stats.hypergeom.sf(q, M=m + n, n=m, N=k)
+
+
+def qhyper(
+    p: Union[float, np.ndarray, pd.Series],
+    m: int,
+    n: int,
+    k: int,
+    lower_tail: bool = True,
+) -> Union[int, np.ndarray]:
+    """Calculate hypergeometric distribution quantiles (like R's qhyper()).
+
+    Args:
+        p (float | np.ndarray | pd.Series): Probability
+        m (int): Number of success states in population
+        n (int): Number of failure states in population
+        k (int): Number of draws
+        lower_tail (bool, optional): If True, returns q where P(X <= q) = p. Default: True
+
+    Returns:
+        int | np.ndarray: Quantile value(s)
+    """
+    if lower_tail:
+        return stats.hypergeom.ppf(p, M=m + n, n=m, N=k)
+    else:
+        return stats.hypergeom.isf(p, M=m + n, n=m, N=k)
+
+
+def rhyper(nn: int, m: int, n: int, k: int) -> np.ndarray:
+    """Generate random hypergeometric variates (like R's rhyper()).
+
+    Args:
+        nn (int): Number of observations to generate
+        m (int): Number of success states in population
+        n (int): Number of failure states in population
+        k (int): Number of draws
+
+    Returns:
+        np.ndarray: Array of nn random values
+
+    Example:
+        ```py
+        # Simulate 100 draws
+        rhyper(100, 10, 15, 18)
+        ```
+    """
+    return stats.hypergeom.rvs(M=m + n, n=m, N=k, size=nn)

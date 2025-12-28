@@ -21,6 +21,8 @@ functions:
 - plot_distribution: Create a distribution plot.
 - plot_poly: Create a frequency polygon.
 - plot_qq: Create a Q-Q plot for normality testing.
+- plot_pmf: Plot probability mass function for discrete distributions.
+- plot_cdf: Plot cumulative distribution function for discrete distributions.
 """ 
 
 
@@ -137,14 +139,18 @@ def setup_plots(
                 - 2D array of Axes if nrows>1 and ncols>1
 
     Example:
-        >>> # Single plot
-        >>> fig, ax = setup_plots()
-        >>> plot_bar(ax, values, labels=labels)
+        ```py
+        # Single plot
+        fig, ax = setup_plots()
+        plot_bar(ax, values, labels=labels)
+        ```
         
-        >>> # Multiple plots in grid
-        >>> fig, axes = setup_plots(nrows=2, ncols=2, figsize=(12, 10))
-        >>> plot_hist(axes[0, 0], data1)
-        >>> plot_scatter(axes[0, 1], data2)
+        ```py
+        # Multiple plots in grid
+        fig, axes = setup_plots(nrows=2, ncols=2, figsize=(12, 10))
+        plot_hist(axes[0, 0], data1)
+        plot_scatter(axes[0, 1], data2)
+        ```
     """
     fig, axes = plt.subplots(nrows, ncols, figsize=figsize)
     if maximize:
@@ -179,9 +185,11 @@ def show_plots():
         None
 
     Example:
-        >>> fig, ax = setup_plots()
-        >>> plot_hist(ax, data)
-        >>> show_plots()  # Opens plot window
+        ```py
+        fig, ax = setup_plots()
+        plot_hist(ax, data)
+        show_plots()  # Opens plot window
+        ```
     """
     plt.show()
 
@@ -233,14 +241,18 @@ def plot_bar(
         None: Modifies the axes object in place
 
     Example:
-        >>> fig, ax = plt.subplots()
-        >>> values = pd.Series([10, 20, 15, 25])
-        >>> labels = ['A', 'B', 'C', 'D']
-        >>> plot_bar(ax, values, labels=labels, title="Sales by Category", color="skyblue")
+        ```py
+        fig, ax = plt.subplots()
+        values = pd.Series([10, 20, 15, 25])
+        labels = ['A', 'B', 'C', 'D']
+        plot_bar(ax, values, labels=labels, title="Sales by Category", color="skyblue")
+        ```
         
-        >>> # Grouped bars with DataFrame
-        >>> df = pd.DataFrame({'Q1': [10, 20], 'Q2': [15, 25]}, index=['Product A', 'Product B'])
-        >>> plot_bar(ax, df, title="Quarterly Sales")
+        ```py
+        # Grouped bars with DataFrame
+        df = pd.DataFrame({'Q1': [10, 20], 'Q2': [15, 25]}, index=['Product A', 'Product B'])
+        plot_bar(ax, df, title="Quarterly Sales")
+        ```
     """
     # Handle DataFrame for multiple series (grouped or stacked bars)
     if isinstance(values, pd.DataFrame):
@@ -358,10 +370,12 @@ def plot_pie(
         None: Modifies the axes object in place
 
     Example:
-        >>> fig, ax = plt.subplots()
-        >>> values = pd.Series([30, 50, 20])
-        >>> labels = ['Category A', 'Category B', 'Category C']
-        >>> plot_pie(ax, values, labels=labels, title="Market Share", show_values=True)
+        ```py
+        fig, ax = plt.subplots()
+        values = pd.Series([30, 50, 20])
+        labels = ['Category A', 'Category B', 'Category C']
+        plot_pie(ax, values, labels=labels, title="Market Share", show_values=True)
+        ```
     """
     clean_values = clean_series(values)
     # Convert labels to strings and handle NA values
@@ -443,15 +457,19 @@ def plot_hist(
         None: Modifies the axes object in place
 
     Example:
-        >>> fig, ax = plt.subplots()
-        >>> data = pd.Series([1, 2, 2, 3, 3, 3, 4, 4, 5])
-        >>> plot_hist(ax, data, breaks=5, title="Data Distribution", xlabel="Value")
+        ```py
+        fig, ax = plt.subplots()
+        data = pd.Series([1, 2, 2, 3, 3, 3, 4, 4, 5])
+        plot_hist(ax, data, breaks=5, title="Data Distribution", xlabel="Value")
+        ```
         
-        >>> # With density for overlaying normal curve
-        >>> plot_hist(ax, data, density=True)
-        >>> x = seq(min(data), max(data), by=0.1)
-        >>> y = dnorm(x, mean(data), sd(data))
-        >>> plot_line(ax, y, x=x, color='red')
+        ```py
+        # With density for overlaying normal curve
+        plot_hist(ax, data, density=True)
+        x = seq(min(data), max(data), by=0.1)
+        y = dnorm(x, mean(data), sd(data))
+        plot_line(ax, y, x=x, color='red')
+        ```
     """
     if values is None:
         raise ValueError("Values must be provided for histogram plotting")
@@ -553,13 +571,17 @@ def plot_line(
         None: Modifies the axes object in place. Preserves existing labels if not explicitly provided.
 
     Example:
-        >>> fig, ax = plt.subplots()
-        >>> x = pd.Series([1, 2, 3, 4, 5])
-        >>> y = pd.Series([2, 4, 6, 8, 10])
-        >>> plot_line(ax, y, x=x, title="Linear Growth", xlabel="Time", ylabel="Value")
+        ```py
+        fig, ax = plt.subplots()
+        x = pd.Series([1, 2, 3, 4, 5])
+        y = pd.Series([2, 4, 6, 8, 10])
+        plot_line(ax, y, x=x, title="Linear Growth", xlabel="Time", ylabel="Value")
+        ```
         
-        >>> # Overlay on existing plot without changing labels
-        >>> plot_line(ax, y2, x=x, color="red")  # Labels preserved
+        ```py
+        # Overlay on existing plot without changing labels
+        plot_line(ax, y2, x=x, color="red")  # Labels preserved
+        ```
     """
     # Save current labels to preserve them if not explicitly provided
     current_title = ax.get_title()
@@ -621,15 +643,19 @@ def plot_scatter(
         None: Modifies the axes object in place. Preserves existing labels if not explicitly provided.
 
     Example:
-        >>> # Simple scatter
-        >>> fig, ax = plt.subplots()
-        >>> x = pd.Series([1, 2, 3, 4, 5])
-        >>> y = pd.Series([2.1, 3.9, 6.2, 7.8, 10.1])
-        >>> plot_scatter(ax, y, x=x, title="Correlation Plot")
+        ```py
+        # Simple scatter
+        fig, ax = plt.subplots()
+        x = pd.Series([1, 2, 3, 4, 5])
+        y = pd.Series([2.1, 3.9, 6.2, 7.8, 10.1])
+        plot_scatter(ax, y, x=x, title="Correlation Plot")
+        ```
         
-        >>> # From crosstab (frequency table)
-        >>> t = crosstab(depth, table)
-        >>> plot_scatter(ax, t)  # Plots depth vs table with size = frequency
+        ```py
+        # From crosstab (frequency table)
+        t = crosstab(depth, table)
+        plot_scatter(ax, t)  # Plots depth vs table with size = frequency
+        ```
     """
     # Save current labels to preserve them if not explicitly provided
     current_title = ax.get_title()
@@ -729,13 +755,17 @@ def plot_box(
         None: Modifies the axes object in place
 
     Example:
-        >>> fig, ax = plt.subplots()
-        >>> data = pd.Series([1, 2, 3, 4, 5, 6, 7, 8, 9])
-        >>> plot_box(ax, data, title="Data Distribution", ylabel="Values")
+        ```py
+        fig, ax = plt.subplots()
+        data = pd.Series([1, 2, 3, 4, 5, 6, 7, 8, 9])
+        plot_box(ax, data, title="Data Distribution", ylabel="Values")
+        ```
         
-        >>> # Multiple box plots from DataFrame
-        >>> df = pd.DataFrame({'Group A': [1, 2, 3], 'Group B': [4, 5, 6]})
-        >>> plot_box(ax, df, title="Group Comparison", show_desc=True)
+        ```py
+        # Multiple box plots from DataFrame
+        df = pd.DataFrame({'Group A': [1, 2, 3], 'Group B': [4, 5, 6]})
+        plot_box(ax, df, title="Group Comparison", show_desc=True)
+        ```
     """
     # Determine face colors to use
     facecolors = color if isinstance(color, list) else []
@@ -885,9 +915,11 @@ def plot_distribution(
         The area under the curve integrates to 1.0.
 
     Example:
-        >>> fig, ax = plt.subplots()
-        >>> data = pd.Series(np.random.randn(1000))
-        >>> plot_distribution(ax, data, title="Normal Distribution", bins=30)
+        ```py
+        fig, ax = plt.subplots()
+        data = pd.Series(np.random.randn(1000))
+        plot_distribution(ax, data, title="Normal Distribution", bins=30)
+        ```
     """
     clean_data = clean_series(values)
     plot_color = color if isinstance(color, str) else (color[0] if color else "blue")
@@ -947,10 +979,12 @@ def plot_poly(
         their position on the x-axis for proper category spacing.
 
     Example:
-        >>> fig, ax = plt.subplots()
-        >>> labels = ['A', 'B', 'C', 'D', 'E']
-        >>> values = pd.Series([10, 20, 15, 25, 18])
-        >>> plot_poly(ax, values, labels=labels, title="Frequency Distribution", marker='o')
+        ```py
+        fig, ax = plt.subplots()
+        labels = ['A', 'B', 'C', 'D', 'E']
+        values = pd.Series([10, 20, 15, 25, 18])
+        plot_poly(ax, values, labels=labels, title="Frequency Distribution", marker='o')
+        ```
     """
     # Convert to lists
     if isinstance(values, pd.Series):
@@ -1057,21 +1091,21 @@ def plot_qq(
         None: Modifies the axes object in place
     
     Example:
-        >>> fig, ax = plt.subplots()
-        >>> import numpy as np
-        >>> # Normal data - points should lie on line
-        >>> normal_data = pd.Series(np.random.normal(0, 1, 100))
-        >>> plot_qq(ax, normal_data, title="Normal Data Q-Q Plot")
-        >>> plt.show()
-        >>> 
-        >>> # Without confidence bands
-        >>> plot_qq(ax, normal_data, show_bands=False)
-        >>> plt.show()
-        >>> 
-        >>> # Skewed data - points will deviate from line
-        >>> skewed_data = pd.Series(np.random.exponential(1, 100))
-        >>> plot_qq(ax, skewed_data, title="Skewed Data Q-Q Plot")
-        >>> plt.show()
+        ```py
+        fig, ax = plt.subplots()
+        import numpy as np
+        # Normal data - points should lie on line
+        normal_data = pd.Series(np.random.normal(0, 1, 100))
+        plot_qq(ax, normal_data, title="Normal Data Q-Q Plot")
+        plt.show()
+        # Without confidence bands
+        plot_qq(ax, normal_data, show_bands=False)
+        plt.show()
+        # Skewed data - points will deviate from line
+        skewed_data = pd.Series(np.random.exponential(1, 100))
+        plot_qq(ax, skewed_data, title="Skewed Data Q-Q Plot")
+        plt.show()
+        ```
     
     Interpretation:
         - Points on the line: Data follows normal distribution
@@ -1142,3 +1176,165 @@ def plot_qq(
     
     if show_legend:
         ax.legend()
+
+
+# ==================================================
+# Distribution plotting functions
+# ==================================================
+
+def plot_pmf(
+    ax: Axes,
+    x: Union[np.ndarray, List[int], pd.Series],
+    pmf_values: Union[np.ndarray, List[float], pd.Series],
+    xlabel: str = "x",
+    ylabel: str = "P(X = x)",
+    color: str = "green",
+    title: str = "Probability Mass Function",
+    marker_size: int = 8,
+) -> None:
+    """Plot probability mass function for discrete distributions (like R's plot with type='h').
+    
+    Creates a stem plot with points showing the probability mass at each value.
+    Perfect for visualizing binomial, Poisson, geometric distributions, etc.
+    
+    Args:
+        ax (Axes): Matplotlib axes object to draw the plot on
+        x (np.ndarray | List[int] | pd.Series): x-values (discrete values)
+        pmf_values (np.ndarray | List[float] | pd.Series): Probability mass at each x
+        xlabel (str, optional): Label for x-axis. Default: "x"
+        ylabel (str, optional): Label for y-axis. Default: "P(X = x)"
+        color (str, optional): Color for stems and points. Default: "green"
+        title (str, optional): Plot title. Default: "Probability Mass Function"
+        marker_size (int, optional): Size of markers at each point. Default: 8
+    
+    Returns:
+        None: Modifies the axes object in place
+    
+    Example:
+        ```py
+        from kma_pas import dbinom, plot_pmf, setup_plots, show_plots
+        import numpy as np
+        # Plot binomial PMF
+        fig, ax = setup_plots()
+        x = np.arange(0, 11)
+        pmf = dbinom(x, size=10, prob=0.5)
+        plot_pmf(ax, x, pmf, title="Bi(10, 0.5) PMF")
+        show_plots()
+        ```
+    
+    R equivalent:
+        plot(0:10, dbinom(0:10, 10, 0.5), col=3, type="h")
+        points(0:10, dbinom(0:10, 10, 0.5), col=3, pch=19)
+    """
+    # Convert to numpy arrays for consistent handling
+    if isinstance(x, pd.Series):
+        x_vals = x.values
+    else:
+        x_vals = np.array(x)
+    
+    if isinstance(pmf_values, pd.Series):
+        pmf_vals = pmf_values.values
+    else:
+        pmf_vals = np.array(pmf_values)
+    
+    # Create stem plot (vertical lines from baseline to points)
+    markerline, stemlines, baseline = ax.stem(x_vals, pmf_vals, linefmt=color, 
+                                               markerfmt=' ', basefmt=' ')
+    stemlines.set_linewidth(2)
+    
+    # Add points at the top of each stem
+    ax.plot(x_vals, pmf_vals, 'o', color=color, markersize=marker_size, zorder=3)
+    
+    # Set labels and title
+    ax.set_xlabel(xlabel)
+    ax.set_ylabel(ylabel)
+    ax.set_title(title)
+    ax.set_ylim(bottom=0)
+    
+    # Add light grid
+    ax.grid(True, alpha=0.3, linestyle='--', axis='y')
+
+
+def plot_cdf(
+    ax: Axes,
+    x: Union[np.ndarray, List[int], pd.Series],
+    cdf_values: Union[np.ndarray, List[float], pd.Series],
+    xlabel: str = "x",
+    ylabel: str = "P(X ≤ x)",
+    color: str = "green",
+    title: str = "Cumulative Distribution Function",
+    marker_size: int = 6,
+    show_steps: bool = True,
+) -> None:
+    """Plot cumulative distribution function for discrete distributions (like R's step plot).
+    
+    Creates a step plot showing the cumulative probability at each value,
+    with optional vertical dotted lines connecting the steps.
+    
+    Args:
+        ax (Axes): Matplotlib axes object to draw the plot on
+        x (np.ndarray | List[int] | pd.Series): x-values (discrete values)
+        cdf_values (np.ndarray | List[float] | pd.Series): Cumulative probability at each x
+        xlabel (str, optional): Label for x-axis. Default: "x"
+        ylabel (str, optional): Label for y-axis. Default: "P(X ≤ x)"
+        color (str, optional): Color for lines and points. Default: "green"
+        title (str, optional): Plot title. Default: "Cumulative Distribution Function"
+        marker_size (int, optional): Size of markers at each point. Default: 6
+        show_steps (bool, optional): If True, shows vertical dotted lines at jumps. Default: True
+    
+    Returns:
+        None: Modifies the axes object in place
+    
+    Example:
+        ```py
+        from kma_pas import pbinom, plot_cdf, setup_plots, show_plots
+        import numpy as np
+        # Plot binomial CDF
+        fig, ax = setup_plots()
+        x = np.arange(0, 11)
+        cdf = pbinom(x, size=10, prob=0.5)
+        plot_cdf(ax, x, cdf, title="Bi(10, 0.5) CDF")
+        show_plots()
+        ```
+    
+    R equivalent:
+        plot(0:10, pbinom(0:10, 10, 0.5), col=3, ylim=c(0,1), pch=20)
+        for(i in 0:10) {
+          lines(c(i-1,i), c(pbinom(i-1,10,0.5), pbinom(i-1,10,0.5)), col=3)
+          lines(c(i,i), c(pbinom(i-1,10,0.5), pbinom(i,10,0.5)), col=3, lty=3)
+        }
+    """
+    # Convert to numpy arrays for consistent handling
+    if isinstance(x, pd.Series):
+        x_vals = x.values
+    else:
+        x_vals = np.array(x)
+    
+    if isinstance(cdf_values, pd.Series):
+        cdf_vals = cdf_values.values
+    else:
+        cdf_vals = np.array(cdf_values)
+    
+    # Plot points at each discrete value
+    ax.plot(x_vals, cdf_vals, 'o', color=color, markersize=marker_size, zorder=3)
+    
+    # Draw horizontal lines and vertical jumps
+    for i in range(len(x_vals)):
+        # Horizontal line from previous point to current x
+        if i > 0:
+            ax.hlines(cdf_vals[i-1], x_vals[i-1], x_vals[i], colors=color, linewidth=1.5)
+        
+        # Vertical dotted line showing the jump at this point
+        if show_steps:
+            y_bottom = cdf_vals[i-1] if i > 0 else 0
+            ax.vlines(x_vals[i], y_bottom, cdf_vals[i], colors=color, 
+                     linestyles='dotted', linewidth=1.5)
+    
+    # Set labels and title
+    ax.set_xlabel(xlabel)
+    ax.set_ylabel(ylabel)
+    ax.set_title(title)
+    ax.set_ylim(0, 1)
+    
+    # Add light grid
+    ax.grid(True, alpha=0.3, linestyle='--')

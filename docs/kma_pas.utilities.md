@@ -9,6 +9,7 @@
   * [nrow](#kma_pas.utilities.nrow)
   * [sample](#kma_pas.utilities.sample)
   * [ifelse](#kma_pas.utilities.ifelse)
+  * [seq](#kma_pas.utilities.seq)
 
 <a id="kma_pas.utilities"></a>
 
@@ -90,23 +91,27 @@ Mimics R's factor() function - converts data to categorical.
 
 **Example**:
 
-  >>> # With labels (remapping)
-  >>> data = pd.Series([1, 2, 3, 1, 2])
-  >>> factor(data, labels=["low", "medium", "high"])
-  0       low
-  1    medium
-  2      high
-  3       low
-  4    medium
+    ```py
+    # With labels (remapping)
+    data = pd.Series([1, 2, 3, 1, 2])
+    factor(data, labels=["low", "medium", "high"])
+    # 0       low
+    # 1    medium
+    # 2      high
+    # 3       low
+    # 4    medium
+    ```
   
-  >>> # Without labels (use values as-is)
-  >>> data = pd.Series(['A', 'B', 'C', 'A'])
-  >>> factor(data, levels=['A', 'B', 'C', 'D'])  # D not in data but in levels
-  0    A
-  1    B
-  2    C
-  3    A
-- `Categories` - ['A', 'B', 'C', 'D']
+    ```py
+    # Without labels (use values as-is)
+    data = pd.Series(['A', 'B', 'C', 'A'])
+    factor(data, levels=['A', 'B', 'C', 'D'])  # D not in data but in levels
+    # 0    A
+    # 1    B
+    # 2    C
+    # 3    A
+    # Categories: ['A', 'B', 'C', 'D']
+    ```
 
 <a id="kma_pas.utilities.sort"></a>
 
@@ -143,11 +148,13 @@ Generate frequency polygon data.
 #### density
 
 ```python
-def density(data: pd.Series,
-            bw: Union[str, float] = "nrd0",
-            kernel: str = "gaussian",
-            n: int = 512,
-            scale: int = 2) -> Tuple[np.ndarray, np.ndarray]
+def density(
+        data: pd.Series,
+        bw: Union[str, float] = "nrd0",
+        kernel: str = "gaussian",
+        n: int = 512,
+        scale: Union[int, float,
+                     None] = None) -> Tuple[np.ndarray, np.ndarray]
 ```
 
 Kernel Density Estimation (KDE) - mimics R's density() function.
@@ -157,31 +164,50 @@ estimate of the probability density function.
 
 **Arguments**:
 
-- `data` - Input data series
-- `bw` - Bandwidth selection method or numeric value:
-  - "nrd0": Default, Silverman's rule of thumb
+- `data` _pd.Series_ - Input data series
+- `bw` _str | float, optional_ - Bandwidth selection method or numeric value. Default: "nrd0"
+  - "nrd0": Silverman's rule of thumb (default)
   - "nrd": Scott's rule
   - float: Manual bandwidth value
-- `kernel` - Kernel function to use:
-  - "gaussian": Gaussian (normal) kernel (default)
+- `kernel` _str, optional_ - Kernel function to use. Default: "gaussian"
+  - "gaussian": Gaussian (normal) kernel
   - "epanechnikov": Epanechnikov kernel
   - "uniform": Uniform (rectangular) kernel
-- `n` - Number of equally spaced points for density estimation (default 512)
-- `scale` - Scaling factor for density values (default 2).
+- `n` _int, optional_ - Number of equally spaced points for density estimation. Default: 512
+- `scale` _int | float | None, optional_ - Scaling factor for density values. Default: None
+  - None: Returns actual probability density (use with density=True histograms)
+  - numeric: Scales density by (n * scale) for overlay on frequency histograms
   
 
 **Returns**:
 
   Tuple[np.ndarray, np.ndarray]: (x, y) coordinates where:
   - x: Array of points where density is estimated
-  - y: Array of estimated density values (scaled if scale parameter provided)
+  - y: Array of estimated density values
   
 
 **Example**:
 
-  >>> data = pd.Series([1, 2, 2, 3, 3, 3, 4, 4, 5])
-  >>> x, y = density(data, bw="nrd0", kernel="gaussian")
-  >>> # Use x, y to plot density curve
+    ```py
+    # For density histogram (plot_hist with density=True)
+    data = pd.Series([1, 2, 2, 3, 3, 3, 4, 4, 5])
+    x, y = density(data, bw=1)
+    plot_hist(ax, data, density=True)
+    plot_line(ax, y, x=x)
+    ```
+  
+    ```py
+    # For frequency histogram (old style, needs scaling)
+    x, y = density(data, bw=1, scale=2)
+    plot_hist(ax, data, density=False)
+    plot_line(ax, y, x=x)
+    ```
+  
+
+**Notes**:
+
+  Changed in version: scale default changed from 2 to None for better
+  compatibility with density histograms. Use scale=2 for frequency histograms.
 
 <a id="kma_pas.utilities.nrow"></a>
 
@@ -205,13 +231,17 @@ Get number of rows in a DataFrame - mimics R's nrow() function.
 
 **Example**:
 
-  >>> df = pd.DataFrame({'a': [1, 2, 3], 'b': [4, 5, 6]})
-  >>> nrow(df)
-  3
+    ```py
+    df = pd.DataFrame({'a': [1, 2, 3], 'b': [4, 5, 6]})
+    nrow(df)
+    # 3
+    ```
   
-  >>> # R equivalent: nrow(diamonds)
-  >>> nrow(diamonds)
-  53940
+    ```py
+    # R equivalent: nrow(diamonds)
+    nrow(diamonds)
+    # 53940
+    ```
 
 <a id="kma_pas.utilities.sample"></a>
 
@@ -250,22 +280,30 @@ Samples random rows from a DataFrame/Series or random integers from a range.
 
 **Examples**:
 
-  >>> # Sample 500 rows from DataFrame (R: diamonds[sample(nrow(diamonds), 500), ])
-  >>> diam = sample(diamonds, 500)
+    ```py
+    # Sample 500 rows from DataFrame (R: diamonds[sample(nrow(diamonds), 500), ])
+    diam = sample(diamonds, 500)
+    ```
   
-  >>> # Sample with reproducible results
-  >>> sample(diamonds, 100, random_state=42)
+    ```py
+    # Sample with reproducible results
+    sample(diamonds, 100, random_state=42)
+    ```
   
-  >>> # Sample WITH replacement (can get duplicates)
-  >>> sample(diamonds, 1000, replace=True)
+    ```py
+    # Sample WITH replacement (can get duplicates)
+    sample(diamonds, 1000, replace=True)
+    ```
   
-  >>> # Sample integers from 1 to 10 (R: sample(10, 5))
-  >>> sample(10, 5)
-  0    7
-  1    3
-  2    9
-  3    1
-  4    5
+    ```py
+    # Sample integers from 1 to 10 (R: sample(10, 5))
+    sample(10, 5)
+    # 0    7
+    # 1    3
+    # 2    9
+    # 3    1
+    # 4    5
+    ```
   
 
 **Notes**:
@@ -299,33 +337,92 @@ Vectorized conditional: returns 'yes' where condition is True, 'no' otherwise.
 
 **Example**:
 
-  >>> x = pd.Series([1, 2, 3, 4, 5])
-  >>> ifelse(x > 3, 'high', 'low')
-  0     low
-  1     low
-  2     low
-  3    high
-  4    high
+    ```py
+    x = pd.Series([1, 2, 3, 4, 5])
+    ifelse(x > 3, 'high', 'low')
+    # 0     low
+    # 1     low
+    # 2     low
+    # 3    high
+    # 4    high
+    ```
   
-  >>> # Nested ifelse for multiple conditions
-  >>> ifelse(x <= 2, 'low', ifelse(x <= 4, 'medium', 'high'))
-  0       low
-  1       low
-  2    medium
-  3    medium
-  4      high
+    ```py
+    # Nested ifelse for multiple conditions
+    ifelse(x <= 2, 'low', ifelse(x <= 4, 'medium', 'high'))
+    # 0       low
+    # 1       low
+    # 2    medium
+    # 3    medium
+    # 4      high
+    ```
   
-  >>> # With numeric returns
-  >>> ifelse(x > 3, x * 2, x)
-  0    1
-  1    2
-  2    3
-  3    8
-  4   10
+    ```py
+    # With numeric returns
+    ifelse(x > 3, x * 2, x)
+    # 0    1
+    # 1    2
+    # 2    3
+    # 3    8
+    # 4   10
+    ```
   
 
 **Notes**:
 
   This mimics R's ifelse() function for vectorized conditionals.
   For DataFrame operations, consider using df.where() or np.where().
+
+<a id="kma_pas.utilities.seq"></a>
+
+#### seq
+
+```python
+def seq(start, stop, by=1, length_out=None)
+```
+
+Generate regular sequences (like R's seq()).
+
+**Arguments**:
+
+- `start` _float_ - Starting value of the sequence
+- `stop` _float_ - End value of the sequence (inclusive)
+- `by` _float, optional_ - Increment of the sequence. Default: 1
+- `length_out` _int, optional_ - Desired length of sequence.
+  If provided, 'by' is ignored. Default: None
+  
+
+**Returns**:
+
+- `np.ndarray` - Regular sequence from start to stop
+  
+
+**Example**:
+
+    ```py
+    seq(1, 10)
+    # array([ 1,  2,  3,  4,  5,  6,  7,  8,  9, 10])
+    ```
+  
+    ```py
+    seq(0, 1, by=0.1)
+    # array([0. , 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1. ])
+    ```
+  
+    ```py
+    seq(1, 10, length_out=5)
+    # array([ 1.  ,  3.25,  5.5 ,  7.75, 10.  ])
+    ```
+  
+    ```py
+    # R equivalent
+    seq(4, 8, by=0.02)
+    seq(1, 100, length.out=50)
+    ```
+  
+
+**Notes**:
+
+  Unlike Python's range(), the endpoint (stop) is included.
+  This matches R's seq() behavior.
 

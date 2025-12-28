@@ -44,10 +44,14 @@ def log(
         - Removes NA values before transformation
     
     Example:
-        >>> data = pd.Series([1, 10, 100, 1000])
-        >>> log(data, base=10)  # Returns [0, 1, 2, 3]
+        ```py
+        data = pd.Series([1, 10, 100, 1000])
+        log(data, base=10)  # Returns [0, 1, 2, 3]
+        ```
         
-        >>> log(data)  # Natural log (base e)
+        ```py
+        log(data)  # Natural log (base e)
+        ```
     """
     clean_data = clean_series(data)
     
@@ -71,8 +75,10 @@ def log10(data: pd.Series | list | np.ndarray) -> pd.Series:
         pd.Series: Transformed data with log10 applied
     
     Example:
-        >>> data = pd.Series([1, 10, 100, 1000])
-        >>> log10(data)  # Returns [0, 1, 2, 3]
+        ```py
+        data = pd.Series([1, 10, 100, 1000])
+        log10(data)  # Returns [0, 1, 2, 3]
+        ```
     """
     clean_data = clean_series(data)
     return pd.Series(np.log10(clean_data))
@@ -88,8 +94,10 @@ def log2(data: pd.Series | list | np.ndarray) -> pd.Series:
         pd.Series: Transformed data with log2 applied
     
     Example:
-        >>> data = pd.Series([1, 2, 4, 8, 16])
-        >>> log2(data)  # Returns [0, 1, 2, 3, 4]
+        ```py
+        data = pd.Series([1, 2, 4, 8, 16])
+        log2(data)  # Returns [0, 1, 2, 3, 4]
+        ```
     """
     clean_data = clean_series(data)
     return pd.Series(np.log2(clean_data))
@@ -108,8 +116,10 @@ def sqrt(data: pd.Series | list | np.ndarray) -> pd.Series:
         Returns NaN for negative values
     
     Example:
-        >>> data = pd.Series([1, 4, 9, 16, 25])
-        >>> sqrt(data)  # Returns [1, 2, 3, 4, 5]
+        ```py
+        data = pd.Series([1, 4, 9, 16, 25])
+        sqrt(data)  # Returns [1, 2, 3, 4, 5]
+        ```
     """
     clean_data = clean_series(data)
     return pd.Series(np.sqrt(clean_data))
@@ -129,10 +139,12 @@ def pow(
         pd.Series: Transformed data raised to the specified power
     
     Example:
-        >>> data = pd.Series([1, 2, 3, 4, 5])
-        >>> pow(data, 2)  # Returns [1, 4, 9, 16, 25] (squares)
-        >>> pow(data, 0.5)  # Returns [1, 1.414, 1.732, 2, 2.236] (square roots)
-        >>> pow(data, 3)  # Returns [1, 8, 27, 64, 125] (cubes)
+        ```py
+        data = pd.Series([1, 2, 3, 4, 5])
+        pow(data, 2)  # Returns [1, 4, 9, 16, 25] (squares)
+        pow(data, 0.5)  # Returns [1, 1.414, 1.732, 2, 2.236] (square roots)
+        pow(data, 3)  # Returns [1, 8, 27, 64, 125] (cubes)
+        ```
     """
     clean_data = clean_series(data)
     # Convert to float to handle negative exponents
@@ -149,8 +161,10 @@ def exp(data: pd.Series | list | np.ndarray) -> pd.Series:
         pd.Series: Transformed data with e^x applied
     
     Example:
-        >>> data = pd.Series([0, 1, 2, 3])
-        >>> exp(data)  # Returns [1, 2.718, 7.389, 20.086]
+        ```py
+        data = pd.Series([0, 1, 2, 3])
+        exp(data)  # Returns [1, 2.718, 7.389, 20.086]
+        ```
     """
     clean_data = clean_series(data)
     return pd.Series(np.exp(clean_data))
@@ -166,8 +180,10 @@ def abs(data: pd.Series | list | np.ndarray) -> pd.Series:
         pd.Series: Transformed data with absolute values
     
     Example:
-        >>> data = pd.Series([-5, -3, 0, 3, 5])
-        >>> abs(data)  # Returns [5, 3, 0, 3, 5]
+        ```py
+        data = pd.Series([-5, -3, 0, 3, 5])
+        abs(data)  # Returns [5, 3, 0, 3, 5]
+        ```
     """
     clean_data = clean_series(data)
     return pd.Series(np.abs(clean_data))
@@ -187,9 +203,11 @@ def round(
         pd.Series: Rounded data
     
     Example:
-        >>> data = pd.Series([1.234, 5.678, 9.012])
-        >>> round(data, 2)  # Returns [1.23, 5.68, 9.01]
-        >>> round(data)  # Returns [1, 6, 9]
+        ```py
+        data = pd.Series([1.234, 5.678, 9.012])
+        round(data, 2)  # Returns [1.23, 5.68, 9.01]
+        round(data)  # Returns [1, 6, 9]
+        ```
     """
     clean_data = clean_series(data)
     return pd.Series(np.round(clean_data, decimals))
@@ -205,8 +223,10 @@ def floor(data: pd.Series | list | np.ndarray) -> pd.Series:
         pd.Series: Data rounded down to nearest integer
     
     Example:
-        >>> data = pd.Series([1.2, 2.7, -1.5, -2.8])
-        >>> floor(data)  # Returns [1, 2, -2, -3]
+        ```py
+        data = pd.Series([1.2, 2.7, -1.5, -2.8])
+        floor(data)  # Returns [1, 2, -2, -3]
+        ```
     """
     clean_data = clean_series(data)
     return pd.Series(np.floor(clean_data))
@@ -222,8 +242,10 @@ def ceil(data: pd.Series | list | np.ndarray) -> pd.Series:
         pd.Series: Data rounded up to nearest integer
     
     Example:
-        >>> data = pd.Series([1.2, 2.7, -1.5, -2.8])
-        >>> ceil(data)  # Returns [2, 3, -1, -2]
+        ```py
+        data = pd.Series([1.2, 2.7, -1.5, -2.8])
+        ceil(data)  # Returns [2, 3, -1, -2]
+        ```
     """
     clean_data = clean_series(data)
     return pd.Series(np.ceil(clean_data))
@@ -242,8 +264,10 @@ def reciprocal(data: pd.Series | list | np.ndarray) -> pd.Series:
         Returns infinity for zero values
     
     Example:
-        >>> data = pd.Series([1, 2, 4, 5, 10])
-        >>> reciprocal(data)  # Returns [1, 0.5, 0.25, 0.2, 0.1]
+        ```py
+        data = pd.Series([1, 2, 4, 5, 10])
+        reciprocal(data)  # Returns [1, 0.5, 0.25, 0.2, 0.1]
+        ```
     """
     clean_data = clean_series(data)
     return pd.Series(1.0 / clean_data)
