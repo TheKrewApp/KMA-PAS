@@ -510,3 +510,44 @@ def ifelse(condition, yes, no):
         return pd.Series(np.where(condition, yes, no), index=condition.index)
     else:
         return np.where(condition, yes, no)
+
+
+def seq(start, stop, by=1, length_out=None):
+    """Generate regular sequences (like R's seq()).
+    
+    Args:
+        start (float): Starting value of the sequence
+        stop (float): End value of the sequence (inclusive)
+        by (float, optional): Increment of the sequence. Default: 1
+        length_out (int, optional): Desired length of sequence. 
+            If provided, 'by' is ignored. Default: None
+    
+    Returns:
+        np.ndarray: Regular sequence from start to stop
+    
+    Example:
+        >>> seq(1, 10)
+        array([ 1,  2,  3,  4,  5,  6,  7,  8,  9, 10])
+        
+        >>> seq(0, 1, by=0.1)
+        array([0. , 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1. ])
+        
+        >>> seq(1, 10, length_out=5)
+        array([ 1.  ,  3.25,  5.5 ,  7.75, 10.  ])
+        
+        >>> # R equivalent
+        >>> seq(4, 8, by=0.02)
+        >>> seq(1, 100, length.out=50)
+    
+    Note:
+        Unlike Python's range(), the endpoint (stop) is included.
+        This matches R's seq() behavior.
+    """
+    if length_out is not None:
+        # Generate sequence with specific length
+        return np.linspace(start, stop, length_out)
+    else:
+        # Generate sequence with specific increment
+        # Add small epsilon to include endpoint
+        n_points = int(np.round((stop - start) / by)) + 1
+        return np.linspace(start, stop, n_points)

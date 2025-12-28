@@ -21,6 +21,16 @@ from .utilities import (
     nrow,
     sample,
     ifelse,
+    seq,
+)
+from .distributions import (
+    dnorm,
+    pnorm,
+    qnorm,
+    rnorm,
+    dunif,
+    punif,
+    runif,
 )
 from .math import (
     log,
