@@ -51,10 +51,14 @@ Apply logarithm transformation to data.
 
 **Example**:
 
-  >>> data = pd.Series([1, 10, 100, 1000])
-  >>> log(data, base=10)  # Returns [0, 1, 2, 3]
+    ```py
+    data = pd.Series([1, 10, 100, 1000])
+    log(data, base=10)  # Returns [0, 1, 2, 3]
+    ```
   
-  >>> log(data)  # Natural log (base e)
+    ```py
+    log(data)  # Natural log (base e)
+    ```
 
 <a id="kma_pas.math.log10"></a>
 
@@ -78,8 +82,10 @@ Apply base-10 logarithm transformation to data.
 
 **Example**:
 
-  >>> data = pd.Series([1, 10, 100, 1000])
-  >>> log10(data)  # Returns [0, 1, 2, 3]
+    ```py
+    data = pd.Series([1, 10, 100, 1000])
+    log10(data)  # Returns [0, 1, 2, 3]
+    ```
 
 <a id="kma_pas.math.log2"></a>
 
@@ -103,8 +109,10 @@ Apply base-2 logarithm transformation to data.
 
 **Example**:
 
-  >>> data = pd.Series([1, 2, 4, 8, 16])
-  >>> log2(data)  # Returns [0, 1, 2, 3, 4]
+    ```py
+    data = pd.Series([1, 2, 4, 8, 16])
+    log2(data)  # Returns [0, 1, 2, 3, 4]
+    ```
 
 <a id="kma_pas.math.sqrt"></a>
 
@@ -133,8 +141,10 @@ Apply square root transformation to data.
 
 **Example**:
 
-  >>> data = pd.Series([1, 4, 9, 16, 25])
-  >>> sqrt(data)  # Returns [1, 2, 3, 4, 5]
+    ```py
+    data = pd.Series([1, 4, 9, 16, 25])
+    sqrt(data)  # Returns [1, 2, 3, 4, 5]
+    ```
 
 <a id="kma_pas.math.pow"></a>
 
@@ -159,10 +169,12 @@ Raise data to a power (exponentiation).
 
 **Example**:
 
-  >>> data = pd.Series([1, 2, 3, 4, 5])
-  >>> pow(data, 2)  # Returns [1, 4, 9, 16, 25] (squares)
-  >>> pow(data, 0.5)  # Returns [1, 1.414, 1.732, 2, 2.236] (square roots)
-  >>> pow(data, 3)  # Returns [1, 8, 27, 64, 125] (cubes)
+    ```py
+    data = pd.Series([1, 2, 3, 4, 5])
+    pow(data, 2)  # Returns [1, 4, 9, 16, 25] (squares)
+    pow(data, 0.5)  # Returns [1, 1.414, 1.732, 2, 2.236] (square roots)
+    pow(data, 3)  # Returns [1, 8, 27, 64, 125] (cubes)
+    ```
 
 <a id="kma_pas.math.exp"></a>
 
@@ -186,8 +198,10 @@ Apply exponential function (e^x) to data.
 
 **Example**:
 
-  >>> data = pd.Series([0, 1, 2, 3])
-  >>> exp(data)  # Returns [1, 2.718, 7.389, 20.086]
+    ```py
+    data = pd.Series([0, 1, 2, 3])
+    exp(data)  # Returns [1, 2.718, 7.389, 20.086]
+    ```
 
 <a id="kma_pas.math.abs"></a>
 
@@ -211,8 +225,10 @@ Apply absolute value transformation to data.
 
 **Example**:
 
-  >>> data = pd.Series([-5, -3, 0, 3, 5])
-  >>> abs(data)  # Returns [5, 3, 0, 3, 5]
+    ```py
+    data = pd.Series([-5, -3, 0, 3, 5])
+    abs(data)  # Returns [5, 3, 0, 3, 5]
+    ```
 
 <a id="kma_pas.math.round"></a>
 
@@ -237,9 +253,11 @@ Round data to specified number of decimal places.
 
 **Example**:
 
-  >>> data = pd.Series([1.234, 5.678, 9.012])
-  >>> round(data, 2)  # Returns [1.23, 5.68, 9.01]
-  >>> round(data)  # Returns [1, 6, 9]
+    ```py
+    data = pd.Series([1.234, 5.678, 9.012])
+    round(data, 2)  # Returns [1.23, 5.68, 9.01]
+    round(data)  # Returns [1, 6, 9]
+    ```
 
 <a id="kma_pas.math.floor"></a>
 
@@ -263,8 +281,10 @@ Round down to nearest integer (floor function).
 
 **Example**:
 
-  >>> data = pd.Series([1.2, 2.7, -1.5, -2.8])
-  >>> floor(data)  # Returns [1, 2, -2, -3]
+    ```py
+    data = pd.Series([1.2, 2.7, -1.5, -2.8])
+    floor(data)  # Returns [1, 2, -2, -3]
+    ```
 
 <a id="kma_pas.math.ceil"></a>
 
@@ -288,8 +308,10 @@ Round up to nearest integer (ceiling function).
 
 **Example**:
 
-  >>> data = pd.Series([1.2, 2.7, -1.5, -2.8])
-  >>> ceil(data)  # Returns [2, 3, -1, -2]
+    ```py
+    data = pd.Series([1.2, 2.7, -1.5, -2.8])
+    ceil(data)  # Returns [2, 3, -1, -2]
+    ```
 
 <a id="kma_pas.math.reciprocal"></a>
 
@@ -318,6 +340,8 @@ Calculate reciprocal (1/x) of data.
 
 **Example**:
 
-  >>> data = pd.Series([1, 2, 4, 5, 10])
-  >>> reciprocal(data)  # Returns [1, 0.5, 0.25, 0.2, 0.1]
+    ```py
+    data = pd.Series([1, 2, 4, 5, 10])
+    reciprocal(data)  # Returns [1, 0.5, 0.25, 0.2, 0.1]
+    ```
 

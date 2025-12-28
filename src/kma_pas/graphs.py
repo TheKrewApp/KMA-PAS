@@ -139,14 +139,18 @@ def setup_plots(
                 - 2D array of Axes if nrows>1 and ncols>1
 
     Example:
-        >>> # Single plot
-        >>> fig, ax = setup_plots()
-        >>> plot_bar(ax, values, labels=labels)
+        ```py
+        # Single plot
+        fig, ax = setup_plots()
+        plot_bar(ax, values, labels=labels)
+        ```
         
-        >>> # Multiple plots in grid
-        >>> fig, axes = setup_plots(nrows=2, ncols=2, figsize=(12, 10))
-        >>> plot_hist(axes[0, 0], data1)
-        >>> plot_scatter(axes[0, 1], data2)
+        ```py
+        # Multiple plots in grid
+        fig, axes = setup_plots(nrows=2, ncols=2, figsize=(12, 10))
+        plot_hist(axes[0, 0], data1)
+        plot_scatter(axes[0, 1], data2)
+        ```
     """
     fig, axes = plt.subplots(nrows, ncols, figsize=figsize)
     if maximize:
@@ -181,9 +185,11 @@ def show_plots():
         None
 
     Example:
-        >>> fig, ax = setup_plots()
-        >>> plot_hist(ax, data)
-        >>> show_plots()  # Opens plot window
+        ```py
+        fig, ax = setup_plots()
+        plot_hist(ax, data)
+        show_plots()  # Opens plot window
+        ```
     """
     plt.show()
 
@@ -235,14 +241,18 @@ def plot_bar(
         None: Modifies the axes object in place
 
     Example:
-        >>> fig, ax = plt.subplots()
-        >>> values = pd.Series([10, 20, 15, 25])
-        >>> labels = ['A', 'B', 'C', 'D']
-        >>> plot_bar(ax, values, labels=labels, title="Sales by Category", color="skyblue")
+        ```py
+        fig, ax = plt.subplots()
+        values = pd.Series([10, 20, 15, 25])
+        labels = ['A', 'B', 'C', 'D']
+        plot_bar(ax, values, labels=labels, title="Sales by Category", color="skyblue")
+        ```
         
-        >>> # Grouped bars with DataFrame
-        >>> df = pd.DataFrame({'Q1': [10, 20], 'Q2': [15, 25]}, index=['Product A', 'Product B'])
-        >>> plot_bar(ax, df, title="Quarterly Sales")
+        ```py
+        # Grouped bars with DataFrame
+        df = pd.DataFrame({'Q1': [10, 20], 'Q2': [15, 25]}, index=['Product A', 'Product B'])
+        plot_bar(ax, df, title="Quarterly Sales")
+        ```
     """
     # Handle DataFrame for multiple series (grouped or stacked bars)
     if isinstance(values, pd.DataFrame):
@@ -360,10 +370,12 @@ def plot_pie(
         None: Modifies the axes object in place
 
     Example:
-        >>> fig, ax = plt.subplots()
-        >>> values = pd.Series([30, 50, 20])
-        >>> labels = ['Category A', 'Category B', 'Category C']
-        >>> plot_pie(ax, values, labels=labels, title="Market Share", show_values=True)
+        ```py
+        fig, ax = plt.subplots()
+        values = pd.Series([30, 50, 20])
+        labels = ['Category A', 'Category B', 'Category C']
+        plot_pie(ax, values, labels=labels, title="Market Share", show_values=True)
+        ```
     """
     clean_values = clean_series(values)
     # Convert labels to strings and handle NA values
@@ -445,15 +457,19 @@ def plot_hist(
         None: Modifies the axes object in place
 
     Example:
-        >>> fig, ax = plt.subplots()
-        >>> data = pd.Series([1, 2, 2, 3, 3, 3, 4, 4, 5])
-        >>> plot_hist(ax, data, breaks=5, title="Data Distribution", xlabel="Value")
+        ```py
+        fig, ax = plt.subplots()
+        data = pd.Series([1, 2, 2, 3, 3, 3, 4, 4, 5])
+        plot_hist(ax, data, breaks=5, title="Data Distribution", xlabel="Value")
+        ```
         
-        >>> # With density for overlaying normal curve
-        >>> plot_hist(ax, data, density=True)
-        >>> x = seq(min(data), max(data), by=0.1)
-        >>> y = dnorm(x, mean(data), sd(data))
-        >>> plot_line(ax, y, x=x, color='red')
+        ```py
+        # With density for overlaying normal curve
+        plot_hist(ax, data, density=True)
+        x = seq(min(data), max(data), by=0.1)
+        y = dnorm(x, mean(data), sd(data))
+        plot_line(ax, y, x=x, color='red')
+        ```
     """
     if values is None:
         raise ValueError("Values must be provided for histogram plotting")
@@ -555,13 +571,17 @@ def plot_line(
         None: Modifies the axes object in place. Preserves existing labels if not explicitly provided.
 
     Example:
-        >>> fig, ax = plt.subplots()
-        >>> x = pd.Series([1, 2, 3, 4, 5])
-        >>> y = pd.Series([2, 4, 6, 8, 10])
-        >>> plot_line(ax, y, x=x, title="Linear Growth", xlabel="Time", ylabel="Value")
+        ```py
+        fig, ax = plt.subplots()
+        x = pd.Series([1, 2, 3, 4, 5])
+        y = pd.Series([2, 4, 6, 8, 10])
+        plot_line(ax, y, x=x, title="Linear Growth", xlabel="Time", ylabel="Value")
+        ```
         
-        >>> # Overlay on existing plot without changing labels
-        >>> plot_line(ax, y2, x=x, color="red")  # Labels preserved
+        ```py
+        # Overlay on existing plot without changing labels
+        plot_line(ax, y2, x=x, color="red")  # Labels preserved
+        ```
     """
     # Save current labels to preserve them if not explicitly provided
     current_title = ax.get_title()
@@ -623,15 +643,19 @@ def plot_scatter(
         None: Modifies the axes object in place. Preserves existing labels if not explicitly provided.
 
     Example:
-        >>> # Simple scatter
-        >>> fig, ax = plt.subplots()
-        >>> x = pd.Series([1, 2, 3, 4, 5])
-        >>> y = pd.Series([2.1, 3.9, 6.2, 7.8, 10.1])
-        >>> plot_scatter(ax, y, x=x, title="Correlation Plot")
+        ```py
+        # Simple scatter
+        fig, ax = plt.subplots()
+        x = pd.Series([1, 2, 3, 4, 5])
+        y = pd.Series([2.1, 3.9, 6.2, 7.8, 10.1])
+        plot_scatter(ax, y, x=x, title="Correlation Plot")
+        ```
         
-        >>> # From crosstab (frequency table)
-        >>> t = crosstab(depth, table)
-        >>> plot_scatter(ax, t)  # Plots depth vs table with size = frequency
+        ```py
+        # From crosstab (frequency table)
+        t = crosstab(depth, table)
+        plot_scatter(ax, t)  # Plots depth vs table with size = frequency
+        ```
     """
     # Save current labels to preserve them if not explicitly provided
     current_title = ax.get_title()
@@ -731,13 +755,17 @@ def plot_box(
         None: Modifies the axes object in place
 
     Example:
-        >>> fig, ax = plt.subplots()
-        >>> data = pd.Series([1, 2, 3, 4, 5, 6, 7, 8, 9])
-        >>> plot_box(ax, data, title="Data Distribution", ylabel="Values")
+        ```py
+        fig, ax = plt.subplots()
+        data = pd.Series([1, 2, 3, 4, 5, 6, 7, 8, 9])
+        plot_box(ax, data, title="Data Distribution", ylabel="Values")
+        ```
         
-        >>> # Multiple box plots from DataFrame
-        >>> df = pd.DataFrame({'Group A': [1, 2, 3], 'Group B': [4, 5, 6]})
-        >>> plot_box(ax, df, title="Group Comparison", show_desc=True)
+        ```py
+        # Multiple box plots from DataFrame
+        df = pd.DataFrame({'Group A': [1, 2, 3], 'Group B': [4, 5, 6]})
+        plot_box(ax, df, title="Group Comparison", show_desc=True)
+        ```
     """
     # Determine face colors to use
     facecolors = color if isinstance(color, list) else []
@@ -887,9 +915,11 @@ def plot_distribution(
         The area under the curve integrates to 1.0.
 
     Example:
-        >>> fig, ax = plt.subplots()
-        >>> data = pd.Series(np.random.randn(1000))
-        >>> plot_distribution(ax, data, title="Normal Distribution", bins=30)
+        ```py
+        fig, ax = plt.subplots()
+        data = pd.Series(np.random.randn(1000))
+        plot_distribution(ax, data, title="Normal Distribution", bins=30)
+        ```
     """
     clean_data = clean_series(values)
     plot_color = color if isinstance(color, str) else (color[0] if color else "blue")
@@ -949,10 +979,12 @@ def plot_poly(
         their position on the x-axis for proper category spacing.
 
     Example:
-        >>> fig, ax = plt.subplots()
-        >>> labels = ['A', 'B', 'C', 'D', 'E']
-        >>> values = pd.Series([10, 20, 15, 25, 18])
-        >>> plot_poly(ax, values, labels=labels, title="Frequency Distribution", marker='o')
+        ```py
+        fig, ax = plt.subplots()
+        labels = ['A', 'B', 'C', 'D', 'E']
+        values = pd.Series([10, 20, 15, 25, 18])
+        plot_poly(ax, values, labels=labels, title="Frequency Distribution", marker='o')
+        ```
     """
     # Convert to lists
     if isinstance(values, pd.Series):
@@ -1059,21 +1091,21 @@ def plot_qq(
         None: Modifies the axes object in place
     
     Example:
-        >>> fig, ax = plt.subplots()
-        >>> import numpy as np
-        >>> # Normal data - points should lie on line
-        >>> normal_data = pd.Series(np.random.normal(0, 1, 100))
-        >>> plot_qq(ax, normal_data, title="Normal Data Q-Q Plot")
-        >>> plt.show()
-        >>> 
-        >>> # Without confidence bands
-        >>> plot_qq(ax, normal_data, show_bands=False)
-        >>> plt.show()
-        >>> 
-        >>> # Skewed data - points will deviate from line
-        >>> skewed_data = pd.Series(np.random.exponential(1, 100))
-        >>> plot_qq(ax, skewed_data, title="Skewed Data Q-Q Plot")
-        >>> plt.show()
+        ```py
+        fig, ax = plt.subplots()
+        import numpy as np
+        # Normal data - points should lie on line
+        normal_data = pd.Series(np.random.normal(0, 1, 100))
+        plot_qq(ax, normal_data, title="Normal Data Q-Q Plot")
+        plt.show()
+        # Without confidence bands
+        plot_qq(ax, normal_data, show_bands=False)
+        plt.show()
+        # Skewed data - points will deviate from line
+        skewed_data = pd.Series(np.random.exponential(1, 100))
+        plot_qq(ax, skewed_data, title="Skewed Data Q-Q Plot")
+        plt.show()
+        ```
     
     Interpretation:
         - Points on the line: Data follows normal distribution
@@ -1179,15 +1211,16 @@ def plot_pmf(
         None: Modifies the axes object in place
     
     Example:
-        >>> from kma_pas import dbinom, plot_pmf, setup_plots, show_plots
-        >>> import numpy as np
-        >>> 
-        >>> # Plot binomial PMF
-        >>> fig, ax = setup_plots()
-        >>> x = np.arange(0, 11)
-        >>> pmf = dbinom(x, size=10, prob=0.5)
-        >>> plot_pmf(ax, x, pmf, title="Bi(10, 0.5) PMF")
-        >>> show_plots()
+        ```py
+        from kma_pas import dbinom, plot_pmf, setup_plots, show_plots
+        import numpy as np
+        # Plot binomial PMF
+        fig, ax = setup_plots()
+        x = np.arange(0, 11)
+        pmf = dbinom(x, size=10, prob=0.5)
+        plot_pmf(ax, x, pmf, title="Bi(10, 0.5) PMF")
+        show_plots()
+        ```
     
     R equivalent:
         plot(0:10, dbinom(0:10, 10, 0.5), col=3, type="h")
@@ -1253,15 +1286,16 @@ def plot_cdf(
         None: Modifies the axes object in place
     
     Example:
-        >>> from kma_pas import pbinom, plot_cdf, setup_plots, show_plots
-        >>> import numpy as np
-        >>> 
-        >>> # Plot binomial CDF
-        >>> fig, ax = setup_plots()
-        >>> x = np.arange(0, 11)
-        >>> cdf = pbinom(x, size=10, prob=0.5)
-        >>> plot_cdf(ax, x, cdf, title="Bi(10, 0.5) CDF")
-        >>> show_plots()
+        ```py
+        from kma_pas import pbinom, plot_cdf, setup_plots, show_plots
+        import numpy as np
+        # Plot binomial CDF
+        fig, ax = setup_plots()
+        x = np.arange(0, 11)
+        cdf = pbinom(x, size=10, prob=0.5)
+        plot_cdf(ax, x, cdf, title="Bi(10, 0.5) CDF")
+        show_plots()
+        ```
     
     R equivalent:
         plot(0:10, pbinom(0:10, 10, 0.5), col=3, ylim=c(0,1), pch=20)

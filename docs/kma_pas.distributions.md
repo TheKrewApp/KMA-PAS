@@ -57,18 +57,24 @@ Returns the probability density function (PDF) value at x for a normal distribut
 
 **Example**:
 
-  >>> # Single value
-  >>> dnorm(0)  # Density at mean
-  0.3989422804014327
+    ```py
+    # Single value
+    dnorm(0)  # Density at mean
+    # 0.3989422804014327
+    ```
   
-  >>> # Array of values
-  >>> x = np.array([0, 1, 2])
-  >>> dnorm(x, mean=0, sd=1)
+    ```py
+    # Array of values
+    x = np.array([0, 1, 2])
+    dnorm(x, mean=0, sd=1)
+    ```
   
-  >>> # For plotting
-  >>> x = seq(-3, 3, by=0.1)
-  >>> y = dnorm(x, mean=0, sd=1)
-  >>> plot_line(ax, y, x=x)
+    ```py
+    # For plotting
+    x = seq(-3, 3, by=0.1)
+    y = dnorm(x, mean=0, sd=1)
+    plot_line(ax, y, x=x)
+    ```
   
 
 **Notes**:
@@ -106,15 +112,21 @@ Returns P(X <= q) for a normal distribution.
 
 **Example**:
 
-  >>> # Probability of value <= 0 in standard normal
-  >>> pnorm(0)
-  0.5
+    ```py
+    # Probability of value <= 0 in standard normal
+    pnorm(0)
+    # 0.5
+    ```
   
-  >>> # Probability of value <= 1.96 in standard normal
-  >>> pnorm(1.96)  # ~0.975 (95% confidence)
+    ```py
+    # Probability of value <= 1.96 in standard normal
+    pnorm(1.96)  # ~0.975 (95% confidence)
+    ```
   
-  >>> # Upper tail probability
-  >>> pnorm(1.96, lower_tail=False)  # P(X > 1.96) = 0.025
+    ```py
+    # Upper tail probability
+    pnorm(1.96, lower_tail=False)  # P(X > 1.96) = 0.025
+    ```
 
 <a id="kma_pas.distributions.qnorm"></a>
 
@@ -146,17 +158,23 @@ Returns the value x such that P(X <= x) = p for a normal distribution.
 
 **Example**:
 
-  >>> # 50th percentile (median) of standard normal
-  >>> qnorm(0.5)
-  0.0
+    ```py
+    # 50th percentile (median) of standard normal
+    qnorm(0.5)
+    # 0.0
+    ```
   
-  >>> # 97.5th percentile (for 95% confidence interval)
-  >>> qnorm(0.975)
-  1.959963984540054
+    ```py
+    # 97.5th percentile (for 95% confidence interval)
+    qnorm(0.975)
+    # 1.959963984540054
+    ```
   
-  >>> # Multiple quantiles
-  >>> qnorm([0.025, 0.5, 0.975])
-  array([-1.96,  0.  ,  1.96])
+    ```py
+    # Multiple quantiles
+    qnorm([0.025, 0.5, 0.975])
+    # array([-1.96,  0.  ,  1.96])
+    ```
 
 <a id="kma_pas.distributions.rnorm"></a>
 
@@ -182,11 +200,15 @@ Generate random normal variates (like R's rnorm()).
 
 **Example**:
 
-  >>> # Generate 10 random values from standard normal
-  >>> rnorm(10)
+    ```py
+    # Generate 10 random values from standard normal
+    rnorm(10)
+    ```
   
-  >>> # Generate 100 values from N(5, 2)
-  >>> rnorm(100, mean=5, sd=2)
+    ```py
+    # Generate 100 values from N(5, 2)
+    rnorm(100, mean=5, sd=2)
+    ```
   
 
 **Notes**:
@@ -287,11 +309,15 @@ Calculate binomial distribution probability mass function (like R's dbinom()).
 
 **Example**:
 
-  >>> # P(X = 3) for 10 coin flips
-  >>> dbinom(3, 10, 0.5)
+    ```py
+    # P(X = 3) for 10 coin flips
+    dbinom(3, 10, 0.5)
+    ```
   
-  >>> # Probabilities for 0 to 5 successes
-  >>> dbinom(np.arange(0, 6), 10, 0.5)
+    ```py
+    # Probabilities for 0 to 5 successes
+    dbinom(np.arange(0, 6), 10, 0.5)
+    ```
   
   R equivalent:
   dbinom(0:5, 10, 0.5)
@@ -324,11 +350,15 @@ Calculate binomial distribution cumulative probability (like R's pbinom()).
 
 **Example**:
 
-  >>> # P(X <= 3) for 10 coin flips
-  >>> pbinom(3, 10, 0.5)
+    ```py
+    # P(X <= 3) for 10 coin flips
+    pbinom(3, 10, 0.5)
+    ```
   
-  >>> # P(X > 3)
-  >>> pbinom(3, 10, 0.5, lower_tail=False)
+    ```py
+    # P(X > 3)
+    pbinom(3, 10, 0.5, lower_tail=False)
+    ```
   
   R equivalent:
   pbinom(3, 10, 0.5)
@@ -361,8 +391,10 @@ Calculate binomial distribution quantiles (like R's qbinom()).
 
 **Example**:
 
-  >>> # How many successes for 50th percentile?
-  >>> qbinom(0.5, 10, 0.5)
+    ```py
+    # How many successes for 50th percentile?
+    qbinom(0.5, 10, 0.5)
+    ```
 
 <a id="kma_pas.distributions.rbinom"></a>
 
@@ -388,8 +420,10 @@ Generate random binomial variates (like R's rbinom()).
 
 **Example**:
 
-  >>> # Simulate 100 sets of 10 coin flips
-  >>> rbinom(100, 10, 0.5)
+    ```py
+    # Simulate 100 sets of 10 coin flips
+    rbinom(100, 10, 0.5)
+    ```
 
 <a id="kma_pas.distributions.dpois"></a>
 
@@ -415,11 +449,15 @@ Calculate Poisson distribution probability mass function (like R's dpois()).
 
 **Example**:
 
-  >>> # P(X = 3) when average is 5 events
-  >>> dpois(3, 5)
+    ```py
+    # P(X = 3) when average is 5 events
+    dpois(3, 5)
+    ```
   
-  >>> # Probabilities for 0 to 15 events
-  >>> dpois(np.arange(0, 16), 5)
+    ```py
+    # Probabilities for 0 to 15 events
+    dpois(np.arange(0, 16), 5)
+    ```
   
   R equivalent:
   dpois(0:15, 5)
@@ -450,11 +488,15 @@ Calculate Poisson distribution cumulative probability (like R's ppois()).
 
 **Example**:
 
-  >>> # P(X <= 5) when average is 5
-  >>> ppois(5, 5)
+    ```py
+    # P(X <= 5) when average is 5
+    ppois(5, 5)
+    ```
   
-  >>> # Cumulative probabilities for 0 to 15
-  >>> ppois(np.arange(0, 16), 5)
+    ```py
+    # Cumulative probabilities for 0 to 15
+    ppois(np.arange(0, 16), 5)
+    ```
   
   R equivalent:
   ppois(0:15, 5)
@@ -505,8 +547,10 @@ Generate random Poisson variates (like R's rpois()).
 
 **Example**:
 
-  >>> # Simulate 100 observations with mean 5
-  >>> rpois(100, 5)
+    ```py
+    # Simulate 100 observations with mean 5
+    rpois(100, 5)
+    ```
 
 <a id="kma_pas.distributions.dgeom"></a>
 
@@ -534,11 +578,15 @@ Number of failures before first success.
 
 **Example**:
 
-  >>> # P(X = 5) - probability of 5 failures before first success
-  >>> dgeom(5, 1/6)  # Rolling a die
+    ```py
+    # P(X = 5) - probability of 5 failures before first success
+    dgeom(5, 1/6)  # Rolling a die
+    ```
   
-  >>> # Probabilities for 0 to 20 failures
-  >>> dgeom(np.arange(0, 21), 1/6)
+    ```py
+    # Probabilities for 0 to 20 failures
+    dgeom(np.arange(0, 21), 1/6)
+    ```
   
   R equivalent:
   dgeom(0:20, 1/6)
@@ -569,11 +617,15 @@ Calculate geometric distribution cumulative probability (like R's pgeom()).
 
 **Example**:
 
-  >>> # P(X <= 5) - probability of at most 5 failures
-  >>> pgeom(5, 1/6)
+    ```py
+    # P(X <= 5) - probability of at most 5 failures
+    pgeom(5, 1/6)
+    ```
   
-  >>> # Cumulative probabilities
-  >>> pgeom(np.arange(0, 21), 1/6)
+    ```py
+    # Cumulative probabilities
+    pgeom(np.arange(0, 21), 1/6)
+    ```
   
   R equivalent:
   pgeom(0:20, 1/6)
@@ -624,8 +676,10 @@ Generate random geometric variates (like R's rgeom()).
 
 **Example**:
 
-  >>> # Simulate 100 rolls of a die until getting a 6
-  >>> rgeom(100, 1/6)
+    ```py
+    # Simulate 100 rolls of a die until getting a 6
+    rgeom(100, 1/6)
+    ```
 
 <a id="kma_pas.distributions.dhyper"></a>
 
@@ -655,9 +709,11 @@ Sampling without replacement from finite population.
 
 **Example**:
 
-  >>> # Deck of cards: 10 hearts, 15 other red cards
-  >>> # Draw 18 cards, what's P(X hearts)?
-  >>> dhyper(np.arange(0, 12), 10, 15, 18)
+    ```py
+    # Deck of cards: 10 hearts, 15 other red cards
+    # Draw 18 cards, what's P(X hearts)?
+    dhyper(np.arange(0, 12), 10, 15, 18)
+    ```
   
   R equivalent:
   dhyper(0:11, 10, 15, 18)
@@ -692,9 +748,11 @@ Calculate hypergeometric distribution cumulative probability (like R's phyper())
 
 **Example**:
 
-  >>> # P(X <= i) for i in 0:11
-  >>> i = np.arange(0, 12)
-  >>> phyper(i, 10, 15, 18)
+    ```py
+    # P(X <= i) for i in 0:11
+    i = np.arange(0, 12)
+    phyper(i, 10, 15, 18)
+    ```
   
   R equivalent:
   phyper(0:11, 10, 15, 18)
@@ -751,6 +809,8 @@ Generate random hypergeometric variates (like R's rhyper()).
 
 **Example**:
 
-  >>> # Simulate 100 draws
-  >>> rhyper(100, 10, 15, 18)
+    ```py
+    # Simulate 100 draws
+    rhyper(100, 10, 15, 18)
+    ```
 

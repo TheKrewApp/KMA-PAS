@@ -49,18 +49,24 @@ def dnorm(
         float | np.ndarray: Density value(s) at x
 
     Example:
-        >>> # Single value
-        >>> dnorm(0)  # Density at mean
-        0.3989422804014327
+        ```py
+        # Single value
+        dnorm(0)  # Density at mean
+        # 0.3989422804014327
+        ```
 
-        >>> # Array of values
-        >>> x = np.array([0, 1, 2])
-        >>> dnorm(x, mean=0, sd=1)
+        ```py
+        # Array of values
+        x = np.array([0, 1, 2])
+        dnorm(x, mean=0, sd=1)
+        ```
 
-        >>> # For plotting
-        >>> x = seq(-3, 3, by=0.1)
-        >>> y = dnorm(x, mean=0, sd=1)
-        >>> plot_line(ax, y, x=x)
+        ```py
+        # For plotting
+        x = seq(-3, 3, by=0.1)
+        y = dnorm(x, mean=0, sd=1)
+        plot_line(ax, y, x=x)
+        ```
 
     Note:
         This is the probability density, not probability!
@@ -89,15 +95,21 @@ def pnorm(
         float | np.ndarray: Probability value(s)
 
     Example:
-        >>> # Probability of value <= 0 in standard normal
-        >>> pnorm(0)
-        0.5
+        ```py
+        # Probability of value <= 0 in standard normal
+        pnorm(0)
+        # 0.5
+        ```
 
-        >>> # Probability of value <= 1.96 in standard normal
-        >>> pnorm(1.96)  # ~0.975 (95% confidence)
+        ```py
+        # Probability of value <= 1.96 in standard normal
+        pnorm(1.96)  # ~0.975 (95% confidence)
+        ```
 
-        >>> # Upper tail probability
-        >>> pnorm(1.96, lower_tail=False)  # P(X > 1.96) = 0.025
+        ```py
+        # Upper tail probability
+        pnorm(1.96, lower_tail=False)  # P(X > 1.96) = 0.025
+        ```
     """
     if lower_tail:
         return stats.norm.cdf(q, loc=mean, scale=sd)
@@ -125,17 +137,23 @@ def qnorm(
         float | np.ndarray: Quantile value(s)
 
     Example:
-        >>> # 50th percentile (median) of standard normal
-        >>> qnorm(0.5)
-        0.0
+        ```py
+        # 50th percentile (median) of standard normal
+        qnorm(0.5)
+        # 0.0
+        ```
 
-        >>> # 97.5th percentile (for 95% confidence interval)
-        >>> qnorm(0.975)
-        1.959963984540054
+        ```py
+        # 97.5th percentile (for 95% confidence interval)
+        qnorm(0.975)
+        # 1.959963984540054
+        ```
 
-        >>> # Multiple quantiles
-        >>> qnorm([0.025, 0.5, 0.975])
-        array([-1.96,  0.  ,  1.96])
+        ```py
+        # Multiple quantiles
+        qnorm([0.025, 0.5, 0.975])
+        # array([-1.96,  0.  ,  1.96])
+        ```
     """
     if lower_tail:
         return stats.norm.ppf(p, loc=mean, scale=sd)
@@ -155,11 +173,15 @@ def rnorm(n: int, mean: float = 0, sd: float = 1) -> np.ndarray:
         np.ndarray: Array of n random values from normal distribution
 
     Example:
-        >>> # Generate 10 random values from standard normal
-        >>> rnorm(10)
+        ```py
+        # Generate 10 random values from standard normal
+        rnorm(10)
+        ```
 
-        >>> # Generate 100 values from N(5, 2)
-        >>> rnorm(100, mean=5, sd=2)
+        ```py
+        # Generate 100 values from N(5, 2)
+        rnorm(100, mean=5, sd=2)
+        ```
 
     Note:
         Use np.random.seed() to set seed for reproducibility.
@@ -235,11 +257,15 @@ def dbinom(
         float | np.ndarray: Probability mass at x
 
     Example:
-        >>> # P(X = 3) for 10 coin flips
-        >>> dbinom(3, 10, 0.5)
+        ```py
+        # P(X = 3) for 10 coin flips
+        dbinom(3, 10, 0.5)
+        ```
 
-        >>> # Probabilities for 0 to 5 successes
-        >>> dbinom(np.arange(0, 6), 10, 0.5)
+        ```py
+        # Probabilities for 0 to 5 successes
+        dbinom(np.arange(0, 6), 10, 0.5)
+        ```
 
     R equivalent:
         dbinom(0:5, 10, 0.5)
@@ -265,11 +291,15 @@ def pbinom(
         float | np.ndarray: Cumulative probability
 
     Example:
-        >>> # P(X <= 3) for 10 coin flips
-        >>> pbinom(3, 10, 0.5)
+        ```py
+        # P(X <= 3) for 10 coin flips
+        pbinom(3, 10, 0.5)
+        ```
 
-        >>> # P(X > 3)
-        >>> pbinom(3, 10, 0.5, lower_tail=False)
+        ```py
+        # P(X > 3)
+        pbinom(3, 10, 0.5, lower_tail=False)
+        ```
 
     R equivalent:
         pbinom(3, 10, 0.5)
@@ -298,8 +328,10 @@ def qbinom(
         int | np.ndarray: Quantile value(s)
 
     Example:
-        >>> # How many successes for 50th percentile?
-        >>> qbinom(0.5, 10, 0.5)
+        ```py
+        # How many successes for 50th percentile?
+        qbinom(0.5, 10, 0.5)
+        ```
     """
     if lower_tail:
         return stats.binom.ppf(p, n=size, p=prob)
@@ -319,8 +351,10 @@ def rbinom(n: int, size: int, prob: float) -> np.ndarray:
         np.ndarray: Array of n random values
 
     Example:
-        >>> # Simulate 100 sets of 10 coin flips
-        >>> rbinom(100, 10, 0.5)
+        ```py
+        # Simulate 100 sets of 10 coin flips
+        rbinom(100, 10, 0.5)
+        ```
     """
     return stats.binom.rvs(n=size, p=prob, size=n)
 
@@ -339,11 +373,15 @@ def dpois(
         float | np.ndarray: Probability mass at x
 
     Example:
-        >>> # P(X = 3) when average is 5 events
-        >>> dpois(3, 5)
+        ```py
+        # P(X = 3) when average is 5 events
+        dpois(3, 5)
+        ```
 
-        >>> # Probabilities for 0 to 15 events
-        >>> dpois(np.arange(0, 16), 5)
+        ```py
+        # Probabilities for 0 to 15 events
+        dpois(np.arange(0, 16), 5)
+        ```
 
     R equivalent:
         dpois(0:15, 5)
@@ -365,11 +403,15 @@ def ppois(
         float | np.ndarray: Cumulative probability
 
     Example:
-        >>> # P(X <= 5) when average is 5
-        >>> ppois(5, 5)
+        ```py
+        # P(X <= 5) when average is 5
+        ppois(5, 5)
+        ```
 
-        >>> # Cumulative probabilities for 0 to 15
-        >>> ppois(np.arange(0, 16), 5)
+        ```py
+        # Cumulative probabilities for 0 to 15
+        ppois(np.arange(0, 16), 5)
+        ```
 
     R equivalent:
         ppois(0:15, 5)
@@ -410,8 +452,10 @@ def rpois(n: int, lambda_: float) -> np.ndarray:
         np.ndarray: Array of n random values
 
     Example:
-        >>> # Simulate 100 observations with mean 5
-        >>> rpois(100, 5)
+        ```py
+        # Simulate 100 observations with mean 5
+        rpois(100, 5)
+        ```
     """
     return stats.poisson.rvs(mu=lambda_, size=n)
 
@@ -432,11 +476,15 @@ def dgeom(
         float | np.ndarray: Probability mass at x
 
     Example:
-        >>> # P(X = 5) - probability of 5 failures before first success
-        >>> dgeom(5, 1/6)  # Rolling a die
+        ```py
+        # P(X = 5) - probability of 5 failures before first success
+        dgeom(5, 1/6)  # Rolling a die
+        ```
 
-        >>> # Probabilities for 0 to 20 failures
-        >>> dgeom(np.arange(0, 21), 1/6)
+        ```py
+        # Probabilities for 0 to 20 failures
+        dgeom(np.arange(0, 21), 1/6)
+        ```
 
     R equivalent:
         dgeom(0:20, 1/6)
@@ -458,11 +506,15 @@ def pgeom(
         float | np.ndarray: Cumulative probability
 
     Example:
-        >>> # P(X <= 5) - probability of at most 5 failures
-        >>> pgeom(5, 1/6)
+        ```py
+        # P(X <= 5) - probability of at most 5 failures
+        pgeom(5, 1/6)
+        ```
 
-        >>> # Cumulative probabilities
-        >>> pgeom(np.arange(0, 21), 1/6)
+        ```py
+        # Cumulative probabilities
+        pgeom(np.arange(0, 21), 1/6)
+        ```
 
     R equivalent:
         pgeom(0:20, 1/6)
@@ -504,8 +556,10 @@ def rgeom(n: int, prob: float) -> np.ndarray:
         np.ndarray: Array of n random values (number of failures)
 
     Example:
-        >>> # Simulate 100 rolls of a die until getting a 6
-        >>> rgeom(100, 1/6)
+        ```py
+        # Simulate 100 rolls of a die until getting a 6
+        rgeom(100, 1/6)
+        ```
     """
     return stats.geom.rvs(p=prob, size=n) - 1
 
@@ -528,9 +582,11 @@ def dhyper(
         float | np.ndarray: Probability mass at x
 
     Example:
-        >>> # Deck of cards: 10 hearts, 15 other red cards
-        >>> # Draw 18 cards, what's P(X hearts)?
-        >>> dhyper(np.arange(0, 12), 10, 15, 18)
+        ```py
+        # Deck of cards: 10 hearts, 15 other red cards
+        # Draw 18 cards, what's P(X hearts)?
+        dhyper(np.arange(0, 12), 10, 15, 18)
+        ```
 
     R equivalent:
         dhyper(0:11, 10, 15, 18)
@@ -558,9 +614,11 @@ def phyper(
         float | np.ndarray: Cumulative probability
 
     Example:
-        >>> # P(X <= i) for i in 0:11
-        >>> i = np.arange(0, 12)
-        >>> phyper(i, 10, 15, 18)
+        ```py
+        # P(X <= i) for i in 0:11
+        i = np.arange(0, 12)
+        phyper(i, 10, 15, 18)
+        ```
 
     R equivalent:
         phyper(0:11, 10, 15, 18)
@@ -609,7 +667,9 @@ def rhyper(nn: int, m: int, n: int, k: int) -> np.ndarray:
         np.ndarray: Array of nn random values
 
     Example:
-        >>> # Simulate 100 draws
-        >>> rhyper(100, 10, 15, 18)
+        ```py
+        # Simulate 100 draws
+        rhyper(100, 10, 15, 18)
+        ```
     """
     return stats.hypergeom.rvs(M=m + n, n=m, N=k, size=nn)

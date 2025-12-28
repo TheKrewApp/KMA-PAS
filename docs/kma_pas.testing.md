@@ -51,13 +51,15 @@ from a normal distribution.
 
 **Example**:
 
-  >>> data = pd.Series(np.random.normal(0, 1, 100))
-  >>> stat, p = shapiro_test(data)
-  >>> print(f"W = {stat:.4f}, p-value = {p:.4f}")
-  >>> if p < 0.05:
-  ...     print("Data is NOT normally distributed")
-  ... else:
-  ...     print("Data could be normally distributed")
+    ```py
+    data = pd.Series(np.random.normal(0, 1, 100))
+    stat, p = shapiro_test(data)
+    print(f"W = {stat:.4f}, p-value = {p:.4f}")
+    if p < 0.05:
+    print("Data is NOT normally distributed")
+    else:
+    print("Data could be normally distributed")
+    ```
   
 
 **Notes**:
@@ -114,20 +116,26 @@ Performs one-sample, two-sample, or paired t-test depending on parameters.
 
 **Example**:
 
-  >>> # One-sample t-test: Is mean = 0?
-  >>> data = pd.Series([1.2, 2.3, 1.8, 2.1, 1.9])
-  >>> result = t_test(data, mu=0)
-  >>> print(f"t = {result['statistic']:.3f}, p = {result['p_value']:.3f}")
+    ```py
+    # One-sample t-test: Is mean = 0?
+    data = pd.Series([1.2, 2.3, 1.8, 2.1, 1.9])
+    result = t_test(data, mu=0)
+    print(f"t = {result['statistic']:.3f}, p = {result['p_value']:.3f}")
+    ```
   
-  >>> # Two-sample t-test: Are means equal?
-  >>> group1 = pd.Series([23, 25, 27, 29, 31])
-  >>> group2 = pd.Series([18, 20, 22, 24, 26])
-  >>> result = t_test(group1, group2)
+    ```py
+    # Two-sample t-test: Are means equal?
+    group1 = pd.Series([23, 25, 27, 29, 31])
+    group2 = pd.Series([18, 20, 22, 24, 26])
+    result = t_test(group1, group2)
+    ```
   
-  >>> # Paired t-test
-  >>> before = pd.Series([120, 135, 128, 142, 138])
-  >>> after = pd.Series([115, 130, 125, 138, 135])
-  >>> result = t_test(before, after, paired=True)
+    ```py
+    # Paired t-test
+    before = pd.Series([120, 135, 128, 142, 138])
+    after = pd.Series([115, 130, 125, 138, 135])
+    result = t_test(before, after, paired=True)
+    ```
   
   R equivalent:
   t.test(x, y, mu=0, alternative="two.sided", paired=FALSE, var.equal=TRUE)
@@ -173,12 +181,14 @@ Tests the null hypothesis that the ratio of variances equals 'ratio'.
 
 **Example**:
 
-  >>> group1 = pd.Series([23, 25, 27, 29, 31, 24, 26])
-  >>> group2 = pd.Series([18, 20, 22, 24, 26, 19, 21, 23])
-  >>> result = var_test(group1, group2)
-  >>> print(f"F = {result['statistic']:.3f}, p = {result['p_value']:.3f}")
-  >>> if result['p_value'] > 0.05:
-  ...     print("Equal variances (use var.equal=TRUE)")
+    ```py
+    group1 = pd.Series([23, 25, 27, 29, 31, 24, 26])
+    group2 = pd.Series([18, 20, 22, 24, 26, 19, 21, 23])
+    result = var_test(group1, group2)
+    print(f"F = {result['statistic']:.3f}, p = {result['p_value']:.3f}")
+    if result['p_value'] > 0.05:
+    print("Equal variances (use var.equal=TRUE)")
+    ```
   
   R equivalent:
   var.test(x, y, ratio=1, alternative="two.sided")
@@ -214,15 +224,19 @@ two samples come from the same distribution.
 
 **Example**:
 
-  >>> # Test for normality
-  >>> data = pd.Series(np.random.normal(0, 1, 100))
-  >>> stat, p = ks_test(data, "norm")
-  >>> print(f"D = {stat:.4f}, p = {p:.4f}")
+    ```py
+    # Test for normality
+    data = pd.Series(np.random.normal(0, 1, 100))
+    stat, p = ks_test(data, "norm")
+    print(f"D = {stat:.4f}, p = {p:.4f}")
+    ```
   
-  >>> # Compare two samples
-  >>> sample1 = pd.Series(np.random.normal(0, 1, 50))
-  >>> sample2 = pd.Series(np.random.normal(0.5, 1, 50))
-  >>> stat, p = ks_test(sample1, sample2)
+    ```py
+    # Compare two samples
+    sample1 = pd.Series(np.random.normal(0, 1, 50))
+    sample2 = pd.Series(np.random.normal(0.5, 1, 50))
+    stat, p = ks_test(sample1, sample2)
+    ```
   
   R equivalent:
   ks.test(x, "pnorm")  # One-sample
@@ -257,11 +271,13 @@ making it more appropriate for testing normality.
 
 **Example**:
 
-  >>> data = pd.Series(np.random.normal(0, 1, 100))
-  >>> stat, p = lillie_test(data)
-  >>> print(f"Lilliefors: D = {stat:.4f}, p = {p:.4f}")
-  >>> if p > 0.05:
-  ...     print("Data is normally distributed")
+    ```py
+    data = pd.Series(np.random.normal(0, 1, 100))
+    stat, p = lillie_test(data)
+    print(f"Lilliefors: D = {stat:.4f}, p = {p:.4f}")
+    if p > 0.05:
+    print("Data is normally distributed")
+    ```
   
 
 **Notes**:
@@ -312,19 +328,18 @@ that gives more weight to the tails of the distribution.
 
 **Example**:
 
-  >>> from kma_pas import anderson_test, mean, sd
-  >>> data = pd.Series(np.random.normal(5, 2, 100))
-  >>>
-  >>> # Test with estimated parameters (default)
-  >>> result = anderson_test(data, "pnorm")
-  >>>
-  >>> # Test with specified parameters (like R)
-  >>> result = anderson_test(data, "pnorm", mean=mean(data), sd=sd(data))
-  >>> print(f"A² = {result['statistic']:.4f}, p = {result['p_value']:.4f}")
-  >>>
-  >>> # Check at 5% significance level
-  >>> if result['statistic'] < result['critical_values'][2]:  # 5% level
-  ...     print("Data is normally distributed (at 5% level)")
+    ```py
+    from kma_pas import anderson_test, mean, sd
+    data = pd.Series(np.random.normal(5, 2, 100))
+    # Test with estimated parameters (default)
+    result = anderson_test(data, "pnorm")
+    # Test with specified parameters (like R)
+    result = anderson_test(data, "pnorm", mean=mean(data), sd=sd(data))
+    print(f"A² = {result['statistic']:.4f}, p = {result['p_value']:.4f}")
+    # Check at 5% significance level
+    if result['statistic'] < result['critical_values'][2]:  # 5% level
+    print("Data is normally distributed (at 5% level)")
+    ```
   
 
 **Notes**:

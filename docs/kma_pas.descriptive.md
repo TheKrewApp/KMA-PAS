@@ -131,11 +131,13 @@ Return the mean value from the Series, optionally trimmed.
 
 **Example**:
 
-  >>> data = pd.Series([1, 2, 3, 4, 5, 100])  # 100 is outlier
-  >>> mean(data)  # Regular mean
-  19.166666666666668
-  >>> mean(data, trim=0.1)  # Trim 10% from each end
-  3.5
+    ```py
+    data = pd.Series([1, 2, 3, 4, 5, 100])  # 100 is outlier
+    mean(data)  # Regular mean
+    # 19.166666666666668
+    mean(data, trim=0.1)  # Trim 10% from each end
+    # 3.5
+    ```
   
 
 **Notes**:
@@ -359,15 +361,19 @@ Calculate covariance between two variables (like R's cov()).
 
 **Example**:
 
-  >>> x = pd.Series([1, 2, 3, 4, 5])
-  >>> y = pd.Series([2, 4, 5, 4, 5])
-  >>> cov(x, y)
-  1.5
+    ```py
+    x = pd.Series([1, 2, 3, 4, 5])
+    y = pd.Series([2, 4, 5, 4, 5])
+    cov(x, y)
+    # 1.5
+    ```
   
-  >>> # With missing values
-  >>> x = pd.Series([1, 2, np.nan, 4, 5])
-  >>> y = pd.Series([2, 4, 5, 4, 5])
-  >>> cov(x, y, use="complete.obs")  # Removes NA pairs
+    ```py
+    # With missing values
+    x = pd.Series([1, 2, np.nan, 4, 5])
+    y = pd.Series([2, 4, 5, 4, 5])
+    cov(x, y, use="complete.obs")  # Removes NA pairs
+    ```
 
 <a id="kma_pas.descriptive.cor"></a>
 
@@ -403,15 +409,19 @@ Calculate correlation between two variables (like R's cor()).
 
 **Example**:
 
-  >>> x = pd.Series([1, 2, 3, 4, 5])
-  >>> y = pd.Series([2, 4, 6, 8, 10])
-  >>> cor(x, y)
-  1.0  # Perfect positive correlation
+    ```py
+    x = pd.Series([1, 2, 3, 4, 5])
+    y = pd.Series([2, 4, 6, 8, 10])
+    cor(x, y)
+    # 1.0  # Perfect positive correlation
+    ```
   
-  >>> # With missing values
-  >>> x = pd.Series([1, 2, np.nan, 4, 5])
-  >>> y = pd.Series([2, 4, 5, 4, 5])
-  >>> cor(x, y, use="complete.obs")
+    ```py
+    # With missing values
+    x = pd.Series([1, 2, np.nan, 4, 5])
+    y = pd.Series([2, 4, 5, 4, 5])
+    cor(x, y, use="complete.obs")
+    ```
   
 
 **Notes**:
@@ -443,8 +453,10 @@ Calculate the trimmed mean of the Series.
 
 **Example**:
 
-  >>> s = pd.Series([1, 2, 3, 4, 5, 100])
-  >>> trimmed_mean(s, trim=0.1)  # Removes lowest and highest 10%
+    ```py
+    s = pd.Series([1, 2, 3, 4, 5, 100])
+    trimmed_mean(s, trim=0.1)  # Removes lowest and highest 10%
+    ```
 
 <a id="kma_pas.descriptive.bowley"></a>
 
@@ -480,7 +492,9 @@ making it less sensitive to outliers than the classical skewness measure.
 
 **Example**:
 
-  >>> s = pd.Series([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
-  >>> bowley(s)  # Should be close to 0 for symmetric data
-  >>> bowley(s, alpha=0.125)  # Use octiles instead of quartiles
+    ```py
+    s = pd.Series([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+    bowley(s)  # Should be close to 0 for symmetric data
+    bowley(s, alpha=0.125)  # Use octiles instead of quartiles
+    ```
 
