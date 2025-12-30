@@ -6,6 +6,7 @@ Functions for testing statistical hypotheses:
 - lillie_test: Lilliefors test for normality
 - anderson_test: Anderson-Darling test for normality
 - t_test: One-sample, two-sample, and paired t-tests
+- wilcox_test: Wilcoxon rank sum test (one-sample or two-sample)
 - var_test: F-test for equality of variances
 - ks_test: Kolmogorov-Smirnov test
 """
@@ -561,3 +562,115 @@ def anderson_test(
     }
     
     return output
+
+
+def wilcox_test(
+    x: pd.Series,
+    y: Optional[pd.Series] = None,
+    mu: float = 0,
+    alternative: Literal["two.sided", "less", "greater"] = "two.sided",
+    paired: bool = False,
+    conf_level: float = 0.95,
+) -> dict:
+    """Perform Wilcoxon rank sum or signed rank test (like R's wilcox.test()).
+
+    Performs one-sample Wilcoxon signed rank test or two-sample Wilcoxon rank sum test
+    (Mann-Whitney U test) depending on parameters. Non-parametric alternative to t-test.
+
+    Args:
+        x (pd.Series): First sample (or only sample for one-sample test)
+        y (pd.Series, optional): Second sample for two-sample test. Default: None
+        mu (float, optional): Hypothesized location shift for one-sample/paired test. Default: 0
+        alternative (str, optional): Alternative hypothesis. Default: "two.sided"
+            - "two.sided": Location differs from mu (or two samples differ)
+            - "less": Location is less than mu (or x < y)
+            - "greater": Location is greater than mu (or x > y)
+        paired (bool, optional): If True, perform paired test. Default: False
+        conf_level (float, optional): Confidence level (not computed). Default: 0.95
+
+    Returns:
+        dict: Dictionary containing:
+            - 'statistic': Test statistic (W for signed rank, U for rank sum)
+            - 'p_value': p-value
+            - 'method': Description of test performed
+
+    Example:
+        ```py
+        # One-sample Wilcoxon signed rank test
+        data = pd.Series([12, 15, 18, 21, 24, 19, 16])
+        result = wilcox_test(data, mu=20, alternative="less")
+        print(f"W = {result['statistic']:.0f}, p = {result['p_value']:.4f}")
+        ```
+
+        ```py
+        # Two-sample Wilcoxon rank sum test (Mann-Whitney U)
+        group1 = pd.Series([23, 25, 27, 29, 31])
+        group2 = pd.Series([18, 20, 22, 24, 26])
+        result = wilcox_test(group1, group2)
+        ```
+
+        ```py
+        # Paired Wilcoxon signed rank test
+        before = pd.Series([120, 135, 128, 142, 138])
+        after = pd.Series([115, 130, 125, 138, 135])
+        result = wilcox_test(before, after, paired=True)
+        ```
+
+    Note:
+        - Non-parametric alternative to t-test
+        - Does not assume normality
+        - Tests median (not mean)
+        - One-sample test: Wilcoxon signed rank test
+        - Two-sample test: Wilcoxon rank sum test (= Mann-Whitney U test)
+
+    R equivalent:
+        wilcox.test(x, y, mu=0, alternative="two.sided", paired=FALSE)
+    """
+    x_clean = clean_series(x)
+
+    # Convert alternative to scipy format
+    if alternative == "two.sided":
+        alt = "two-sided"
+    else:
+        alt = alternative
+
+    # One-sample test
+    if y is None:
+        # Wilcoxon signed rank test
+        # Subtract mu to test against that value
+        x_shifted = x_clean - mu
+        
+        result = stats.wilcoxon(x_shifted, alternative=alt)
+
+        return {
+            "statistic": float(result.statistic),
+            "p_value": float(result.pvalue),
+            "method": "Wilcoxon signed rank test",
+        }
+
+    # Two-sample or paired test
+    y_clean = clean_series(y)
+
+    if paired:
+        # Paired Wilcoxon signed rank test
+        if len(x_clean) != len(y_clean):
+            raise ValueError("For paired test, x and y must have the same length")
+
+        diff = x_clean - y_clean - mu
+        result = stats.wilcoxon(diff, alternative=alt)
+
+        return {
+            "statistic": float(result.statistic),
+            "p_value": float(result.pvalue),
+            "method": "Wilcoxon signed rank test with continuity correction",
+        }
+
+    else:
+        # Two-sample Wilcoxon rank sum test (Mann-Whitney U)
+        result = stats.mannwhitneyu(x_clean, y_clean, alternative=alt)
+
+        return {
+            "statistic": float(result.statistic),
+            "p_value": float(result.pvalue),
+            "method": "Wilcoxon rank sum test with continuity correction",
+        }

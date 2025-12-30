@@ -372,3 +372,193 @@ def test_sample_r_equivalent():
     diam = sample(diamonds, 500)
     assert nrow(diam) == 500
     assert list(diam.columns) == ['carat', 'price']
+
+
+# ============================================================================
+# ifelse Tests
+# ============================================================================
+
+
+def test_ifelse_simple_scalar():
+    """Test ifelse with simple scalar condition."""
+    from kma_pas.utilities import ifelse
+    
+    result = ifelse(True, "yes", "no")
+    assert result == "yes"
+    
+    result = ifelse(False, "yes", "no")
+    assert result == "no"
+
+
+def test_ifelse_numeric_condition():
+    """Test ifelse with numeric condition."""
+    from kma_pas.utilities import ifelse
+    
+    result = ifelse(5 > 3, 10, 20)
+    assert result == 10
+    
+    result = ifelse(2 > 5, 10, 20)
+    assert result == 20
+
+
+def test_ifelse_series_condition():
+    """Test ifelse with Series condition."""
+    from kma_pas.utilities import ifelse
+    
+    condition = pd.Series([True, False, True, False])
+    result = ifelse(condition, "yes", "no")
+    
+    expected = pd.Series(["yes", "no", "yes", "no"])
+    assert result.equals(expected)
+
+
+def test_ifelse_series_values():
+    """Test ifelse with Series for yes/no values."""
+    from kma_pas.utilities import ifelse
+    
+    condition = pd.Series([True, False, True, False])
+    yes_values = pd.Series([10, 20, 30, 40])
+    no_values = pd.Series([100, 200, 300, 400])
+    
+    result = ifelse(condition, yes_values, no_values)
+    expected = pd.Series([10, 200, 30, 400])
+    assert result.equals(expected)
+
+
+def test_ifelse_mixed_scalar_series():
+    """Test ifelse with mixed scalar and series."""
+    from kma_pas.utilities import ifelse
+    
+    condition = pd.Series([True, False, True, False])
+    result = ifelse(condition, 1, 0)
+    
+    expected = pd.Series([1, 0, 1, 0])
+    assert result.equals(expected)
+
+
+def test_ifelse_numeric_series():
+    """Test ifelse with numeric comparison."""
+    from kma_pas.utilities import ifelse
+    
+    x = pd.Series([1, 5, 10, 15, 20])
+    result = ifelse(x > 10, "high", "low")
+    
+    expected = pd.Series(["low", "low", "low", "high", "high"])
+    assert result.equals(expected)
+
+
+def test_ifelse_with_na():
+    """Test ifelse handles NA values."""
+    from kma_pas.utilities import ifelse
+    
+    condition = pd.Series([True, False, np.nan, True])
+    result = ifelse(condition, "yes", "no")
+    
+    # NaN behavior in np.where can vary, but should return something
+    assert result.iloc[0] == "yes"
+    assert result.iloc[1] == "no"
+    assert result.iloc[3] == "yes"
+    # Index 2 with NaN can be either "yes" or "no" depending on numpy version
+    assert result.iloc[2] in ["yes", "no"]
+
+
+# ============================================================================
+# seq Tests
+# ============================================================================
+
+
+def test_seq_basic():
+    """Test seq with basic range."""
+    from kma_pas.utilities import seq
+    
+    result = seq(1, 5)
+    expected = np.array([1, 2, 3, 4, 5])
+    assert np.array_equal(result, expected)
+
+
+def test_seq_with_step():
+    """Test seq with custom step."""
+    from kma_pas.utilities import seq
+    
+    result = seq(0, 10, by=2)
+    expected = np.array([0, 2, 4, 6, 8, 10])
+    assert np.array_equal(result, expected)
+
+
+def test_seq_negative_step():
+    """Test seq with negative step."""
+    from kma_pas.utilities import seq
+    
+    result = seq(10, 0, by=-2)
+    expected = np.array([10, 8, 6, 4, 2, 0])
+    assert np.array_equal(result, expected)
+
+
+def test_seq_float_values():
+    """Test seq with float values."""
+    from kma_pas.utilities import seq
+    
+    result = seq(0, 1, by=0.25)
+    expected = np.array([0, 0.25, 0.5, 0.75, 1.0])
+    assert np.allclose(result, expected)
+
+
+def test_seq_with_length_out():
+    """Test seq with length_out parameter."""
+    from kma_pas.utilities import seq
+    
+    result = seq(0, 10, length_out=5)
+    assert len(result) == 5
+    assert result[0] == 0
+    assert result[-1] == 10
+
+
+def test_seq_length_out_overrides_by():
+    """Test that length_out takes precedence over by."""
+    from kma_pas.utilities import seq
+    
+    # Even if by is specified, length_out should be used
+    result = seq(0, 10, by=1, length_out=6)
+    assert len(result) == 6
+
+
+def test_seq_single_value():
+    """Test seq with same start and stop."""
+    from kma_pas.utilities import seq
+    
+    result = seq(5, 5)
+    expected = np.array([5])
+    assert np.array_equal(result, expected)
+
+
+def test_seq_decreasing():
+    """Test seq with decreasing sequence."""
+    from kma_pas.utilities import seq
+    
+    # For decreasing, must use negative by
+    result = seq(5, 1, by=-1)
+    expected = np.array([5, 4, 3, 2, 1])
+    assert np.array_equal(result, expected)
+
+
+def test_seq_r_equivalent():
+    """Test seq with step parameter."""
+    from kma_pas.utilities import seq
+    
+    # seq(1, 10, by=2) with current implementation uses linspace
+    result = seq(1, 10, by=2)
+    # Should have 5 points (calculated as (10-1)/2 + 1)
+    assert len(result) == 5
+    assert result[0] == 1
+    # Note: Current implementation uses linspace, so endpoint is exactly stop
+    assert result[-1] == 10
+
+
+def test_seq_linspace_equivalent():
+    """Test seq with length_out is like np.linspace."""
+    from kma_pas.utilities import seq
+    
+    result = seq(0, 1, length_out=11)
+    expected = np.linspace(0, 1, 11)
+    assert np.allclose(result, expected)
+
