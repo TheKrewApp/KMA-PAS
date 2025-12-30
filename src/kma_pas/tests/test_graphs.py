@@ -13,6 +13,7 @@ from kma_pas.graphs import (
     plot_box,
     plot_distribution,
     plot_poly,
+    plot_heatmap,
 )
 
 matplotlib.use("Agg")
@@ -182,6 +183,15 @@ def test_plot_scatter_with_size():
     y = pd.Series([3, 2, 1])
     sizes = [50, 100, 150]
     plot_scatter(ax, y, x=x, size=sizes)
+    plt.close(fig)
+
+
+def test_plot_scatter_with_alpha():
+    """Test plot_scatter with custom alpha transparency."""
+    fig, ax = plt.subplots(1, 1)
+    x = pd.Series([1, 2, 3])
+    y = pd.Series([3, 2, 1])
+    plot_scatter(ax, y, x=x, alpha=0.3)
     plt.close(fig)
 
 
@@ -359,4 +369,58 @@ def test_plot_bar_stacked():
     })
     plot_bar(ax, df, labels=['A', 'B'], stacked=True, title="Stacked Bars")
     assert ax.get_title() == "Stacked Bars"
+    plt.close(fig)
+
+
+def test_plot_heatmap_basic():
+    """Test plot_heatmap with basic DataFrame."""
+    fig, ax = plt.subplots(1, 1)
+    df = pd.DataFrame({
+        'A': [1, 2, 3],
+        'B': [4, 5, 6],
+        'C': [7, 8, 9]
+    }, index=['X', 'Y', 'Z'])
+    plot_heatmap(ax, df, title="Test Heatmap")
+    assert ax.get_title() == "Test Heatmap"
+    plt.close(fig)
+
+
+def test_plot_heatmap_numpy():
+    """Test plot_heatmap with numpy array."""
+    fig, ax = plt.subplots(1, 1)
+    data = np.array([[1, 2], [3, 4]])
+    plot_heatmap(ax, data, title="Numpy Heatmap", xlabels=['Col1', 'Col2'], ylabels=['Row1', 'Row2'])
+    assert ax.get_title() == "Numpy Heatmap"
+    plt.close(fig)
+
+
+def test_plot_heatmap_no_values():
+    """Test plot_heatmap without value annotations."""
+    fig, ax = plt.subplots(1, 1)
+    df = pd.DataFrame({'A': [1, 2], 'B': [3, 4]})
+    plot_heatmap(ax, df, show_values=False)
+    plt.close(fig)
+
+
+def test_plot_heatmap_custom_cmap():
+    """Test plot_heatmap with custom colormap."""
+    fig, ax = plt.subplots(1, 1)
+    df = pd.DataFrame({'A': [1, 2], 'B': [3, 4]})
+    plot_heatmap(ax, df, cmap="coolwarm", title="Coolwarm Heatmap")
+    plt.close(fig)
+
+
+def test_plot_heatmap_no_cbar():
+    """Test plot_heatmap without colorbar."""
+    fig, ax = plt.subplots(1, 1)
+    df = pd.DataFrame({'A': [1, 2], 'B': [3, 4]})
+    plot_heatmap(ax, df, cbar=False)
+    plt.close(fig)
+
+
+def test_plot_heatmap_integer_format():
+    """Test plot_heatmap with integer format."""
+    fig, ax = plt.subplots(1, 1)
+    df = pd.DataFrame({'A': [10, 20], 'B': [30, 40]})
+    plot_heatmap(ax, df, fmt="d", title="Integer Heatmap")
     plt.close(fig)

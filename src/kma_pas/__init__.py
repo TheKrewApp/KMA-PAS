@@ -16,6 +16,7 @@ from .graphs import (
     plot_qq,
     plot_pmf,
     plot_cdf,
+    plot_heatmap,
 )
 from .utilities import (
     hist,
