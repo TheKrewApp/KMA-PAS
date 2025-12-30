@@ -121,6 +121,7 @@ def setup_plots(
     ncols: int = 1,
     figsize: Tuple[int, int] = (10, 6),
     maximize: bool = True,
+    experimental: bool = False,
 ) -> Tuple[Figure, Tuple]:
     """Setup the plotting environment and create figure with subplots.
 
@@ -152,6 +153,13 @@ def setup_plots(
         plot_scatter(axes[0, 1], data2)
         ```
     """
+    if not experimental:
+        if nrows > 3 or ncols > 3:
+            raise ValueError(
+                "setup_plots: nrows and ncols should not exceed 3 in stable mode. "
+                "Set experimental=True to override."
+            )
+
     fig, axes = plt.subplots(nrows, ncols, figsize=figsize)
     if maximize:
         manager = plt.get_current_fig_manager()
