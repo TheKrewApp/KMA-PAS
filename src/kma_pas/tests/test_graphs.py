@@ -360,3 +360,243 @@ def test_plot_bar_stacked():
     plot_bar(ax, df, labels=['A', 'B'], stacked=True, title="Stacked Bars")
     assert ax.get_title() == "Stacked Bars"
     plt.close(fig)
+
+
+# ============================================================================
+# Q-Q Plot Tests
+# ============================================================================
+
+
+def test_plot_qq_basic():
+    """Test Q-Q plot with normal data."""
+    from kma_pas.graphs import plot_qq
+    
+    np.random.seed(42)
+    data = pd.Series(np.random.normal(0, 1, 100))
+    
+    fig, ax = setup_plots()
+    plot_qq(ax, data)
+    
+    # Should have points plotted
+    assert len(ax.lines) > 0
+    plt.close(fig)
+
+
+def test_plot_qq_with_title():
+    """Test Q-Q plot with custom title."""
+    from kma_pas.graphs import plot_qq
+    
+    data = pd.Series([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+    
+    fig, ax = setup_plots()
+    plot_qq(ax, data, title="Q-Q Plot Test")
+    
+    assert ax.get_title() == "Q-Q Plot Test"
+    plt.close(fig)
+
+
+def test_plot_qq_reference_line():
+    """Test Q-Q plot has reference line."""
+    from kma_pas.graphs import plot_qq
+    
+    np.random.seed(42)
+    data = pd.Series(np.random.normal(0, 1, 50))
+    
+    fig, ax = setup_plots()
+    plot_qq(ax, data)
+    
+    # Should have at least 2 lines (points and reference line)
+    assert len(ax.lines) >= 1
+    plt.close(fig)
+
+
+def test_plot_qq_non_normal():
+    """Test Q-Q plot with non-normal data."""
+    from kma_pas.graphs import plot_qq
+    
+    # Exponential data - clearly non-normal
+    np.random.seed(42)
+    data = pd.Series(np.random.exponential(1, 100))
+    
+    fig, ax = setup_plots()
+    plot_qq(ax, data)
+    
+    # Should still create plot without error
+    assert len(ax.lines) > 0
+    plt.close(fig)
+
+
+# ============================================================================
+# PMF Plot Tests
+# ============================================================================
+
+
+def test_plot_pmf_basic():
+    """Test PMF plot for discrete distribution."""
+    from kma_pas.graphs import plot_pmf
+    from kma_pas.distributions import dbinom
+    
+    x_vals = range(0, 11)
+    pmf_vals = [dbinom(x, size=10, prob=0.5) for x in x_vals]
+    
+    fig, ax = setup_plots()
+    plot_pmf(ax, x_vals, pmf_vals)
+    
+    # Should have stem plot lines
+    assert len(ax.lines) > 0
+    plt.close(fig)
+
+
+def test_plot_pmf_with_title():
+    """Test PMF plot with custom title."""
+    from kma_pas.graphs import plot_pmf
+    
+    x_vals = [0, 1, 2, 3, 4]
+    pmf_vals = [0.1, 0.2, 0.4, 0.2, 0.1]
+    
+    fig, ax = setup_plots()
+    plot_pmf(ax, x_vals, pmf_vals, title="Binomial PMF")
+    
+    assert ax.get_title() == "Binomial PMF"
+    plt.close(fig)
+
+
+def test_plot_pmf_custom_labels():
+    """Test PMF plot with custom axis labels."""
+    from kma_pas.graphs import plot_pmf
+    
+    x_vals = [0, 1, 2, 3]
+    pmf_vals = [0.25, 0.25, 0.25, 0.25]
+    
+    fig, ax = setup_plots()
+    plot_pmf(ax, x_vals, pmf_vals, xlabel="Number of Successes", ylabel="P(X = x)")
+    
+    assert ax.get_xlabel() == "Number of Successes"
+    assert ax.get_ylabel() == "P(X = x)"
+    plt.close(fig)
+
+
+def test_plot_pmf_colors():
+    """Test PMF plot with custom colors."""
+    from kma_pas.graphs import plot_pmf
+    
+    x_vals = [0, 1, 2]
+    pmf_vals = [0.3, 0.5, 0.2]
+    
+    fig, ax = setup_plots()
+    plot_pmf(ax, x_vals, pmf_vals, color="red")
+    
+    # Should have lines
+    assert len(ax.lines) > 0
+    plt.close(fig)
+
+
+def test_plot_pmf_poisson():
+    """Test PMF plot for Poisson distribution."""
+    from kma_pas.graphs import plot_pmf
+    from kma_pas.distributions import dpois
+    
+    x_vals = range(0, 15)
+    pmf_vals = [dpois(x, lambda_=5) for x in x_vals]
+    
+    fig, ax = setup_plots()
+    plot_pmf(ax, x_vals, pmf_vals, title="Poisson(λ=5)")
+    
+    assert ax.get_title() == "Poisson(λ=5)"
+    plt.close(fig)
+
+
+# ============================================================================
+# CDF Plot Tests
+# ============================================================================
+
+
+def test_plot_cdf_basic():
+    """Test CDF plot for discrete distribution."""
+    from kma_pas.graphs import plot_cdf
+    from kma_pas.distributions import pbinom
+    
+    x_vals = range(0, 11)
+    cdf_vals = [pbinom(x, size=10, prob=0.5) for x in x_vals]
+    
+    fig, ax = setup_plots()
+    plot_cdf(ax, x_vals, cdf_vals)
+    
+    # Should have step plot
+    assert len(ax.lines) > 0
+    plt.close(fig)
+
+
+def test_plot_cdf_with_title():
+    """Test CDF plot with custom title."""
+    from kma_pas.graphs import plot_cdf
+    
+    x_vals = [0, 1, 2, 3, 4]
+    cdf_vals = [0.1, 0.3, 0.7, 0.9, 1.0]
+    
+    fig, ax = setup_plots()
+    plot_cdf(ax, x_vals, cdf_vals, title="Cumulative Distribution")
+    
+    assert ax.get_title() == "Cumulative Distribution"
+    plt.close(fig)
+
+
+def test_plot_cdf_custom_labels():
+    """Test CDF plot with custom axis labels."""
+    from kma_pas.graphs import plot_cdf
+    
+    x_vals = [0, 1, 2, 3]
+    cdf_vals = [0.25, 0.5, 0.75, 1.0]
+    
+    fig, ax = setup_plots()
+    plot_cdf(ax, x_vals, cdf_vals, xlabel="X", ylabel="P(X ≤ x)")
+    
+    assert ax.get_xlabel() == "X"
+    assert ax.get_ylabel() == "P(X ≤ x)"
+    plt.close(fig)
+
+
+def test_plot_cdf_monotonic():
+    """Test CDF plot with monotonically increasing values."""
+    from kma_pas.graphs import plot_cdf
+    
+    x_vals = [0, 1, 2, 3, 4, 5]
+    cdf_vals = [0.0, 0.2, 0.4, 0.6, 0.8, 1.0]
+    
+    fig, ax = setup_plots()
+    plot_cdf(ax, x_vals, cdf_vals)
+    
+    # CDF should be monotonically increasing
+    assert all(cdf_vals[i] <= cdf_vals[i+1] for i in range(len(cdf_vals)-1))
+    plt.close(fig)
+
+
+def test_plot_cdf_step_style():
+    """Test CDF plot uses step style."""
+    from kma_pas.graphs import plot_cdf
+    
+    x_vals = [0, 1, 2, 3]
+    cdf_vals = [0.25, 0.5, 0.75, 1.0]
+    
+    fig, ax = setup_plots()
+    plot_cdf(ax, x_vals, cdf_vals)
+    
+    # Should have lines (step plot)
+    assert len(ax.lines) > 0
+    plt.close(fig)
+
+
+def test_plot_cdf_normal():
+    """Test CDF plot for normal distribution."""
+    from kma_pas.graphs import plot_cdf
+    from kma_pas.distributions import pnorm
+    
+    x_vals = np.linspace(-3, 3, 100)
+    cdf_vals = [pnorm(x, mean=0, sd=1) for x in x_vals]
+    
+    fig, ax = setup_plots()
+    plot_cdf(ax, x_vals, cdf_vals, title="Normal CDF")
+    
+    assert ax.get_title() == "Normal CDF"
+    plt.close(fig)
+

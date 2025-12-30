@@ -21,6 +21,10 @@ from kma_pas.descriptive import (
     sum_location,
     sum_variability,
     sum_shape,
+    cov,
+    cor,
+    trimmed_mean,
+    bowley,
 )
 
 
@@ -560,3 +564,261 @@ def test_sum_shape_with_na():
     result = sum_shape(data)
     assert isinstance(result, pd.Series)
     assert not result.isna().any()
+
+
+# ============================================================================
+# Covariance and Correlation Tests
+# ============================================================================
+
+
+def test_cov_basic():
+    """Test covariance calculation."""
+    x = pd.Series([1, 2, 3, 4, 5])
+    y = pd.Series([2, 4, 6, 8, 10])
+    result = cov(x, y)
+    
+    # y = 2*x, so cov should be positive
+    assert result > 0
+    # Check against pandas
+    expected = x.cov(y)
+    assert np.isclose(result, expected, rtol=1e-10)
+
+
+def test_cov_negative():
+    """Test covariance with negative correlation."""
+    x = pd.Series([1, 2, 3, 4, 5])
+    y = pd.Series([10, 8, 6, 4, 2])
+    result = cov(x, y)
+    
+    # Negative relationship
+    assert result < 0
+
+
+def test_cov_with_na_default():
+    """Test covariance with NA values (default behavior)."""
+    x = pd.Series([1, 2, np.nan, 4, 5])
+    y = pd.Series([2, 4, 6, 8, 10])
+    
+    # Default use="everything" returns NaN when NA present
+    result = cov(x, y)
+    assert np.isnan(result)
+
+
+def test_cov_with_na_complete():
+    """Test covariance with NA values using complete.obs."""
+    x = pd.Series([1, 2, np.nan, 4, 5])
+    y = pd.Series([2, 4, 6, 8, 10])
+    result = cov(x, y, use="complete.obs")
+    
+    # Should remove the row with NA
+    assert not np.isnan(result)
+
+
+def test_cov_identical_series():
+    """Test covariance of series with itself equals variance."""
+    x = pd.Series([1, 2, 3, 4, 5])
+    cov_result = cov(x, x)
+    var_result = var(x)
+    
+    assert np.isclose(cov_result, var_result, rtol=1e-10)
+
+
+def test_cor_perfect_positive():
+    """Test correlation with perfect positive relationship."""
+    x = pd.Series([1, 2, 3, 4, 5])
+    y = pd.Series([2, 4, 6, 8, 10])  # y = 2*x
+    result = cor(x, y)
+    
+    assert np.isclose(result, 1.0, rtol=1e-10)
+
+
+def test_cor_perfect_negative():
+    """Test correlation with perfect negative relationship."""
+    x = pd.Series([1, 2, 3, 4, 5])
+    y = pd.Series([10, 8, 6, 4, 2])
+    result = cor(x, y)
+    
+    assert np.isclose(result, -1.0, rtol=1e-10)
+
+
+def test_cor_no_correlation():
+    """Test correlation with no correlation."""
+    # Create uncorrelated data
+    np.random.seed(42)
+    x = pd.Series(np.random.normal(0, 1, 100))
+    y = pd.Series(np.random.normal(0, 1, 100))
+    result = cor(x, y)
+    
+    # Should be close to 0 (not exactly 0 due to randomness)
+    assert abs(result) < 0.3
+
+
+def test_cor_pearson():
+    """Test Pearson correlation (default)."""
+    x = pd.Series([1, 2, 3, 4, 5])
+    y = pd.Series([2, 3, 5, 7, 8])
+    result = cor(x, y, method="pearson")
+    
+    # Check against pandas
+    expected = x.corr(y, method="pearson")
+    assert np.isclose(result, expected, rtol=1e-10)
+
+
+def test_cor_spearman():
+    """Test Spearman correlation."""
+    x = pd.Series([1, 2, 3, 4, 5])
+    y = pd.Series([2, 3, 5, 7, 8])
+    result = cor(x, y, method="spearman")
+    
+    # Check against pandas
+    expected = x.corr(y, method="spearman")
+    assert np.isclose(result, expected, rtol=1e-10)
+
+
+def test_cor_kendall():
+    """Test Kendall correlation."""
+    x = pd.Series([1, 2, 3, 4, 5])
+    y = pd.Series([2, 3, 5, 7, 8])
+    result = cor(x, y, method="kendall")
+    
+    # Check against pandas
+    expected = x.corr(y, method="kendall")
+    assert np.isclose(result, expected, rtol=1e-10)
+
+
+def test_cor_with_na():
+    """Test correlation with NA values."""
+    x = pd.Series([1, 2, np.nan, 4, 5])
+    y = pd.Series([2, 4, 6, 8, 10])
+    result = cor(x, y, use="complete.obs")
+    
+    # Should handle NAs
+    assert not np.isnan(result)
+
+
+def test_cor_constant_series():
+    """Test correlation with constant series."""
+    x = pd.Series([1, 1, 1, 1, 1])
+    y = pd.Series([2, 3, 4, 5, 6])
+    
+    # Correlation with constant series is undefined (NaN)
+    result = cor(x, y)
+    assert np.isnan(result)
+
+
+# ============================================================================
+# Bowley Coefficient Tests
+# ============================================================================
+
+
+def test_bowley_basic():
+    """Test Bowley coefficient of skewness."""
+    # Symmetric data
+    data = pd.Series([1, 2, 3, 4, 5, 6, 7])
+    result = bowley(data)
+    
+    # Symmetric data should have skewness near 0
+    assert abs(result) < 0.1
+
+
+def test_bowley_right_skewed():
+    """Test Bowley coefficient with right-skewed data."""
+    # Exponential distribution is right-skewed
+    np.random.seed(42)
+    data = pd.Series(np.random.exponential(1, 100))
+    result = bowley(data)
+    
+    # Right-skewed should be positive
+    assert result > 0
+
+
+def test_bowley_left_skewed():
+    """Test Bowley coefficient with left-skewed data."""
+    # Negated exponential is left-skewed
+    np.random.seed(42)
+    data = pd.Series(-np.random.exponential(1, 100))
+    result = bowley(data)
+    
+    # Left-skewed should be negative
+    assert result < 0
+
+
+def test_bowley_custom_alpha():
+    """Test Bowley coefficient with custom alpha."""
+    data = pd.Series([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+    result = bowley(data, alpha=0.1)
+    
+    # Should return a value
+    assert isinstance(result, float)
+
+
+def test_bowley_normal_distribution():
+    """Test Bowley coefficient on normal distribution."""
+    np.random.seed(42)
+    data = pd.Series(np.random.normal(0, 1, 1000))
+    result = bowley(data)
+    
+    # Normal distribution should have skewness near 0
+    assert abs(result) < 0.1
+
+
+def test_bowley_with_na():
+    """Test Bowley coefficient with NA values."""
+    data = pd.Series([1, 2, np.nan, 4, 5, 6, 7])
+    result = bowley(data)
+    
+    # Should handle NAs
+    assert not np.isnan(result)
+
+
+def test_bowley_range():
+    """Test Bowley coefficient is in valid range."""
+    data = pd.Series([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+    result = bowley(data)
+    
+    # Bowley coefficient should be in [-1, 1]
+    assert -1 <= result <= 1
+
+
+# ============================================================================
+# Trimmed Mean Additional Tests
+# ============================================================================
+
+
+def test_trimmed_mean_basic():
+    """Test trimmed mean function."""
+    data = pd.Series([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+    result = trimmed_mean(data, trim=0.1)
+    
+    # 10% trim from each end: removes 1 and 10
+    # Mean of [2, 3, 4, 5, 6, 7, 8, 9] = 5.5
+    assert np.isclose(result, 5.5, rtol=1e-10)
+
+
+def test_trimmed_mean_no_trim():
+    """Test trimmed mean with trim=0."""
+    data = pd.Series([1, 2, 3, 4, 5])
+    result = trimmed_mean(data, trim=0)
+    
+    # Should equal regular mean
+    assert np.isclose(result, mean(data), rtol=1e-10)
+
+
+def test_trimmed_mean_with_outliers():
+    """Test trimmed mean removes outliers."""
+    data = pd.Series([1, 2, 3, 4, 5, 100])
+    result_trimmed = trimmed_mean(data, trim=0.2)
+    result_regular = mean(data)
+    
+    # Trimmed mean should be less affected by outlier
+    assert result_trimmed < result_regular
+
+
+def test_trimmed_mean_equals_mean_function():
+    """Test trimmed_mean equals mean function with same trim."""
+    data = pd.Series([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+    result1 = trimmed_mean(data, trim=0.1)
+    result2 = mean(data, trim=0.1)
+    
+    assert np.isclose(result1, result2, rtol=1e-10)
+
