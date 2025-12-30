@@ -13,7 +13,10 @@ from kma_pas.distributions import (
     dgeom, pgeom, qgeom, rgeom,
     dhyper, phyper, qhyper, rhyper,
     dlnorm, plnorm, qlnorm,
-    dexp, pexp, qexp
+    dexp, pexp, qexp,
+    dlogis, plogis, qlogis,
+    dbeta, pbeta, qbeta,
+    dgamma, pgamma, qgamma,
 )
 
 
@@ -395,6 +398,211 @@ def test_qexp_basic():
     result = qexp(0.9, rate=0.5)
     expected = stats.expon.ppf(0.9, scale=1/0.5)
     assert np.isclose(result, expected, rtol=1e-10)
+
+
+# ============================================================================
+# Logistic Distribution Tests
+# ============================================================================
+
+def test_dlogis_basic():
+    """Test logistic density at x=0."""
+    result = dlogis(0, location=0, scale=1)
+    expected = stats.logistic.pdf(0, loc=0, scale=1)
+    assert np.isclose(result, expected, rtol=1e-10)
+
+
+def test_dlogis_custom_params():
+    """Test logistic density with custom parameters."""
+    result = dlogis(2, location=1, scale=2)
+    expected = stats.logistic.pdf(2, loc=1, scale=2)
+    assert np.isclose(result, expected, rtol=1e-10)
+
+
+def test_dlogis_array():
+    """Test logistic density with array input."""
+    x = np.array([-2, 0, 2])
+    result = dlogis(x, location=0, scale=1)
+    expected = stats.logistic.pdf(x, loc=0, scale=1)
+    assert np.allclose(result, expected, rtol=1e-10)
+
+
+def test_plogis_median():
+    """Test logistic CDF at median (x=location)."""
+    result = plogis(0, location=0, scale=1)
+    assert np.isclose(result, 0.5, rtol=1e-10)
+
+
+def test_plogis_custom_params():
+    """Test logistic CDF with custom parameters."""
+    result = plogis(3, location=1, scale=2)
+    expected = stats.logistic.cdf(3, loc=1, scale=2)
+    assert np.isclose(result, expected, rtol=1e-10)
+
+
+def test_plogis_lower_tail_false():
+    """Test logistic CDF with lower_tail=False."""
+    result = plogis(2, location=0, scale=1, lower_tail=False)
+    expected = 1 - stats.logistic.cdf(2, loc=0, scale=1)
+    assert np.isclose(result, expected, rtol=1e-10)
+
+
+def test_qlogis_median():
+    """Test logistic quantile at 50%."""
+    result = qlogis(0.5, location=5, scale=2)
+    assert np.isclose(result, 5, rtol=1e-10)
+
+
+def test_qlogis_quartiles():
+    """Test logistic quantiles at 25% and 75%."""
+    q1 = qlogis(0.25, location=0, scale=1)
+    q3 = qlogis(0.75, location=0, scale=1)
+    expected_q1 = stats.logistic.ppf(0.25, loc=0, scale=1)
+    expected_q3 = stats.logistic.ppf(0.75, loc=0, scale=1)
+    assert np.isclose(q1, expected_q1, rtol=1e-10)
+    assert np.isclose(q3, expected_q3, rtol=1e-10)
+
+
+# ============================================================================
+# Beta Distribution Tests
+# ============================================================================
+
+def test_dbeta_basic():
+    """Test beta density."""
+    result = dbeta(0.5, shape1=2, shape2=5)
+    expected = stats.beta.pdf(0.5, a=2, b=5)
+    assert np.isclose(result, expected, rtol=1e-10)
+
+
+def test_dbeta_symmetric():
+    """Test beta density for symmetric case."""
+    result = dbeta(0.5, shape1=2, shape2=2)
+    expected = stats.beta.pdf(0.5, a=2, b=2)
+    assert np.isclose(result, expected, rtol=1e-10)
+
+
+def test_dbeta_array():
+    """Test beta density with array input."""
+    x = np.array([0.2, 0.5, 0.8])
+    result = dbeta(x, shape1=2, shape2=3)
+    expected = stats.beta.pdf(x, a=2, b=3)
+    assert np.allclose(result, expected, rtol=1e-10)
+
+
+def test_dbeta_edges():
+    """Test beta density at edges (0 and 1)."""
+    # For shape1=2, shape2=5, density at 0 should be 0
+    result = dbeta(0, shape1=2, shape2=5)
+    assert np.isclose(result, 0, rtol=1e-10)
+
+
+def test_pbeta_basic():
+    """Test beta CDF."""
+    result = pbeta(0.5, shape1=2, shape2=5)
+    expected = stats.beta.cdf(0.5, a=2, b=5)
+    assert np.isclose(result, expected, rtol=1e-10)
+
+
+def test_pbeta_lower_tail_false():
+    """Test beta CDF with lower_tail=False."""
+    result = pbeta(0.3, shape1=2, shape2=3, lower_tail=False)
+    expected = 1 - stats.beta.cdf(0.3, a=2, b=3)
+    assert np.isclose(result, expected, rtol=1e-10)
+
+
+def test_qbeta_median():
+    """Test beta quantile at 50%."""
+    result = qbeta(0.5, shape1=2, shape2=2)
+    # For symmetric beta(2,2), median = 0.5
+    assert np.isclose(result, 0.5, rtol=1e-10)
+
+
+def test_qbeta_quartiles():
+    """Test beta quantiles."""
+    q1 = qbeta(0.25, shape1=2, shape2=5)
+    q3 = qbeta(0.75, shape1=2, shape2=5)
+    expected_q1 = stats.beta.ppf(0.25, a=2, b=5)
+    expected_q3 = stats.beta.ppf(0.75, a=2, b=5)
+    assert np.isclose(q1, expected_q1, rtol=1e-10)
+    assert np.isclose(q3, expected_q3, rtol=1e-10)
+
+
+# ============================================================================
+# Gamma Distribution Tests
+# ============================================================================
+
+def test_dgamma_basic():
+    """Test gamma density with rate parameter."""
+    result = dgamma(2, shape=3, rate=1.5)
+    expected = stats.gamma.pdf(2, a=3, scale=1/1.5)
+    assert np.isclose(result, expected, rtol=1e-10)
+
+
+def test_dgamma_with_scale():
+    """Test gamma density with scale parameter."""
+    result = dgamma(2, shape=3, scale=2)
+    expected = stats.gamma.pdf(2, a=3, scale=2)
+    assert np.isclose(result, expected, rtol=1e-10)
+
+
+def test_dgamma_array():
+    """Test gamma density with array input."""
+    x = np.array([1, 2, 3])
+    result = dgamma(x, shape=2, rate=1)
+    expected = stats.gamma.pdf(x, a=2, scale=1)
+    assert np.allclose(result, expected, rtol=1e-10)
+
+
+def test_dgamma_zero():
+    """Test gamma density at x=0."""
+    # For shape > 1, density at 0 is 0
+    result = dgamma(0, shape=2, rate=1)
+    assert np.isclose(result, 0, rtol=1e-10)
+
+
+def test_pgamma_basic():
+    """Test gamma CDF."""
+    result = pgamma(2, shape=3, rate=1.5)
+    expected = stats.gamma.cdf(2, a=3, scale=1/1.5)
+    assert np.isclose(result, expected, rtol=1e-10)
+
+
+def test_pgamma_lower_tail_false():
+    """Test gamma CDF with lower_tail=False."""
+    result = pgamma(2, shape=3, rate=1, lower_tail=False)
+    expected = 1 - stats.gamma.cdf(2, a=3, scale=1)
+    assert np.isclose(result, expected, rtol=1e-10)
+
+
+def test_qgamma_median():
+    """Test gamma quantile at 50%."""
+    result = qgamma(0.5, shape=3, rate=1)
+    expected = stats.gamma.ppf(0.5, a=3, scale=1)
+    assert np.isclose(result, expected, rtol=1e-10)
+
+
+def test_qgamma_with_scale():
+    """Test gamma quantile with scale parameter."""
+    result = qgamma(0.9, shape=2, scale=0.5)
+    expected = stats.gamma.ppf(0.9, a=2, scale=0.5)
+    assert np.isclose(result, expected, rtol=1e-10)
+
+
+def test_dgamma_rate_scale_error():
+    """Test that specifying both rate and scale raises error."""
+    with pytest.raises(ValueError):
+        dgamma(1, shape=2, rate=1, scale=1)
+
+
+def test_pgamma_rate_scale_error():
+    """Test that specifying both rate and scale raises error."""
+    with pytest.raises(ValueError):
+        pgamma(1, shape=2, rate=1, scale=1)
+
+
+def test_qgamma_rate_scale_error():
+    """Test that specifying both rate and scale raises error."""
+    with pytest.raises(ValueError):
+        qgamma(0.5, shape=2, rate=1, scale=1)
 
 
 # ============================================================================

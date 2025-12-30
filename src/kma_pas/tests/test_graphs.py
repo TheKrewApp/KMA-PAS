@@ -13,6 +13,7 @@ from kma_pas.graphs import (
     plot_box,
     plot_distribution,
     plot_poly,
+    plot_cullen_frey,
 )
 
 matplotlib.use("Agg")
@@ -32,6 +33,24 @@ def test_setup_plots_multiple():
     assert fig is not None
     assert axes is not None
     assert len(axes) == 2
+    assert len(axes[0]) == 2
+    plt.close(fig)
+
+
+def test_setup_plots_with_gap():
+    """Test setup_plots with custom gap parameter (in mm)."""
+    fig, axes = setup_plots(2, 2, (10, 8), gap=15)
+    assert fig is not None
+    assert axes is not None
+    plt.close(fig)
+
+
+def test_setup_plots_with_gap_experimental():
+    """Test setup_plots with gap in experimental mode."""
+    fig, axes = setup_plots(4, 2, (14, 16), gap=20, experimental=True)
+    assert fig is not None
+    assert axes is not None
+    assert len(axes) == 4
     assert len(axes[0]) == 2
     plt.close(fig)
 
@@ -590,13 +609,103 @@ def test_plot_cdf_normal():
     """Test CDF plot for normal distribution."""
     from kma_pas.graphs import plot_cdf
     from kma_pas.distributions import pnorm
-    
+
     x_vals = np.linspace(-3, 3, 100)
     cdf_vals = [pnorm(x, mean=0, sd=1) for x in x_vals]
-    
+
     fig, ax = setup_plots()
     plot_cdf(ax, x_vals, cdf_vals, title="Normal CDF")
-    
+
     assert ax.get_title() == "Normal CDF"
+    plt.close(fig)
+
+
+# ============================================================================
+# Cullen-Frey Graph Tests
+# ============================================================================
+
+def test_plot_cullen_frey_basic():
+    """Test basic Cullen-Frey plot."""
+    fig, ax = setup_plots()
+    # Normal-like data: skewness ~0, kurtosis ~3
+    plot_cullen_frey(ax, skewness=0.1, kurtosis=3.2)
+
+    assert ax.get_title() == "Cullen and Frey graph"
+    assert ax.get_xlabel() == "square of skewness"
+    assert ax.get_ylabel() == "kurtosis"
+    plt.close(fig)
+
+
+def test_plot_cullen_frey_skewed():
+    """Test Cullen-Frey plot with skewed data."""
+    fig, ax = setup_plots()
+    # Lognormal-like data: positive skewness, higher kurtosis
+    plot_cullen_frey(ax, skewness=1.5, kurtosis=6.0)
+
+    # Check the observed point is plotted (scatter collections)
+    assert len(ax.collections) > 0
+    plt.close(fig)
+
+
+def test_plot_cullen_frey_discrete():
+    """Test Cullen-Frey plot for discrete distributions."""
+    fig, ax = setup_plots()
+    # Poisson-like data
+    plot_cullen_frey(ax, skewness=0.5, kurtosis=3.5, discrete=True)
+
+    assert ax.get_title() == "Cullen and Frey graph"
+    plt.close(fig)
+
+
+def test_plot_cullen_frey_with_bootstrap():
+    """Test Cullen-Frey plot with bootstrap values."""
+    fig, ax = setup_plots()
+
+    # Simulate bootstrap values
+    np.random.seed(42)
+    boot_skew = np.random.normal(0.5, 0.2, 100)
+    boot_kurt = np.random.normal(4.0, 0.5, 100)
+
+    plot_cullen_frey(
+        ax,
+        skewness=0.5,
+        kurtosis=4.0,
+        boot_skewness=boot_skew,
+        boot_kurtosis=boot_kurt
+    )
+
+    # Should have bootstrap points + observation + reference points
+    assert len(ax.collections) > 1
+    plt.close(fig)
+
+
+def test_plot_cullen_frey_custom_colors():
+    """Test Cullen-Frey plot with custom colors."""
+    fig, ax = setup_plots()
+
+    plot_cullen_frey(
+        ax,
+        skewness=0.3,
+        kurtosis=3.5,
+        obs_color="red",
+        title="Custom Cullen-Frey"
+    )
+
+    assert ax.get_title() == "Custom Cullen-Frey"
+    plt.close(fig)
+
+
+def test_plot_cullen_frey_extreme_values():
+    """Test Cullen-Frey plot with extreme skewness/kurtosis."""
+    fig, ax = setup_plots()
+
+    # Exponential-like: skewness=2, kurtosis=9
+    plot_cullen_frey(ax, skewness=2.0, kurtosis=9.0)
+
+    # Check axis limits are set (Y axis is inverted)
+    xlim = ax.get_xlim()
+    ylim = ax.get_ylim()
+    assert xlim[0] < 0  # Includes negative for padding
+    assert ylim[0] > ylim[1]  # Y axis is inverted (high to low)
     plt.close(fig)
 
