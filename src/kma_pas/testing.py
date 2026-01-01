@@ -68,7 +68,7 @@ def shapiro_test(data: pd.Series) -> Tuple[float, float]:
 
     # Perform Shapiro-Wilk test
     statistic, p_value = stats.shapiro(clean_data)
-    
+
     # Print formatted output like R
     print("\n\tShapiro-Wilk normality test\n")
     print(f"data:  {data.name if data.name else 'data'}")
@@ -377,20 +377,20 @@ def ks_test(x: pd.Series, y: Union[pd.Series, str] = "norm") -> Tuple[float, flo
 
 def lillie_test(data: pd.Series) -> Tuple[float, float]:
     """Perform Lilliefors test for normality (like R's lillie.test()).
-    
+
     The Lilliefors test is a modified Kolmogorov-Smirnov test for normality.
     Unlike the standard KS test, it estimates parameters from the data,
     making it more appropriate for testing normality.
-    
+
     Args:
         data (pd.Series): Input data
-    
+
     Returns:
         Tuple[float, float]: (statistic, p_value)
             - statistic: D statistic (maximum distance from normal CDF)
             - p_value: p-value for the test
                        If p < 0.05, reject H0 (data not normal)
-    
+
     Example:
         ```py
         data = pd.Series(np.random.normal(0, 1, 100))
@@ -399,12 +399,12 @@ def lillie_test(data: pd.Series) -> Tuple[float, float]:
         if p > 0.05:
         print("Data is normally distributed")
         ```
-    
+
     Note:
         - More powerful than KS test for normality
         - Parameters estimated from data (not pre-specified)
         - Good for sample sizes > 4
-    
+
     R equivalent:
         library(nortest)
         lillie.test(x)
@@ -412,21 +412,23 @@ def lillie_test(data: pd.Series) -> Tuple[float, float]:
     try:
         from statsmodels.stats.diagnostic import lilliefors
     except ImportError:
-        raise ImportError("statsmodels is required for Lilliefors test. Install with: pip install statsmodels")
-    
+        raise ImportError(
+            "statsmodels is required for Lilliefors test. Install with: pip install statsmodels"
+        )
+
     clean_data = clean_series(data)
-    
+
     if len(clean_data) < 5:
         raise ValueError("Sample size must be at least 5")
-    
+
     # Perform Lilliefors test
-    statistic, p_value = lilliefors(clean_data, dist='norm')
-    
+    statistic, p_value = lilliefors(clean_data, dist="norm")
+
     # Print formatted output like R
     print("\n\tLilliefors (Kolmogorov-Smirnov) normality test\n")
     print(f"data:  {data.name if data.name else 'data'}")
     print(f"D = {statistic:.6g}, p-value = {p_value:.6g}\n")
-    
+
     return float(statistic), float(p_value)
 
 
@@ -435,13 +437,13 @@ def anderson_test(
     dist: str = "pnorm",
     mean: Optional[float] = None,
     sd: Optional[float] = None,
-    **kwargs
+    **kwargs,
 ) -> dict:
     """Perform Anderson-Darling test for distribution fit (like R's ad.test()).
-    
+
     The Anderson-Darling test is a modification of the Kolmogorov-Smirnov test
     that gives more weight to the tails of the distribution.
-    
+
     Args:
         data (pd.Series): Input data
         dist (str, optional): Distribution to test against. Default: "pnorm"
@@ -449,14 +451,14 @@ def anderson_test(
         mean (float, optional): Mean for normal distribution. If None, estimated from data
         sd (float, optional): Standard deviation for normal. If None, estimated from data
         **kwargs: Additional parameters for other distributions
-    
+
     Returns:
         dict: Dictionary containing:
             - 'statistic': A² statistic
             - 'critical_values': Array of critical values
             - 'significance_levels': Array of significance levels (%)
             - 'p_value': Approximate p-value (for normal distribution)
-    
+
     Example:
         ```py
         from kma_pas import anderson_test, mean, sd
@@ -470,13 +472,13 @@ def anderson_test(
         if result['statistic'] < result['critical_values'][2]:  # 5% level
         print("Data is normally distributed (at 5% level)")
         ```
-    
+
     Note:
         - More powerful than KS test, especially for tail behavior
         - Critical values provided for different significance levels
         - For normal distribution, also provides approximate p-value
         - When mean/sd are specified, data is standardized before testing
-    
+
     R equivalent:
         library(nortest)
         ad.test(x)
@@ -484,29 +486,24 @@ def anderson_test(
         AndersonDarlingTest(x, "pnorm", mean=mean(x), sd=sd(x))
     """
     from kma_pas.descriptive import mean as calc_mean, sd as calc_sd
-    
+
     clean_data = clean_series(data)
-    
+
     if len(clean_data) < 8:
         raise ValueError("Sample size must be at least 8")
-    
+
     # Handle R-style distribution names
-    dist_map = {
-        "pnorm": "norm",
-        "pexp": "expon",
-        "norm": "norm",
-        "expon": "expon"
-    }
+    dist_map = {"pnorm": "norm", "pexp": "expon", "norm": "norm", "expon": "expon"}
     scipy_dist = dist_map.get(dist, dist)
-    
+
     # Determine if parameters are specified or estimated
-    params_specified = (mean is not None or sd is not None)
-    
+    params_specified = mean is not None or sd is not None
+
     # Standardize data if testing for normal distribution with parameters
     if scipy_dist == "norm":
         data_mean = mean if mean is not None else calc_mean(clean_data)
         data_sd = sd if sd is not None else calc_sd(clean_data)
-        
+
         # Standardize data
         standardized = (clean_data - data_mean) / data_sd
         result = stats.anderson(standardized, dist=scipy_dist)
@@ -515,49 +512,81 @@ def anderson_test(
         data_mean = calc_mean(clean_data)
         data_sd = calc_sd(clean_data)
         result = stats.anderson(clean_data, dist=scipy_dist)
-    
+
     # Calculate p-value for normal distribution
     A2 = result.statistic
     n = len(clean_data)
-    
+
     if params_specified:
         # Parameters are specified: use formula for complete distribution
         # Apply small sample correction to match R more closely
-        A2_corrected = A2 * (1 + 4/n - 25/(n**2))
-        
+        A2_corrected = A2 * (1 + 4 / n - 25 / (n**2))
+
         # Marsaglia & Marsaglia (2004) formula - matches R's DescTools
         if A2_corrected < 2:
-            p_value = 1 - np.exp(-1.2337141 / A2_corrected) * (2.00012 + (0.247105 - (0.0649821 - (0.0347962 - (0.0116720 - 0.00168691 * A2_corrected) * A2_corrected) * A2_corrected) * A2_corrected) * A2_corrected)
+            p_value = 1 - np.exp(-1.2337141 / A2_corrected) * (
+                2.00012
+                + (
+                    0.247105
+                    - (
+                        0.0649821
+                        - (
+                            0.0347962
+                            - (0.0116720 - 0.00168691 * A2_corrected) * A2_corrected
+                        )
+                        * A2_corrected
+                    )
+                    * A2_corrected
+                )
+                * A2_corrected
+            )
         else:
-            p_value = np.exp(-np.exp(1.0776 - (2.30695 - (0.43424 - (0.082433 - (0.008056 - 0.0003146 * A2_corrected) * A2_corrected) * A2_corrected) * A2_corrected) * A2_corrected))
+            p_value = np.exp(
+                -np.exp(
+                    1.0776
+                    - (
+                        2.30695
+                        - (
+                            0.43424
+                            - (
+                                0.082433
+                                - (0.008056 - 0.0003146 * A2_corrected) * A2_corrected
+                            )
+                            * A2_corrected
+                        )
+                        * A2_corrected
+                    )
+                    * A2_corrected
+                )
+            )
     else:
         # Parameters estimated from data: use Stephens (1986) formula
-        A2_adj = A2 * (1.0 + 0.75/n + 2.25/(n*n))
-        
+        A2_adj = A2 * (1.0 + 0.75 / n + 2.25 / (n * n))
+
         if A2_adj >= 0.6:
-            p_value = np.exp(1.2937 - 5.709*A2_adj + 0.0186*A2_adj**2)
+            p_value = np.exp(1.2937 - 5.709 * A2_adj + 0.0186 * A2_adj**2)
         elif A2_adj >= 0.34:
-            p_value = np.exp(0.9177 - 4.279*A2_adj - 1.38*A2_adj**2)
+            p_value = np.exp(0.9177 - 4.279 * A2_adj - 1.38 * A2_adj**2)
         elif A2_adj >= 0.2:
-            p_value = 1.0 - np.exp(-8.318 + 42.796*A2_adj - 59.938*A2_adj**2)
+            p_value = 1.0 - np.exp(-8.318 + 42.796 * A2_adj - 59.938 * A2_adj**2)
         else:
-            p_value = 1.0 - np.exp(-13.436 + 101.14*A2_adj - 223.73*A2_adj**2)
-    
+            p_value = 1.0 - np.exp(-13.436 + 101.14 * A2_adj - 223.73 * A2_adj**2)
+
     # Clip to valid range
     p_value = np.clip(p_value, 0.0, 1.0)
-    
+
     # Print formatted output like R
     print("\n\tAnderson-Darling test of goodness-of-fit")
     print("\tNull hypothesis: Normal distribution")
     print(f"\twith parameters mean = {data_mean:.3g}, sd = {data_sd:.3g}\n")
     print(f"data:  {data.name if data.name else 'data'}")
     print(f"An = {result.statistic:.4g}, p-value = {p_value:.4g}\n")
-    
+
     output = {
-        'statistic': float(result.statistic),
-        'critical_values': result.critical_values.tolist(),
-        'significance_levels': result.significance_level.tolist(),
-        'p_value': float(p_value)
+        "statistic": float(result.statistic),
+        "critical_values": result.critical_values.tolist(),
+        "significance_levels": result.significance_level.tolist(),
+        "p_value": float(p_value),
     }
-    
+
     return output
