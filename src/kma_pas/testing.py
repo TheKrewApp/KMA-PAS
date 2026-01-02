@@ -8,6 +8,8 @@ Functions for testing statistical hypotheses:
 - t_test: One-sample, two-sample, and paired t-tests
 - var_test: F-test for equality of variances
 - ks_test: Kolmogorov-Smirnov test
+- chi2_test: Chi-square test of independence for categorical variables
+- cramers_v: Cramér's V measure of association for categorical variables
 """
 
 from typing import Tuple, Literal, Union, Optional
@@ -590,3 +592,93 @@ def anderson_test(
     }
 
     return output
+
+
+def chi2_test(table: pd.DataFrame) -> dict:
+    """
+    Perform Chi-square test of independence for a contingency table.
+
+    Tests whether two categorical variables are independent.
+
+    Args:
+        table: Contingency table (from table() function)
+
+    Returns:
+        dict with:
+            - statistic: Chi-square statistic
+            - p_value: p-value
+            - dof: degrees of freedom
+            - expected: expected frequencies
+
+    Example:
+        ```py
+        t = table(clarity, color)
+        result = chi2_test(t)
+        # p < 0.05 → variables are related
+        # p >= 0.05 → cannot reject independence
+        ```
+    """
+    chi2, p_value, dof, expected = stats.chi2_contingency(table)
+
+    print("\n\tPearson's Chi-squared test\n")
+    print(f"X-squared = {chi2:.4f}, df = {dof}, p-value = {p_value:.4g}\n")
+
+    if p_value < 0.05:
+        print("Zamítáme H0: proměnné JSOU závislé")
+    else:
+        print("Nezamítáme H0: proměnné jsou nezávislé")
+
+    return {
+        "statistic": float(chi2),
+        "p_value": float(p_value),
+        "dof": int(dof),
+        "expected": pd.DataFrame(expected, index=table.index, columns=table.columns),
+    }
+
+
+def cramers_v(table: pd.DataFrame) -> float:
+    """
+    Calculate Cramér's V - measure of association between categorical variables.
+
+    Cramér's V is based on chi-square statistic and measures the strength
+    of association between two categorical variables.
+
+    Args:
+        table: Contingency table (from table() function)
+
+    Returns:
+        float: Cramér's V coefficient (0 to 1)
+
+    Interpretation:
+        - < 0.1: Negligible (zanedbatelný)
+        - 0.1 - 0.3: Weak (slabý)
+        - 0.3 - 0.5: Moderate (střední)
+        - > 0.5: Strong (silný)
+
+    Example:
+        ```py
+        t = table(clarity, color)
+        v = cramers_v(t)
+        print(f"Cramér's V = {v:.4f}")
+        ```
+    """
+    chi2, _, _, _ = stats.chi2_contingency(table)
+    n = table.values.sum()
+    min_dim = min(table.shape[0] - 1, table.shape[1] - 1)
+
+    if min_dim == 0:
+        return 0.0
+
+    v = np.sqrt(chi2 / (n * min_dim))
+
+    print(f"\nCramér's V = {v:.4f}")
+    if v < 0.1:
+        print("Interpretace: Zanedbatelný vztah")
+    elif v < 0.3:
+        print("Interpretace: Slabý vztah")
+    elif v < 0.5:
+        print("Interpretace: Střední vztah")
+    else:
+        print("Interpretace: Silný vztah")
+
+    return float(v)

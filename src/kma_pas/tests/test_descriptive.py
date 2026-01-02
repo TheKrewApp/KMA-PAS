@@ -25,6 +25,7 @@ from kma_pas.descriptive import (
     cor,
     trimmed_mean,
     bowley,
+    moors,
     outliers,
 )
 
@@ -741,6 +742,56 @@ def test_bowley_invalid_alpha():
         assert False, "Should raise ValueError"
     except ValueError:
         pass
+
+
+# Tests for moors function
+def test_moors_basic():
+    """Test Moors kurtosis with basic data."""
+    data = pd.Series(range(1, 101))
+    result = moors(data)
+    assert isinstance(result, float)
+
+
+def test_moors_normal_distribution():
+    """Test Moors kurtosis with normal distribution."""
+    np.random.seed(42)
+    data = pd.Series(np.random.normal(0, 1, 10000))
+    result = moors(data)
+    # Should be close to 1.23 for normal distribution
+    assert 1.0 < result < 1.5
+
+
+def test_moors_leptokurtic():
+    """Test Moors kurtosis with heavy-tailed data."""
+    np.random.seed(42)
+    # t-distribution with low df has heavy tails
+    data = pd.Series(np.random.standard_t(df=3, size=10000))
+    result = moors(data)
+    # Should be > 1.23 for leptokurtic
+    assert result > 1.2
+
+
+def test_moors_uniform():
+    """Test Moors kurtosis with uniform distribution."""
+    data = pd.Series(np.linspace(0, 100, 1000))
+    result = moors(data)
+    # Uniform is platykurtic, should be < 1.23
+    assert result < 1.3
+
+
+def test_moors_with_na():
+    """Test Moors kurtosis with NA values."""
+    data = pd.Series([1, 2, np.nan, 4, 5, 6, 7, 8, 9, 10, 11, 12])
+    result = moors(data)
+    assert isinstance(result, float)
+    assert not np.isnan(result)
+
+
+def test_moors_constant_data():
+    """Test Moors kurtosis with constant data returns NaN."""
+    data = pd.Series([5, 5, 5, 5, 5, 5, 5, 5])
+    result = moors(data)
+    assert np.isnan(result)
 
 
 # Tests for outliers function

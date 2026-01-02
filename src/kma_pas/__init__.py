@@ -84,6 +84,10 @@ from .descriptive import (
     modus,
     cov,
     cor,
+    bowley,
+    moors,
+    outliers,
+    trimmed_mean,
 )
 from .testing import (
     shapiro_test,
@@ -92,6 +96,8 @@ from .testing import (
     t_test,
     var_test,
     ks_test,
+    chi2_test,
+    cramers_v,
 )
 from .table import (
     unique,

@@ -34,6 +34,7 @@ Functions:
 - cor: Calculate correlation between two variables.
 - trimmed_mean: Calculate the trimmed mean.
 - bowley: Calculate Bowley's quantile skewness.
+- moors: Calculate Moors' octile kurtosis.
 - outliers: Identify outliers with support for IQR and sd methods.
 """
 
@@ -587,6 +588,54 @@ def bowley(data: pd.Series, alpha: float = 0.25) -> float:
         return 0.0
 
     return float((q3 + q1 - 2 * q2) / denominator)
+
+
+def moors(data: pd.Series) -> float:
+    """
+    Calculate Moors' octile kurtosis coefficient.
+
+    This is a robust measure of kurtosis that uses octiles instead of moments,
+    making it less sensitive to outliers than the classical kurtosis measure.
+
+    Args:
+        data: Input Series
+
+    Returns:
+        Moors' kurtosis coefficient
+        - T = 1.23 for normal distribution
+        - T > 1.23 indicates leptokurtic (heavy tails, sharp peak)
+        - T < 1.23 indicates platykurtic (light tails, flat peak)
+
+    Formula:
+        T = ((E7 - E5) + (E3 - E1)) / (E6 - E2)
+        where E_i is the i-th octile (i/8 quantile)
+
+    Reference:
+        Moors, J. J. A. (1988). A quantile alternative for kurtosis.
+        The Statistician, 37(1), 25-32.
+
+    Example:
+        ```py
+        s = pd.Series([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+        moors(s)
+        ```
+    """
+    clean_data = clean_series(data)
+
+    # Calculate octiles (i/8 quantiles)
+    e1 = clean_data.quantile(1 / 8)
+    e2 = clean_data.quantile(2 / 8)
+    e3 = clean_data.quantile(3 / 8)
+    e5 = clean_data.quantile(5 / 8)
+    e6 = clean_data.quantile(6 / 8)
+    e7 = clean_data.quantile(7 / 8)
+
+    # Moors' formula
+    denominator = e6 - e2
+    if denominator == 0:
+        return float("nan")
+
+    return float(((e7 - e5) + (e3 - e1)) / denominator)
 
 
 def outliers(
