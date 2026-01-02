@@ -195,6 +195,48 @@ def rnorm(n: int, mean: float = 0, sd: float = 1) -> np.ndarray:
     return stats.norm.rvs(loc=mean, scale=sd, size=n)
 
 
+def qt(
+    p: Union[float, np.ndarray, pd.Series],
+    df: float,
+    lower_tail: bool = True,
+) -> Union[float, np.ndarray]:
+    """Calculate t-distribution quantiles (like R's qt()).
+
+    Returns the value x such that P(X <= x) = p for a Student's t-distribution.
+
+    Args:
+        p (float | np.ndarray | pd.Series): Probability value(s) between 0 and 1
+        df (float): Degrees of freedom
+        lower_tail (bool, optional): If True, p is P(X <= x), else P(X > x). Default: True
+
+    Returns:
+        float | np.ndarray: Quantile value(s)
+
+    Example:
+        ```py
+        # 97.5th percentile with 10 degrees of freedom
+        qt(0.975, df=10)
+        # 2.228138852
+        ```
+
+        ```py
+        # For 95% confidence interval with 20 df
+        qt([0.025, 0.975], df=20)
+        # array([-2.08596, 2.08596])
+        ```
+
+        ```py
+        # Critical value for one-sided test
+        qt(0.95, df=30)
+        # 1.697260887
+        ```
+    """
+    if lower_tail:
+        return stats.t.ppf(p, df)
+    else:
+        return stats.t.isf(p, df)
+
+
 def dunif(
     x: Union[float, np.ndarray, pd.Series], min: float = 0, max: float = 1
 ) -> Union[float, np.ndarray]:

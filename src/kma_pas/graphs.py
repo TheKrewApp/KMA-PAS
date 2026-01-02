@@ -447,6 +447,8 @@ def plot_hist(
     break_type: str = "pretty",
     show_values: bool = False,
     density: bool = False,
+    percentiles: List[float] | None = None,
+    show_mean: bool = False,
 ):
     """Create a histogram showing the distribution of continuous data.
 
@@ -474,6 +476,10 @@ def plot_hist(
         density (bool, optional): If True, plots probability density instead of frequency.
             This makes the histogram compatible with density curves from dnorm().
             Area under histogram = 1. Default: False
+        percentiles (List[float], optional): List of percentiles to mark on the plot (e.g., [2.5, 97.5] for 95% CI).
+            Draws red dashed vertical lines at the specified percentiles. Default: None
+        show_mean (bool, optional): If True, draws a navy solid vertical line at the mean.
+            Useful for bootstrap distributions. Default: False
 
     Returns:
         None: Modifies the axes object in place
@@ -491,6 +497,12 @@ def plot_hist(
         x = seq(min(data), max(data), by=0.1)
         y = dnorm(x, mean(data), sd(data))
         plot_line(ax, y, x=x, color='red')
+        ```
+        
+        ```py
+        # Bootstrap distribution with confidence intervals
+        plot_hist(ax, bootstrap_means, percentiles=[2.5, 97.5], show_mean=True,
+                  title='Bootstrap Distribution', color='honeydew')
         ```
     """
     if values is None:
@@ -550,6 +562,24 @@ def plot_hist(
                     ax.text(x_pos, y_pos, f"{height:.3f}", ha="center", va="bottom", fontsize=9)
                 else:
                     ax.text(x_pos, y_pos, str(int(height)), ha="center", va="bottom", fontsize=9)
+
+    # Draw percentile lines if requested
+    if percentiles is not None:
+        percentile_values = np.percentile(values.dropna(), percentiles)
+        for pct, val in zip(percentiles, percentile_values):
+            ax.axvline(val, color='red', linewidth=2, linestyle='--', 
+                      label=f'{pct}% = {val:.2f}')
+    
+    # Draw mean line if requested
+    if show_mean:
+        from kma_pas.descriptive import mean as kma_mean
+        mean_val = kma_mean(values.dropna())
+        ax.axvline(mean_val, color='navy', linewidth=3, 
+                  label=f'Průměr = {mean_val:.2f}')
+    
+    # Add legend if percentiles or mean were drawn
+    if percentiles is not None or show_mean:
+        ax.legend()
 
     # Set x-axis ticks to match bin edges for clarity
     ax.set_xticks(bin_edges)

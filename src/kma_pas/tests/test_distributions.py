@@ -7,6 +7,7 @@ from scipy import stats
 
 from kma_pas.distributions import (
     dnorm, pnorm, qnorm, rnorm,
+    qt,
     dunif, punif, runif,
     dbinom, pbinom, qbinom, rbinom,
     dpois, ppois, qpois, rpois,
@@ -95,6 +96,38 @@ def test_rnorm_mean_sd():
     result = rnorm(10000, mean=10, sd=3)
     assert np.isclose(result.mean(), 10, atol=0.1)
     assert np.isclose(result.std(), 3, atol=0.1)
+
+
+# ============================================================================
+# T-Distribution Tests
+# ============================================================================
+
+def test_qt_median():
+    """Test t-distribution quantile at p=0.5 should be 0."""
+    result = qt(0.5, df=10)
+    assert np.isclose(result, 0, atol=1e-10)
+
+
+def test_qt_975_df10():
+    """Test t-distribution 97.5% quantile with df=10."""
+    result = qt(0.975, df=10)
+    expected = stats.t.ppf(0.975, 10)
+    assert np.isclose(result, expected, rtol=1e-10)
+
+
+def test_qt_array():
+    """Test t-distribution quantiles with array input."""
+    p = np.array([0.025, 0.5, 0.975])
+    result = qt(p, df=20)
+    expected = stats.t.ppf(p, 20)
+    assert np.allclose(result, expected, rtol=1e-10)
+
+
+def test_qt_lower_tail_false():
+    """Test t-distribution quantile with lower_tail=False."""
+    result = qt(0.05, df=15, lower_tail=False)
+    expected = stats.t.isf(0.05, 15)
+    assert np.isclose(result, expected, rtol=1e-10)
 
 
 # ============================================================================

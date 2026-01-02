@@ -126,7 +126,13 @@ def prop_table(
     """
     if isinstance(data, pd.Series):
         # Single variable - frequency proportions
-        result = data.value_counts(normalize=True).sort_index()
+        # If it's already a frequency table (from table()), just normalize
+        if data.name == 'count':
+            # This is output from table() - preserve index
+            result = pd.Series(data.values / data.sum(), index=data.index, name='proportion')
+        else:
+            # Raw data - compute frequencies
+            result = data.value_counts(normalize=True).sort_index()
     elif isinstance(data, pd.DataFrame):
         # Contingency table
         if margin is None:
