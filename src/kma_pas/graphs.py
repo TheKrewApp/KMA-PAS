@@ -23,6 +23,7 @@ functions:
 - plot_qq: Create a Q-Q plot for normality testing.
 - plot_pmf: Plot probability mass function for discrete distributions.
 - plot_cdf: Plot cumulative distribution function for discrete distributions.
+- plot_heatmap: Create a heatmap for matrix data (correlation, contingency tables).
 """ 
 
 
@@ -195,6 +196,7 @@ def setup_plots(
             except Exception:
                 pass
     return fig, axes
+
 
 
 def show_plots():
@@ -644,6 +646,7 @@ def plot_scatter(
     x: List[int] | pd.Series | None = None,
     title: str = "",
     size: Union[int, List[int], pd.Series, None] = None,
+    alpha: float = 0.6,
 ):
     """Create a scatter plot showing the relationship between two variables.
 
@@ -660,6 +663,7 @@ def plot_scatter(
         x (pd.Series | List, optional): X-values for the scatter points. If None, derives from values. Default: None
         title (str, optional): Title of the plot. If empty, preserves existing title. Default: ""
         size (int | List | pd.Series, optional): Marker sizes. If None, uses default size. Default: None
+        alpha (float, optional): Transparency of points (0.0-1.0). Lower values make overlapping points visible. Default: 0.6
 
     Returns:
         None: Modifies the axes object in place. Preserves existing labels if not explicitly provided.
@@ -730,7 +734,7 @@ def plot_scatter(
 
     # Use matplotlib scatter directly for more control
     plot_color = color if isinstance(color, str) else (color[0] if color else "blue")
-    ax.scatter(clean_x, clean_y, s=sizes, c=plot_color, alpha=0.6, edgecolors='black', linewidth=0.5)
+    ax.scatter(clean_x, clean_y, s=sizes, c=plot_color, alpha=alpha, edgecolors='black', linewidth=0.5)
     
     # Set labels only if explicitly provided, otherwise restore previous
     ax.set_title(title if title else current_title)
@@ -1363,6 +1367,132 @@ def plot_cdf(
 
 
 # ==================================================
+# Heatmap plotting
+# ==================================================
+
+def plot_heatmap(
+    ax: Axes,
+    values: pd.DataFrame | np.ndarray,
+    xlabel: str = "",
+    ylabel: str = "",
+    title: str = "Heatmap",
+    cmap: str = "YlOrRd",
+    show_values: bool = True,
+    fmt: str = ".2f",
+    annot_size: int = 10,
+    cbar: bool = True,
+    cbar_label: str = "",
+    xlabels: Sequence[str] | None = None,
+    ylabels: Sequence[str] | None = None,
+    vmin: float | None = None,
+    vmax: float | None = None,
+) -> None:
+    """Create a heatmap visualization of matrix data.
+
+    Displays a 2D matrix as colored cells, with optional value annotations.
+    Useful for correlation matrices, contingency tables, and frequency tables.
+
+    Args:
+        ax (Axes): Matplotlib axes object to draw the plot on
+        values (pd.DataFrame | np.ndarray): 2D data to visualize.
+            - DataFrame: Uses index and columns as labels
+            - np.ndarray: Uses numeric indices unless xlabels/ylabels provided
+        xlabel (str, optional): Label for x-axis. Default: ""
+        ylabel (str, optional): Label for y-axis. Default: ""
+        title (str, optional): Plot title. Default: "Heatmap"
+        cmap (str, optional): Colormap name (e.g., "YlOrRd", "Blues", "viridis", "coolwarm").
+            Default: "YlOrRd"
+        show_values (bool, optional): If True, displays values in each cell. Default: True
+        fmt (str, optional): Format string for annotations (e.g., ".2f", "d", ".1%"). Default: ".2f"
+        annot_size (int, optional): Font size for annotations. Default: 10
+        cbar (bool, optional): If True, shows colorbar. Default: True
+        cbar_label (str, optional): Label for colorbar. Default: ""
+        xlabels (Sequence[str], optional): Custom labels for x-axis (columns). Default: None
+        ylabels (Sequence[str], optional): Custom labels for y-axis (rows). Default: None
+        vmin (float, optional): Minimum value for color scale. Default: None (auto)
+        vmax (float, optional): Maximum value for color scale. Default: None (auto)
+
+    Returns:
+        None: Modifies the axes object in place
+
+    Example:
+        ```py
+        # Correlation matrix
+        fig, ax = setup_plots()
+        corr = df[['x', 'y', 'z']].corr()
+        plot_heatmap(ax, corr, title="Correlation Matrix", cmap="coolwarm", fmt=".2f")
+        show_plots()
+        ```
+
+        ```py
+        # Contingency table
+        fig, ax = setup_plots()
+        ct = pd.crosstab(df['category'], df['group'])
+        plot_heatmap(ax, ct, title="Frequency Table", fmt="d", cmap="Blues")
+        show_plots()
+        ```
+
+    R equivalent:
+        heatmap(as.matrix(data), col=heat.colors(20))
+    """
+    # Convert to numpy array and extract labels
+    if isinstance(values, pd.DataFrame):
+        data = values.values
+        if xlabels is None:
+            xlabels = [str(c) for c in values.columns]
+        if ylabels is None:
+            ylabels = [str(i) for i in values.index]
+    else:
+        data = np.array(values)
+        if xlabels is None:
+            xlabels = [str(i) for i in range(data.shape[1])]
+        if ylabels is None:
+            ylabels = [str(i) for i in range(data.shape[0])]
+
+    # Create heatmap
+    im = ax.imshow(data, cmap=cmap, aspect='auto', vmin=vmin, vmax=vmax)
+
+    # Add colorbar
+    if cbar:
+        cb = ax.figure.colorbar(im, ax=ax)
+        if cbar_label:
+            cb.set_label(cbar_label)
+
+    # Set ticks and labels
+    ax.set_xticks(np.arange(data.shape[1]))
+    ax.set_yticks(np.arange(data.shape[0]))
+    ax.set_xticklabels(xlabels)
+    ax.set_yticklabels(ylabels)
+
+    # Rotate x labels for better readability
+    plt.setp(ax.get_xticklabels(), rotation=45, ha="right", rotation_mode="anchor")
+
+    # Add value annotations
+    if show_values:
+        # Determine text color based on background
+        thresh = (data.max() + data.min()) / 2 if vmax is None else (vmax + (vmin or data.min())) / 2
+        for i in range(data.shape[0]):
+            for j in range(data.shape[1]):
+                val = data[i, j]
+                # Use white text on dark cells, black on light cells
+                text_color = "white" if val > thresh else "black"
+                # Format the value
+                if fmt == "d":
+                    text = str(int(val))
+                elif fmt.endswith("%"):
+                    text = f"{val:{fmt}}"
+                else:
+                    text = f"{val:{fmt}}"
+                ax.text(j, i, text, ha="center", va="center",
+                       color=text_color, fontsize=annot_size)
+
+    # Set labels and title
+    if xlabel:
+        ax.set_xlabel(xlabel)
+    if ylabel:
+        ax.set_ylabel(ylabel)
+    ax.set_title(title)
+
 # Cullen-Frey graph for distribution identification
 # ==================================================
 
@@ -1515,3 +1645,4 @@ def _plot_cullen_frey_discrete(ax: Axes) -> None:
     # Normal reference
     ax.scatter(0, 3, marker='*', s=200, c='black', zorder=5)
     ax.text(0.15, 3, 'normal', fontsize=9, va='center')
+

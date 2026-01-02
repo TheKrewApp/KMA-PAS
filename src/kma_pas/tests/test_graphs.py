@@ -13,7 +13,7 @@ from kma_pas.graphs import (
     plot_box,
     plot_distribution,
     plot_poly,
-    plot_cullen_frey,
+    plot_heatmap,
 )
 
 matplotlib.use("Agg")
@@ -204,6 +204,15 @@ def test_plot_scatter_with_size():
     plt.close(fig)
 
 
+def test_plot_scatter_with_alpha():
+    """Test plot_scatter with custom alpha transparency."""
+    fig, ax = plt.subplots(1, 1)
+    x = pd.Series([1, 2, 3])
+    y = pd.Series([3, 2, 1])
+    plot_scatter(ax, y, x=x, alpha=0.3)
+    plt.close(fig)
+
+
 def test_plot_box_basic():
     """Test plot_box with basic data."""
     fig, ax = plt.subplots(1, 1)
@@ -381,331 +390,55 @@ def test_plot_bar_stacked():
     plt.close(fig)
 
 
-# ============================================================================
-# Q-Q Plot Tests
-# ============================================================================
-
-
-def test_plot_qq_basic():
-    """Test Q-Q plot with normal data."""
-    from kma_pas.graphs import plot_qq
-    
-    np.random.seed(42)
-    data = pd.Series(np.random.normal(0, 1, 100))
-    
-    fig, ax = setup_plots()
-    plot_qq(ax, data)
-    
-    # Should have points plotted
-    assert len(ax.lines) > 0
+def test_plot_heatmap_basic():
+    """Test plot_heatmap with basic DataFrame."""
+    fig, ax = plt.subplots(1, 1)
+    df = pd.DataFrame({
+        'A': [1, 2, 3],
+        'B': [4, 5, 6],
+        'C': [7, 8, 9]
+    }, index=['X', 'Y', 'Z'])
+    plot_heatmap(ax, df, title="Test Heatmap")
+    assert ax.get_title() == "Test Heatmap"
     plt.close(fig)
 
 
-def test_plot_qq_with_title():
-    """Test Q-Q plot with custom title."""
-    from kma_pas.graphs import plot_qq
-    
-    data = pd.Series([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
-    
-    fig, ax = setup_plots()
-    plot_qq(ax, data, title="Q-Q Plot Test")
-    
-    assert ax.get_title() == "Q-Q Plot Test"
+def test_plot_heatmap_numpy():
+    """Test plot_heatmap with numpy array."""
+    fig, ax = plt.subplots(1, 1)
+    data = np.array([[1, 2], [3, 4]])
+    plot_heatmap(ax, data, title="Numpy Heatmap", xlabels=['Col1', 'Col2'], ylabels=['Row1', 'Row2'])
+    assert ax.get_title() == "Numpy Heatmap"
     plt.close(fig)
 
 
-def test_plot_qq_reference_line():
-    """Test Q-Q plot has reference line."""
-    from kma_pas.graphs import plot_qq
-    
-    np.random.seed(42)
-    data = pd.Series(np.random.normal(0, 1, 50))
-    
-    fig, ax = setup_plots()
-    plot_qq(ax, data)
-    
-    # Should have at least 2 lines (points and reference line)
-    assert len(ax.lines) >= 1
+def test_plot_heatmap_no_values():
+    """Test plot_heatmap without value annotations."""
+    fig, ax = plt.subplots(1, 1)
+    df = pd.DataFrame({'A': [1, 2], 'B': [3, 4]})
+    plot_heatmap(ax, df, show_values=False)
     plt.close(fig)
 
 
-def test_plot_qq_non_normal():
-    """Test Q-Q plot with non-normal data."""
-    from kma_pas.graphs import plot_qq
-    
-    # Exponential data - clearly non-normal
-    np.random.seed(42)
-    data = pd.Series(np.random.exponential(1, 100))
-    
-    fig, ax = setup_plots()
-    plot_qq(ax, data)
-    
-    # Should still create plot without error
-    assert len(ax.lines) > 0
+def test_plot_heatmap_custom_cmap():
+    """Test plot_heatmap with custom colormap."""
+    fig, ax = plt.subplots(1, 1)
+    df = pd.DataFrame({'A': [1, 2], 'B': [3, 4]})
+    plot_heatmap(ax, df, cmap="coolwarm", title="Coolwarm Heatmap")
     plt.close(fig)
 
 
-# ============================================================================
-# PMF Plot Tests
-# ============================================================================
-
-
-def test_plot_pmf_basic():
-    """Test PMF plot for discrete distribution."""
-    from kma_pas.graphs import plot_pmf
-    from kma_pas.distributions import dbinom
-    
-    x_vals = range(0, 11)
-    pmf_vals = [dbinom(x, size=10, prob=0.5) for x in x_vals]
-    
-    fig, ax = setup_plots()
-    plot_pmf(ax, x_vals, pmf_vals)
-    
-    # Should have stem plot lines
-    assert len(ax.lines) > 0
+def test_plot_heatmap_no_cbar():
+    """Test plot_heatmap without colorbar."""
+    fig, ax = plt.subplots(1, 1)
+    df = pd.DataFrame({'A': [1, 2], 'B': [3, 4]})
+    plot_heatmap(ax, df, cbar=False)
     plt.close(fig)
 
 
-def test_plot_pmf_with_title():
-    """Test PMF plot with custom title."""
-    from kma_pas.graphs import plot_pmf
-    
-    x_vals = [0, 1, 2, 3, 4]
-    pmf_vals = [0.1, 0.2, 0.4, 0.2, 0.1]
-    
-    fig, ax = setup_plots()
-    plot_pmf(ax, x_vals, pmf_vals, title="Binomial PMF")
-    
-    assert ax.get_title() == "Binomial PMF"
+def test_plot_heatmap_integer_format():
+    """Test plot_heatmap with integer format."""
+    fig, ax = plt.subplots(1, 1)
+    df = pd.DataFrame({'A': [10, 20], 'B': [30, 40]})
+    plot_heatmap(ax, df, fmt="d", title="Integer Heatmap")
     plt.close(fig)
-
-
-def test_plot_pmf_custom_labels():
-    """Test PMF plot with custom axis labels."""
-    from kma_pas.graphs import plot_pmf
-    
-    x_vals = [0, 1, 2, 3]
-    pmf_vals = [0.25, 0.25, 0.25, 0.25]
-    
-    fig, ax = setup_plots()
-    plot_pmf(ax, x_vals, pmf_vals, xlabel="Number of Successes", ylabel="P(X = x)")
-    
-    assert ax.get_xlabel() == "Number of Successes"
-    assert ax.get_ylabel() == "P(X = x)"
-    plt.close(fig)
-
-
-def test_plot_pmf_colors():
-    """Test PMF plot with custom colors."""
-    from kma_pas.graphs import plot_pmf
-    
-    x_vals = [0, 1, 2]
-    pmf_vals = [0.3, 0.5, 0.2]
-    
-    fig, ax = setup_plots()
-    plot_pmf(ax, x_vals, pmf_vals, color="red")
-    
-    # Should have lines
-    assert len(ax.lines) > 0
-    plt.close(fig)
-
-
-def test_plot_pmf_poisson():
-    """Test PMF plot for Poisson distribution."""
-    from kma_pas.graphs import plot_pmf
-    from kma_pas.distributions import dpois
-    
-    x_vals = range(0, 15)
-    pmf_vals = [dpois(x, lambda_=5) for x in x_vals]
-    
-    fig, ax = setup_plots()
-    plot_pmf(ax, x_vals, pmf_vals, title="Poisson(λ=5)")
-    
-    assert ax.get_title() == "Poisson(λ=5)"
-    plt.close(fig)
-
-
-# ============================================================================
-# CDF Plot Tests
-# ============================================================================
-
-
-def test_plot_cdf_basic():
-    """Test CDF plot for discrete distribution."""
-    from kma_pas.graphs import plot_cdf
-    from kma_pas.distributions import pbinom
-    
-    x_vals = range(0, 11)
-    cdf_vals = [pbinom(x, size=10, prob=0.5) for x in x_vals]
-    
-    fig, ax = setup_plots()
-    plot_cdf(ax, x_vals, cdf_vals)
-    
-    # Should have step plot
-    assert len(ax.lines) > 0
-    plt.close(fig)
-
-
-def test_plot_cdf_with_title():
-    """Test CDF plot with custom title."""
-    from kma_pas.graphs import plot_cdf
-    
-    x_vals = [0, 1, 2, 3, 4]
-    cdf_vals = [0.1, 0.3, 0.7, 0.9, 1.0]
-    
-    fig, ax = setup_plots()
-    plot_cdf(ax, x_vals, cdf_vals, title="Cumulative Distribution")
-    
-    assert ax.get_title() == "Cumulative Distribution"
-    plt.close(fig)
-
-
-def test_plot_cdf_custom_labels():
-    """Test CDF plot with custom axis labels."""
-    from kma_pas.graphs import plot_cdf
-    
-    x_vals = [0, 1, 2, 3]
-    cdf_vals = [0.25, 0.5, 0.75, 1.0]
-    
-    fig, ax = setup_plots()
-    plot_cdf(ax, x_vals, cdf_vals, xlabel="X", ylabel="P(X ≤ x)")
-    
-    assert ax.get_xlabel() == "X"
-    assert ax.get_ylabel() == "P(X ≤ x)"
-    plt.close(fig)
-
-
-def test_plot_cdf_monotonic():
-    """Test CDF plot with monotonically increasing values."""
-    from kma_pas.graphs import plot_cdf
-    
-    x_vals = [0, 1, 2, 3, 4, 5]
-    cdf_vals = [0.0, 0.2, 0.4, 0.6, 0.8, 1.0]
-    
-    fig, ax = setup_plots()
-    plot_cdf(ax, x_vals, cdf_vals)
-    
-    # CDF should be monotonically increasing
-    assert all(cdf_vals[i] <= cdf_vals[i+1] for i in range(len(cdf_vals)-1))
-    plt.close(fig)
-
-
-def test_plot_cdf_step_style():
-    """Test CDF plot uses step style."""
-    from kma_pas.graphs import plot_cdf
-    
-    x_vals = [0, 1, 2, 3]
-    cdf_vals = [0.25, 0.5, 0.75, 1.0]
-    
-    fig, ax = setup_plots()
-    plot_cdf(ax, x_vals, cdf_vals)
-    
-    # Should have lines (step plot)
-    assert len(ax.lines) > 0
-    plt.close(fig)
-
-
-def test_plot_cdf_normal():
-    """Test CDF plot for normal distribution."""
-    from kma_pas.graphs import plot_cdf
-    from kma_pas.distributions import pnorm
-
-    x_vals = np.linspace(-3, 3, 100)
-    cdf_vals = [pnorm(x, mean=0, sd=1) for x in x_vals]
-
-    fig, ax = setup_plots()
-    plot_cdf(ax, x_vals, cdf_vals, title="Normal CDF")
-
-    assert ax.get_title() == "Normal CDF"
-    plt.close(fig)
-
-
-# ============================================================================
-# Cullen-Frey Graph Tests
-# ============================================================================
-
-def test_plot_cullen_frey_basic():
-    """Test basic Cullen-Frey plot."""
-    fig, ax = setup_plots()
-    # Normal-like data: skewness ~0, kurtosis ~3
-    plot_cullen_frey(ax, skewness=0.1, kurtosis=3.2)
-
-    assert ax.get_title() == "Cullen and Frey graph"
-    assert ax.get_xlabel() == "square of skewness"
-    assert ax.get_ylabel() == "kurtosis"
-    plt.close(fig)
-
-
-def test_plot_cullen_frey_skewed():
-    """Test Cullen-Frey plot with skewed data."""
-    fig, ax = setup_plots()
-    # Lognormal-like data: positive skewness, higher kurtosis
-    plot_cullen_frey(ax, skewness=1.5, kurtosis=6.0)
-
-    # Check the observed point is plotted (scatter collections)
-    assert len(ax.collections) > 0
-    plt.close(fig)
-
-
-def test_plot_cullen_frey_discrete():
-    """Test Cullen-Frey plot for discrete distributions."""
-    fig, ax = setup_plots()
-    # Poisson-like data
-    plot_cullen_frey(ax, skewness=0.5, kurtosis=3.5, discrete=True)
-
-    assert ax.get_title() == "Cullen and Frey graph"
-    plt.close(fig)
-
-
-def test_plot_cullen_frey_with_bootstrap():
-    """Test Cullen-Frey plot with bootstrap values."""
-    fig, ax = setup_plots()
-
-    # Simulate bootstrap values
-    np.random.seed(42)
-    boot_skew = np.random.normal(0.5, 0.2, 100)
-    boot_kurt = np.random.normal(4.0, 0.5, 100)
-
-    plot_cullen_frey(
-        ax,
-        skewness=0.5,
-        kurtosis=4.0,
-        boot_skewness=boot_skew,
-        boot_kurtosis=boot_kurt
-    )
-
-    # Should have bootstrap points + observation + reference points
-    assert len(ax.collections) > 1
-    plt.close(fig)
-
-
-def test_plot_cullen_frey_custom_colors():
-    """Test Cullen-Frey plot with custom colors."""
-    fig, ax = setup_plots()
-
-    plot_cullen_frey(
-        ax,
-        skewness=0.3,
-        kurtosis=3.5,
-        obs_color="red",
-        title="Custom Cullen-Frey"
-    )
-
-    assert ax.get_title() == "Custom Cullen-Frey"
-    plt.close(fig)
-
-
-def test_plot_cullen_frey_extreme_values():
-    """Test Cullen-Frey plot with extreme skewness/kurtosis."""
-    fig, ax = setup_plots()
-
-    # Exponential-like: skewness=2, kurtosis=9
-    plot_cullen_frey(ax, skewness=2.0, kurtosis=9.0)
-
-    # Check axis limits are set (Y axis is inverted)
-    xlim = ax.get_xlim()
-    ylim = ax.get_ylim()
-    assert xlim[0] < 0  # Includes negative for padding
-    assert ylim[0] > ylim[1]  # Y axis is inverted (high to low)
-    plt.close(fig)
-

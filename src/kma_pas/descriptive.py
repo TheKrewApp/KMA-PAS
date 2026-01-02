@@ -34,7 +34,8 @@ Functions:
 - cor: Calculate correlation between two variables.
 - trimmed_mean: Calculate the trimmed mean.
 - bowley: Calculate Bowley's quantile skewness.
-- shapiro_test: Perform Shapiro-Wilk test for normality.
+- moors: Calculate Moors' octile kurtosis.
+- outliers: Identify outliers with support for IQR and sd methods.
 - descdist: Create Cullen-Frey plot for distribution identification.
 """
 
@@ -509,15 +510,15 @@ def cor(
 def trimmed_mean(data: pd.Series, trim: float = 0.0) -> float:
     """
     Calculate the trimmed mean of the Series.
-    
+
     Args:
         data: Input Series
         trim: Fraction (0 to 0.5) of observations to be trimmed from each end
               before the mean is computed. trim=0.1 removes 10% from each end.
-    
+
     Returns:
         Trimmed mean value
-    
+
     Example:
         ```py
         s = pd.Series([1, 2, 3, 4, 5, 100])
@@ -525,46 +526,46 @@ def trimmed_mean(data: pd.Series, trim: float = 0.0) -> float:
         ```
     """
     clean_data = clean_series(data)
-    
+
     if trim < 0 or trim >= 0.5:
         raise ValueError("trim must be between 0 and 0.5")
-    
+
     if trim == 0:
         return float(clean_data.mean())
-    
+
     # Calculate number of observations to trim from each end
     n = len(clean_data)
     n_trim = int(n * trim)
-    
+
     # Sort and trim
     sorted_data = clean_data.sort_values()
-    trimmed_data = sorted_data.iloc[n_trim:(n - n_trim)]
-    
+    trimmed_data = sorted_data.iloc[n_trim : (n - n_trim)]
+
     return float(trimmed_data.mean())
 
 
 def bowley(data: pd.Series, alpha: float = 0.25) -> float:
     """
     Calculate Bowley's quantile skewness measure based on the interquartile range.
-    
+
     This is a robust measure of skewness that uses quantiles instead of moments,
     making it less sensitive to outliers than the classical skewness measure.
-    
+
     Args:
         data: Input Series
         alpha: Lower quantile of the range to be regarded (default 0.25 for quartiles)
                The function uses quantiles at alpha, 0.5, and (1-alpha)
-    
+
     Returns:
         Bowley's quantile skewness coefficient
         - Value near 0 indicates symmetry
         - Positive value indicates right skewness
         - Negative value indicates left skewness
-    
+
     Formula:
         (Q3 + Q1 - 2*Q2) / (Q3 - Q1)
         where Q1, Q2, Q3 are quantiles at alpha, 0.5, and (1-alpha)
-    
+
     Example:
         ```py
         s = pd.Series([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
@@ -573,21 +574,164 @@ def bowley(data: pd.Series, alpha: float = 0.25) -> float:
         ```
     """
     clean_data = clean_series(data)
-    
+
     if alpha <= 0 or alpha >= 0.5:
         raise ValueError("alpha must be between 0 and 0.5")
-    
+
     # Calculate quantiles
     q1 = clean_data.quantile(alpha)
     q2 = clean_data.quantile(0.5)  # median
     q3 = clean_data.quantile(1 - alpha)
-    
+
     # Bowley's formula
     denominator = q3 - q1
     if denominator == 0:
         return 0.0
-    
+
     return float((q3 + q1 - 2 * q2) / denominator)
+
+
+def moors(data: pd.Series) -> float:
+    """
+    Calculate Moors' octile kurtosis coefficient.
+
+    This is a robust measure of kurtosis that uses octiles instead of moments,
+    making it less sensitive to outliers than the classical kurtosis measure.
+
+    Args:
+        data: Input Series
+
+    Returns:
+        Moors' kurtosis coefficient
+        - T = 1.23 for normal distribution
+        - T > 1.23 indicates leptokurtic (heavy tails, sharp peak)
+        - T < 1.23 indicates platykurtic (light tails, flat peak)
+
+    Formula:
+        T = ((E7 - E5) + (E3 - E1)) / (E6 - E2)
+        where E_i is the i-th octile (i/8 quantile)
+
+    Reference:
+        Moors, J. J. A. (1988). A quantile alternative for kurtosis.
+        The Statistician, 37(1), 25-32.
+
+    Example:
+        ```py
+        s = pd.Series([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+        moors(s)
+        ```
+    """
+    clean_data = clean_series(data)
+
+    # Calculate octiles (i/8 quantiles)
+    e1 = clean_data.quantile(1 / 8)
+    e2 = clean_data.quantile(2 / 8)
+    e3 = clean_data.quantile(3 / 8)
+    e5 = clean_data.quantile(5 / 8)
+    e6 = clean_data.quantile(6 / 8)
+    e7 = clean_data.quantile(7 / 8)
+
+    # Moors' formula
+    denominator = e6 - e2
+    if denominator == 0:
+        return float("nan")
+
+    return float(((e7 - e5) + (e3 - e1)) / denominator)
+
+
+def outliers(
+    data: pd.Series,
+    method: Literal["IQR", "STD", "VAL"] = "IQR",
+    factor: float | None = None,
+    threshold: float | Tuple[float, float] | None = None,
+    bounds: bool = False,
+) -> Tuple[pd.Series, pd.Series, float, float] | Tuple[pd.Series, pd.Series]:
+    """
+    Identify outliers in the Series using specified method.
+
+    Args:
+        data: Input Series
+        method: Method to identify outliers ("IQR" or "STD")
+            - "IQR": Uses interquartile range (IQR) method
+            - "STD": Uses standard deviation (SD) method
+            - "VAL": Uses parameter threshold value to cut off outliers
+        factor: Multiplier for threshold (default: 1.5 for IQR, 3 for STD)
+        threshold: Cut off value for VAL method. Can be:
+            - float: upper bound only (values > threshold are outliers)
+            - tuple (lower, upper): values outside range are outliers
+        bounds: Switch to return Upper and Lower bounds
+
+    Returns:
+            Typle of (CleanData, Outliers)
+
+            if bounds:
+                Tuple of (CleanData, Outliers, UpperBound, LowerBound)
+
+
+    Example:
+        ```py
+        # IQR
+        x = outliers(data, "IQR")
+        ```
+
+        ```py
+        # STD
+        x = outliers(data, "STD")
+        ```
+
+        ```py
+        # VAL (upper bound only)
+        x = outliers(data, "VAL", threshold=60)
+        ```
+
+        ```py
+        # VAL (both bounds)
+        x = outliers(data, "VAL", threshold=(10, 60))
+        ```
+
+    """
+    clean_data = clean_series(data)
+
+    # Set default factor based on method
+    if factor is None:
+        factor = 1.5 if method == "IQR" else 3
+
+    if method == "VAL" and not threshold:
+        raise ValueError("In Value mode threshold cannot be empty!")
+
+    if method == "IQR":
+        Q1 = quantile(clean_data, 0.25)
+        Q3 = quantile(clean_data, 0.75)
+        IQR_value = IQR(clean_data)
+        lower_bound = Q1 - factor * IQR_value
+        upper_bound = Q3 + factor * IQR_value
+    elif method == "STD":
+        mean_value = mean(clean_data)
+        std_dev = sd(clean_data)
+        lower_bound = mean_value - factor * std_dev
+        upper_bound = mean_value + factor * std_dev
+    elif method == "VAL":
+        if isinstance(threshold, tuple):
+            lower_bound, upper_bound = threshold
+        else:
+            lower_bound = float("-inf")
+            upper_bound = threshold
+    else:
+        raise ValueError("Invalid method. Choose 'IQR', 'STD', or 'VAL'.")
+
+    outlier_mask = (clean_data < lower_bound) | (clean_data > upper_bound)
+    outlier_values = clean_data[outlier_mask]
+    non_outlier_values = clean_data[~outlier_mask]
+
+    if bounds:
+        return (
+            non_outlier_values,
+            outlier_values,
+            float(upper_bound),
+            float(lower_bound),
+        )
+
+    return non_outlier_values, outlier_values
 
 
 def descdist(
@@ -853,3 +997,4 @@ def descdist(
         "kurtosis": data_kurt,
         "method": method
     }
+
