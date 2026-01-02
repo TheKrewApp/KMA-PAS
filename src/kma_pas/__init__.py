@@ -27,6 +27,7 @@ from .utilities import (
     sample,
     ifelse,
     seq,
+    clt_examp,
 )
 from .distributions import (
     dnorm,
@@ -67,6 +68,9 @@ from .distributions import (
     dgamma,
     pgamma,
     qgamma,
+    rgamma,
+    rbeta,
+    rexp,
 )
 from .math import (
     log,

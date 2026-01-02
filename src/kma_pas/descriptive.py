@@ -499,10 +499,16 @@ def cor(
         df = df.dropna()
         if len(df) < 2:
             return float("nan")
+        # Check for constant series (zero variance) - correlation undefined
+        if df["x"].std() == 0 or df["y"].std() == 0:
+            return float("nan")
         return float(df["x"].corr(df["y"], method=method))
     else:  # "everything"
         # Return NaN if any NA values
         if x.isna().any() or y.isna().any():
+            return float("nan")
+        # Check for constant series (zero variance) - correlation undefined
+        if x.std() == 0 or y.std() == 0:
             return float("nan")
         return float(x.corr(y, method=method))
 

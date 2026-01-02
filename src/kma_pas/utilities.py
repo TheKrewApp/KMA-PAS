@@ -598,3 +598,135 @@ def seq(start, stop, by=1, length_out=None):
         # Add small epsilon to include endpoint
         n_points = int(np.round((stop - start) / by)) + 1
         return np.linspace(start, stop, n_points)
+
+
+def clt_examp(
+    n: int = 1,
+    reps: int = 10000,
+    nclass: int = 16,
+    norm_param: dict = None,
+    gamma_param: dict = None,
+    unif_param: dict = None,
+    beta_param: dict = None,
+) -> None:
+    """
+    Demonstrate the Central Limit Theorem with 4 distributions.
+
+    Takes samples of size n from 4 different distributions and plots
+    histograms of the means along with a normal curve. Shows how the
+    distribution of sample means approaches normal as n increases.
+
+    Args:
+        n (int): Size of individual samples (default: 1)
+        reps (int): Number of samples to take from each distribution (default: 10000)
+        nclass (int): Number of bars in the histograms (default: 16)
+        norm_param (dict): Parameters for normal distribution
+            (default: {"mean": 0, "sd": 1})
+        gamma_param (dict): Parameters for gamma distribution
+            (default: {"shape": 1, "rate": 1/3})
+        unif_param (dict): Parameters for uniform distribution
+            (default: {"min": 0, "max": 1})
+        beta_param (dict): Parameters for beta distribution
+            (default: {"shape1": 0.35, "shape2": 0.25})
+
+    Example:
+        ```py
+        clt_examp(1)   # Shows original distributions
+        clt_examp(5)   # Sample size 5
+        clt_examp(30)  # Sample size 30 - should look very normal
+        ```
+
+    Reference:
+        R's TeachingDemos::clt.examp()
+        https://rdrr.io/rforge/TeachingDemos/man/clt.examp.html
+    """
+    # Import from our library modules
+    from kma_pas.distributions import rnorm, runif, rgamma, rbeta, dnorm
+    from kma_pas.graphs import setup_plots, show_plots, plot_hist, plot_line
+
+    # Set default parameters
+    if norm_param is None:
+        norm_param = {"mean": 0, "sd": 1}
+    if gamma_param is None:
+        gamma_param = {"shape": 1, "rate": 1 / 3}
+    if unif_param is None:
+        unif_param = {"min": 0, "max": 1}
+    if beta_param is None:
+        beta_param = {"shape1": 0.35, "shape2": 0.25}
+
+    # Generate sample means for each distribution
+    def sample_means(sampler, reps, n):
+        means = np.array([np.mean(sampler(n)) for _ in range(reps)])
+        return means
+
+    # Normal distribution
+    norm_means = sample_means(
+        lambda size: rnorm(size, mean=norm_param["mean"], sd=norm_param["sd"]),
+        reps,
+        n,
+    )
+
+    # Gamma (exponential when shape=1)
+    gamma_means = sample_means(
+        lambda size: rgamma(size, shape=gamma_param["shape"], rate=gamma_param["rate"]),
+        reps,
+        n,
+    )
+
+    # Uniform distribution
+    unif_means = sample_means(
+        lambda size: runif(size, min=unif_param["min"], max=unif_param["max"]),
+        reps,
+        n,
+    )
+
+    # Beta distribution
+    beta_means = sample_means(
+        lambda size: rbeta(size, shape1=beta_param["shape1"], shape2=beta_param["shape2"]),
+        reps,
+        n,
+    )
+
+    # Create 2x2 plot using library functions
+    fig, axes = setup_plots(nrows=2, ncols=2, figsize=(10, 8), maximize=False)
+    fig.suptitle(f"Central Limit Theorem Demo (n = {n})", fontsize=14)
+
+    distributions = [
+        ("Normal", norm_means, norm_param["mean"], norm_param["sd"]),
+        ("Gamma (Exponential)", gamma_means, gamma_param["shape"] / gamma_param["rate"],
+         np.sqrt(gamma_param["shape"]) / gamma_param["rate"]),
+        ("Uniform", unif_means, (unif_param["min"] + unif_param["max"]) / 2,
+         (unif_param["max"] - unif_param["min"]) / np.sqrt(12)),
+        ("Beta", beta_means,
+         beta_param["shape1"] / (beta_param["shape1"] + beta_param["shape2"]),
+         np.sqrt(
+             beta_param["shape1"] * beta_param["shape2"] /
+             ((beta_param["shape1"] + beta_param["shape2"]) ** 2 *
+              (beta_param["shape1"] + beta_param["shape2"] + 1))
+         )),
+    ]
+
+    for ax, (name, means, pop_mean, pop_sd) in zip(axes.flat, distributions):
+        # Expected mean and sd of sample means
+        exp_mean = pop_mean
+        exp_sd = pop_sd / np.sqrt(n)
+
+        # Histogram using library function
+        plot_hist(
+            ax,
+            means,
+            breaks=nclass,
+            density=True,
+            title=name,
+            xlabel="Sample Mean",
+            ylabel="Density",
+        )
+
+        # Normal curve overlay using library function
+        x = np.linspace(means.min(), means.max(), 100)
+        y = dnorm(x, mean=exp_mean, sd=exp_sd)
+        plot_line(ax, y, x=x, color="red")
+        ax.legend(["Normal curve"])
+
+    fig.tight_layout()
+    show_plots()

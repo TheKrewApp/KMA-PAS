@@ -1241,3 +1241,84 @@ def qgamma(
     if not lower_tail:
         p = 1 - np.array(p)
     return stats.gamma.ppf(p, a=shape, scale=scale)
+
+
+def rgamma(
+    n: int,
+    shape: float,
+    rate: float = None,
+    scale: float = None,
+) -> np.ndarray:
+    """Generate random gamma variates (like R's rgamma()).
+
+    Args:
+        n (int): Number of observations to generate
+        shape (float): Shape parameter (k, alpha)
+        rate (float, optional): Rate parameter (1/scale). Default: None
+        scale (float, optional): Scale parameter (1/rate). Default: None
+
+    Returns:
+        np.ndarray: Array of n random values from gamma distribution
+
+    Example:
+        ```py
+        rgamma(100, shape=2, rate=0.5)
+        ```
+
+    R equivalent:
+        rgamma(n, shape, rate)
+    """
+    if rate is not None and scale is not None:
+        raise ValueError("Specify either rate or scale, not both")
+    if rate is not None:
+        scale = 1 / rate
+    elif scale is None:
+        scale = 1
+    return stats.gamma.rvs(a=shape, scale=scale, size=n)
+
+
+def rbeta(
+    n: int,
+    shape1: float,
+    shape2: float,
+) -> np.ndarray:
+    """Generate random beta variates (like R's rbeta()).
+
+    Args:
+        n (int): Number of observations to generate
+        shape1 (float): First shape parameter (alpha)
+        shape2 (float): Second shape parameter (beta)
+
+    Returns:
+        np.ndarray: Array of n random values from beta distribution
+
+    Example:
+        ```py
+        rbeta(100, shape1=2, shape2=5)
+        ```
+
+    R equivalent:
+        rbeta(n, shape1, shape2)
+    """
+    return stats.beta.rvs(a=shape1, b=shape2, size=n)
+
+
+def rexp(n: int, rate: float = 1) -> np.ndarray:
+    """Generate random exponential variates (like R's rexp()).
+
+    Args:
+        n (int): Number of observations to generate
+        rate (float, optional): Rate parameter (1/mean). Default: 1
+
+    Returns:
+        np.ndarray: Array of n random values from exponential distribution
+
+    Example:
+        ```py
+        rexp(100, rate=0.5)  # mean = 2
+        ```
+
+    R equivalent:
+        rexp(n, rate)
+    """
+    return stats.expon.rvs(scale=1 / rate, size=n)

@@ -1211,7 +1211,7 @@ def plot_qq(
 def plot_pmf(
     ax: Axes,
     x: Union[np.ndarray, List[int], pd.Series],
-    pmf_values: Union[np.ndarray, List[float], pd.Series],
+    values: Union[np.ndarray, List[float], pd.Series],
     xlabel: str = "x",
     ylabel: str = "P(X = x)",
     color: str = "green",
@@ -1258,10 +1258,10 @@ def plot_pmf(
     else:
         x_vals = np.array(x)
     
-    if isinstance(pmf_values, pd.Series):
-        pmf_vals = pmf_values.values
+    if isinstance(values, pd.Series):
+        pmf_vals = values.values
     else:
-        pmf_vals = np.array(pmf_values)
+        pmf_vals = np.array(values)
     
     # Create stem plot (vertical lines from baseline to points)
     markerline, stemlines, baseline = ax.stem(x_vals, pmf_vals, linefmt=color, 
@@ -1284,7 +1284,7 @@ def plot_pmf(
 def plot_cdf(
     ax: Axes,
     x: Union[np.ndarray, List[int], pd.Series],
-    cdf_values: Union[np.ndarray, List[float], pd.Series],
+    values: Union[np.ndarray, List[float], pd.Series],
     xlabel: str = "x",
     ylabel: str = "P(X ≤ x)",
     color: str = "green",
@@ -1336,10 +1336,10 @@ def plot_cdf(
     else:
         x_vals = np.array(x)
     
-    if isinstance(cdf_values, pd.Series):
-        cdf_vals = cdf_values.values
+    if isinstance(values, pd.Series):
+        cdf_vals = values.values
     else:
-        cdf_vals = np.array(cdf_values)
+        cdf_vals = np.array(values)
     
     # Plot points at each discrete value
     ax.plot(x_vals, cdf_vals, 'o', color=color, markersize=marker_size, zorder=3)
