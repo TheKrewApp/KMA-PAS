@@ -36,6 +36,7 @@ Functions:
 - bowley: Calculate Bowley's quantile skewness.
 - moors: Calculate Moors' octile kurtosis.
 - outliers: Identify outliers with support for IQR and sd methods.
+- descdist: Create Cullen-Frey plot for distribution identification.
 """
 
 
@@ -731,3 +732,269 @@ def outliers(
         )
 
     return non_outlier_values, outlier_values
+
+
+def descdist(
+    data: pd.Series,
+    discrete: bool = False,
+    boot: int | None = None,
+    method: Literal["unbiased", "sample"] = "unbiased",
+    graph: bool = True,
+    obs_col: str = "red",
+    obs_pch: str = "o",
+    boot_col: str = "orange",
+    ax=None
+) -> dict:
+    """Description of an empirical distribution for non-censored data.
+    
+    Computes descriptive parameters of an empirical distribution and optionally
+    provides a Cullen-Frey skewness-kurtosis plot. This is a Python implementation
+    of R's fitdistrplus::descdist function.
+    
+    Args:
+        data: A numeric Series or array-like object
+        discrete: If True, the distribution is considered discrete (shows Poisson, negative binomial)
+                 If False (default), shows continuous distributions (uniform, normal, logistic, 
+                 lognormal, beta, gamma)
+        boot: If not None, bootstrap samples are plotted. Must be >= 10.
+              Plots 'boot' values of skewness and kurtosis from bootstrap samples.
+        method: "unbiased" (default) for unbiased estimated values of statistics,
+                or "sample" for sample values
+        graph: If True (default), creates the skewness-kurtosis plot
+        obs_col: Color for the observed point on the plot (default: "red")
+        obs_pch: Marker style for the observed point (default: "o")
+        boot_col: Color for bootstrap points on the plot (default: "orange")
+        ax: Matplotlib axes object. If None and graph=True, creates new figure.
+    
+    Returns:
+        Dictionary with keys:
+        - min: minimum value
+        - max: maximum value
+        - median: median value
+        - mean: mean value
+        - sd: standard deviation (sample or unbiased)
+        - skewness: skewness (sample or unbiased)
+        - kurtosis: kurtosis (sample or unbiased)
+        - method: the method used ("unbiased" or "sample")
+    
+    References:
+        Cullen AC and Frey HC (1999), Probabilistic techniques in exposure assessment.
+        Plenum Press, USA, pp. 81-159.
+        
+        Delignette-Muller ML and Dutang C (2015), fitdistrplus: An R Package for 
+        Fitting Distributions. Journal of Statistical Software, 64(4), 1-34.
+    
+    Example:
+        ```py
+        import pandas as pd
+        import numpy as np
+        from kma_pas.descriptive import descdist
+        
+        # Normal distribution
+        np.random.seed(1234)
+        x = pd.Series(np.random.normal(0, 1, 100))
+        result = descdist(x, boot=100)
+        print(result)
+        
+        # Beta distribution with bootstrap
+        y = pd.Series(np.random.beta(0.5, 1, 100))
+        descdist(y, boot=100, obs_col="blue", boot_col="darkgreen")
+        
+        # Discrete distribution (Poisson)
+        z = pd.Series(np.random.poisson(2, 100))
+        descdist(z, discrete=True, boot=100)
+        ```
+    """
+    from scipy.stats import beta as beta_dist
+    
+    # Clean data
+    clean_data = clean_series(data)
+    n = len(clean_data)
+    
+    if boot is not None and boot < 10:
+        raise ValueError("boot must be at least 10 if specified")
+    
+    # Calculate descriptive statistics
+    data_min = float(clean_data.min())
+    data_max = float(clean_data.max())
+    data_median = float(clean_data.median())
+    data_mean = float(clean_data.mean())
+    
+    # Calculate SD, skewness, kurtosis based on method
+    if method == "unbiased":
+        # Unbiased estimators
+        data_sd = float(clean_data.std(ddof=1))  # Sample SD (n-1)
+        data_skew = float(clean_data.skew())  # Pandas uses unbiased by default
+        data_kurt = float(clean_data.kurtosis())  # Pandas uses excess kurtosis
+        # Convert to Pearson's kurtosis (add 3)
+        data_kurt += 3
+    else:  # method == "sample"
+        # Sample estimators
+        data_sd = float(np.std(clean_data, ddof=0))  # Population SD
+        # Sample skewness and kurtosis
+        m2 = np.mean((clean_data - data_mean) ** 2)
+        m3 = np.mean((clean_data - data_mean) ** 3)
+        m4 = np.mean((clean_data - data_mean) ** 4)
+        data_skew = m3 / (m2 ** 1.5) if m2 > 0 else 0
+        data_kurt = m4 / (m2 ** 2) if m2 > 0 else 3
+    
+    # Print results
+    print(f"summary statistics")
+    print(f"------")
+    print(f"min:  {data_min:.6g}        max:  {data_max:.6g}")
+    print(f"median:  {data_median:.6g}")
+    print(f"mean:  {data_mean:.6g}")
+    print(f"estimated sd:  {data_sd:.6g}")
+    print(f"estimated skewness:  {data_skew:.6g}")
+    print(f"estimated kurtosis:  {data_kurt:.6g}")
+    
+    # Create plot if requested
+    if graph:
+        import matplotlib.pyplot as plt
+        
+        if ax is None:
+            fig, ax = plt.subplots(figsize=(10, 7))
+        
+        # Bootstrap if requested
+        if boot is not None:
+            boot_skews = []
+            boot_kurts = []
+            
+            for _ in range(boot):
+                boot_sample = np.random.choice(clean_data, size=n, replace=True)
+                boot_series = pd.Series(boot_sample)
+                
+                if method == "unbiased":
+                    bs = float(boot_series.skew())
+                    bk = float(boot_series.kurtosis()) + 3
+                else:
+                    bm = boot_series.mean()
+                    bm2 = np.mean((boot_series - bm) ** 2)
+                    bm3 = np.mean((boot_series - bm) ** 3)
+                    bm4 = np.mean((boot_series - bm) ** 4)
+                    bs = bm3 / (bm2 ** 1.5) if bm2 > 0 else 0
+                    bk = bm4 / (bm2 ** 2) if bm2 > 0 else 3
+                
+                boot_skews.append(bs)
+                boot_kurts.append(bk)
+            
+            # Plot bootstrap points
+            ax.scatter(np.array(boot_skews) ** 2, boot_kurts, 
+                      alpha=0.3, s=20, c=boot_col, label='bootstrap', zorder=1)
+        
+        if discrete:
+            # Discrete distributions: Poisson, Negative Binomial, Normal
+            # Poisson: skewness = 1/sqrt(lambda), kurtosis = 3 + 1/lambda
+            # We'll show a range
+            ax.scatter(0, 3, marker='*', s=200, c='black', 
+                      label='normal', edgecolors='black', linewidths=1, zorder=5)
+            
+            # Poisson line
+            lambdas = np.logspace(-1, 2, 100)
+            pois_skew = 1 / np.sqrt(lambdas)
+            pois_kurt = 3 + 1 / lambdas
+            ax.plot(pois_skew ** 2, pois_kurt, 'b--', linewidth=1.5, 
+                   label='Poisson', zorder=2)
+            
+            # Negative binomial area
+            nb_skews = []
+            nb_kurts = []
+            for size in np.linspace(0.1, 20, 50):
+                for prob in np.linspace(0.1, 0.9, 50):
+                    nb_mean = size * (1 - prob) / prob
+                    nb_var = size * (1 - prob) / (prob ** 2)
+                    nb_skew = (2 - prob) / np.sqrt(size * (1 - prob))
+                    nb_kurt = 3 + 6 / size + prob ** 2 / (size * (1 - prob))
+                    nb_skews.append(nb_skew ** 2)
+                    nb_kurts.append(nb_kurt)
+            
+            ax.scatter(nb_skews, nb_kurts, alpha=0.1, s=5, c='gray',
+                      marker='s', label='negative binomial', zorder=0)
+            
+        else:
+            # Continuous distributions
+            # Beta distribution area
+            beta_skews = []
+            beta_kurts = []
+            for a in np.linspace(0.1, 10, 40):
+                for b in np.linspace(0.1, 10, 40):
+                    beta_mean = a / (a + b)
+                    beta_var = (a * b) / ((a + b) ** 2 * (a + b + 1))
+                    
+                    if beta_var > 0:
+                        beta_skew = (2 * (b - a) * np.sqrt(a + b + 1)) / \
+                                   ((a + b + 2) * np.sqrt(a * b))
+                        beta_kurt = (6 * ((a - b) ** 2 * (a + b + 1) - 
+                                         a * b * (a + b + 2))) / \
+                                   (a * b * (a + b + 2) * (a + b + 3))
+                        beta_kurt += 3  # Convert to Pearson's kurtosis
+                        
+                        beta_skews.append(beta_skew ** 2)
+                        beta_kurts.append(beta_kurt)
+            
+            ax.scatter(beta_skews, beta_kurts, alpha=0.15, s=5, c='gray',
+                      marker='s', label='beta', zorder=0)
+            
+            # Lognormal line: kurtosis = skewness² + 3
+            lognorm_skew_sq = np.linspace(0, 4, 100)
+            lognorm_kurt = lognorm_skew_sq + 3
+            ax.plot(lognorm_skew_sq, lognorm_kurt, 'c--', linewidth=1.5,
+                   label='lognormal', zorder=2)
+            ax.fill_between(lognorm_skew_sq, 1, lognorm_kurt, alpha=0.05, color='cyan')
+            
+            # Gamma line: kurtosis = 3 + 1.5*skewness²
+            gamma_skew_sq = np.linspace(0, 4, 100)
+            gamma_kurt = 3 + 1.5 * gamma_skew_sq
+            ax.plot(gamma_skew_sq, gamma_kurt, 'm--', linewidth=1.5,
+                   label='gamma', zorder=2)
+            
+            # Theoretical points
+            # Normal: skewness=0, kurtosis=3
+            ax.scatter(0, 3, marker='*', s=200, c='white',
+                      label='normal', edgecolors='black', linewidths=1.5, zorder=5)
+            # Uniform: skewness=0, kurtosis=1.8
+            ax.scatter(0, 1.8, marker='s', s=100, c='white',
+                      label='uniform', edgecolors='black', linewidths=1.5, zorder=5)
+            # Exponential: skewness²=4, kurtosis=9
+            ax.scatter(4, 9, marker='^', s=150, c='white',
+                      label='exponential', edgecolors='black', linewidths=1.5, zorder=5)
+            # Logistic: skewness=0, kurtosis=4.2
+            ax.scatter(0, 4.2, marker='o', s=100, c='white',
+                      label='logistic', edgecolors='black', linewidths=1.5, zorder=5)
+            
+            # Note about Weibull
+            ax.text(3.5, 8.5, '(Weibull close to gamma and lognormal)',
+                   fontsize=9, style='italic', color='purple')
+        
+        # Plot observed data point
+        marker_map = {'o': 'o', '*': '*', 's': 's', '^': '^', 'd': 'd'}
+        marker = marker_map.get(obs_pch, 'o')
+        
+        ax.scatter(data_skew ** 2, data_kurt, marker=marker, s=200, c=obs_col,
+                  label='Empirical\ndata' + ('\nbootstrap' if boot else ''),
+                  edgecolors='darkred', linewidths=2, zorder=6)
+        
+        # Labels and formatting
+        ax.set_xlabel('skewness²', fontsize=11)
+        ax.set_ylabel('kurtosis', fontsize=11)
+        ax.set_title('Cullen and Frey graph', fontsize=13, fontweight='bold')
+        ax.set_xlim(-0.5, 4.5)
+        ax.set_ylim(1, 10)
+        ax.invert_yaxis()  # Invertovat Y osu (10 nahoře, 1 dole) jako v R
+        ax.legend(loc='upper right', fontsize=9, title='Theoretical')
+        ax.grid(True, alpha=0.2, linestyle='-', linewidth=0.5)
+        
+        plt.tight_layout()
+    
+    # Return results dictionary
+    return {
+        "min": data_min,
+        "max": data_max,
+        "median": data_median,
+        "mean": data_mean,
+        "sd": data_sd,
+        "skewness": data_skew,
+        "kurtosis": data_kurt,
+        "method": method
+    }
+

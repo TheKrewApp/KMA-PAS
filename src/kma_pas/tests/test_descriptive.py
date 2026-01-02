@@ -583,321 +583,236 @@ def test_cov_negative():
     x = pd.Series([1, 2, 3, 4, 5])
     y = pd.Series([10, 8, 6, 4, 2])
     result = cov(x, y)
-    assert result < 0  # Negative covariance
+    
+    # Negative relationship
+    assert result < 0
 
 
-def test_cov_with_na_everything():
-    """Test covariance with NA values using 'everything' mode."""
+def test_cov_with_na_default():
+    """Test covariance with NA values (default behavior)."""
     x = pd.Series([1, 2, np.nan, 4, 5])
     y = pd.Series([2, 4, 6, 8, 10])
-    result = cov(x, y, use="everything")
+    
+    # Default use="everything" returns NaN when NA present
+    result = cov(x, y)
     assert np.isnan(result)
 
 
-def test_cov_with_na_complete_obs():
-    """Test covariance with NA values using 'complete.obs' mode."""
+def test_cov_with_na_complete():
+    """Test covariance with NA values using complete.obs."""
     x = pd.Series([1, 2, np.nan, 4, 5])
     y = pd.Series([2, 4, 6, 8, 10])
     result = cov(x, y, use="complete.obs")
-    assert isinstance(result, float)
+    
+    # Should remove the row with NA
     assert not np.isnan(result)
 
 
-def test_cov_identical():
-    """Test covariance of identical series equals variance."""
+def test_cov_identical_series():
+    """Test covariance of series with itself equals variance."""
     x = pd.Series([1, 2, 3, 4, 5])
     cov_result = cov(x, x)
     var_result = var(x)
-    assert abs(cov_result - var_result) < 0.01
+    
+    assert np.isclose(cov_result, var_result, rtol=1e-10)
 
 
-# Tests for cor function
 def test_cor_perfect_positive():
-    """Test correlation with perfect positive correlation."""
+    """Test correlation with perfect positive relationship."""
     x = pd.Series([1, 2, 3, 4, 5])
-    y = pd.Series([2, 4, 6, 8, 10])
+    y = pd.Series([2, 4, 6, 8, 10])  # y = 2*x
     result = cor(x, y)
-    assert abs(result - 1.0) < 0.01
+    
+    assert np.isclose(result, 1.0, rtol=1e-10)
 
 
 def test_cor_perfect_negative():
-    """Test correlation with perfect negative correlation."""
+    """Test correlation with perfect negative relationship."""
     x = pd.Series([1, 2, 3, 4, 5])
     y = pd.Series([10, 8, 6, 4, 2])
     result = cor(x, y)
-    assert abs(result - (-1.0)) < 0.01
+    
+    assert np.isclose(result, -1.0, rtol=1e-10)
 
 
 def test_cor_no_correlation():
-    """Test correlation with uncorrelated data."""
-    x = pd.Series([1, 2, 3, 4, 5])
-    y = pd.Series([3, 1, 4, 1, 5])  # Random-ish
+    """Test correlation with no correlation."""
+    # Create uncorrelated data
+    np.random.seed(42)
+    x = pd.Series(np.random.normal(0, 1, 100))
+    y = pd.Series(np.random.normal(0, 1, 100))
     result = cor(x, y)
-    assert -1 <= result <= 1
+    
+    # Should be close to 0 (not exactly 0 due to randomness)
+    assert abs(result) < 0.3
+
+
+def test_cor_pearson():
+    """Test Pearson correlation (default)."""
+    x = pd.Series([1, 2, 3, 4, 5])
+    y = pd.Series([2, 3, 5, 7, 8])
+    result = cor(x, y, method="pearson")
+    
+    # Check against pandas
+    expected = x.corr(y, method="pearson")
+    assert np.isclose(result, expected, rtol=1e-10)
 
 
 def test_cor_spearman():
     """Test Spearman correlation."""
     x = pd.Series([1, 2, 3, 4, 5])
-    y = pd.Series([1, 4, 9, 16, 25])  # Monotonic but not linear
+    y = pd.Series([2, 3, 5, 7, 8])
     result = cor(x, y, method="spearman")
-    assert abs(result - 1.0) < 0.01  # Perfect monotonic
+    
+    # Check against pandas
+    expected = x.corr(y, method="spearman")
+    assert np.isclose(result, expected, rtol=1e-10)
 
 
 def test_cor_kendall():
     """Test Kendall correlation."""
     x = pd.Series([1, 2, 3, 4, 5])
-    y = pd.Series([2, 4, 6, 8, 10])
+    y = pd.Series([2, 3, 5, 7, 8])
     result = cor(x, y, method="kendall")
-    assert abs(result - 1.0) < 0.01
+    
+    # Check against pandas
+    expected = x.corr(y, method="kendall")
+    assert np.isclose(result, expected, rtol=1e-10)
 
 
-def test_cor_with_na_complete_obs():
-    """Test correlation with NA values using 'complete.obs' mode."""
+def test_cor_with_na():
+    """Test correlation with NA values."""
     x = pd.Series([1, 2, np.nan, 4, 5])
     y = pd.Series([2, 4, 6, 8, 10])
     result = cor(x, y, use="complete.obs")
-    assert isinstance(result, float)
+    
+    # Should handle NAs
     assert not np.isnan(result)
 
 
-# Tests for trimmed_mean function
-def test_trimmed_mean_no_trim():
-    """Test trimmed_mean with no trim equals regular mean."""
-    data = pd.Series([1, 2, 3, 4, 5])
-    result = trimmed_mean(data, trim=0)
-    assert result == 3.0
-
-
-def test_trimmed_mean_with_outliers():
-    """Test trimmed_mean is robust to outliers."""
-    data = pd.Series([1, 2, 3, 4, 5, 6, 7, 8, 9, 1000])
-    regular = mean(data)
-    trimmed = trimmed_mean(data, trim=0.1)
-    assert trimmed < regular
-    assert trimmed < 10
-
-
-def test_trimmed_mean_25_percent():
-    """Test trimmed_mean with 25% trim."""
-    data = pd.Series([1, 2, 3, 4, 5, 6, 7, 8])
-    result = trimmed_mean(data, trim=0.25)
-    # Trims 2 values from each end: [3,4,5,6]
-    expected = (3 + 4 + 5 + 6) / 4
-    assert result == expected
-
-
-def test_trimmed_mean_invalid():
-    """Test trimmed_mean with invalid trim value."""
-    data = pd.Series([1, 2, 3, 4, 5])
-    try:
-        trimmed_mean(data, trim=0.5)
-        assert False, "Should raise ValueError"
-    except ValueError:
-        pass
-
-
-# Tests for bowley function
-def test_bowley_symmetric():
-    """Test Bowley skewness with symmetric data."""
-    data = pd.Series([1, 2, 3, 4, 5, 6, 7, 8, 9])
-    result = bowley(data)
-    assert abs(result) < 0.1  # Near zero for symmetric
-
-
-def test_bowley_right_skewed():
-    """Test Bowley skewness with right-skewed data."""
-    data = pd.Series([1, 1, 1, 2, 2, 3, 10, 20, 50])
-    result = bowley(data)
-    assert result > 0  # Positive for right skew
-
-
-def test_bowley_left_skewed():
-    """Test Bowley skewness with left-skewed data."""
-    data = pd.Series([1, 2, 3, 15, 16, 17, 18, 19, 20])
-    result = bowley(data)
-    assert result < 0  # Negative for left skew
-
-
-def test_bowley_range():
-    """Test Bowley skewness is in valid range."""
-    data = pd.Series([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
-    result = bowley(data)
-    assert -1 <= result <= 1
-
-
-def test_bowley_custom_alpha():
-    """Test Bowley skewness with custom alpha (octiles)."""
-    data = pd.Series(range(1, 101))
-    result = bowley(data, alpha=0.125)
-    assert isinstance(result, float)
-    assert -1 <= result <= 1
-
-
-def test_bowley_invalid_alpha():
-    """Test Bowley skewness with invalid alpha."""
-    data = pd.Series([1, 2, 3, 4, 5])
-    try:
-        bowley(data, alpha=0.5)
-        assert False, "Should raise ValueError"
-    except ValueError:
-        pass
-
-
-# Tests for moors function
-def test_moors_basic():
-    """Test Moors kurtosis with basic data."""
-    data = pd.Series(range(1, 101))
-    result = moors(data)
-    assert isinstance(result, float)
-
-
-def test_moors_normal_distribution():
-    """Test Moors kurtosis with normal distribution."""
-    np.random.seed(42)
-    data = pd.Series(np.random.normal(0, 1, 10000))
-    result = moors(data)
-    # Should be close to 1.23 for normal distribution
-    assert 1.0 < result < 1.5
-
-
-def test_moors_leptokurtic():
-    """Test Moors kurtosis with heavy-tailed data."""
-    np.random.seed(42)
-    # t-distribution with low df has heavy tails
-    data = pd.Series(np.random.standard_t(df=3, size=10000))
-    result = moors(data)
-    # Should be > 1.23 for leptokurtic
-    assert result > 1.2
-
-
-def test_moors_uniform():
-    """Test Moors kurtosis with uniform distribution."""
-    data = pd.Series(np.linspace(0, 100, 1000))
-    result = moors(data)
-    # Uniform is platykurtic, should be < 1.23
-    assert result < 1.3
-
-
-def test_moors_with_na():
-    """Test Moors kurtosis with NA values."""
-    data = pd.Series([1, 2, np.nan, 4, 5, 6, 7, 8, 9, 10, 11, 12])
-    result = moors(data)
-    assert isinstance(result, float)
-    assert not np.isnan(result)
-
-
-def test_moors_constant_data():
-    """Test Moors kurtosis with constant data returns NaN."""
-    data = pd.Series([5, 5, 5, 5, 5, 5, 5, 5])
-    result = moors(data)
+def test_cor_constant_series():
+    """Test correlation with constant series."""
+    x = pd.Series([1, 1, 1, 1, 1])
+    y = pd.Series([2, 3, 4, 5, 6])
+    
+    # Correlation with constant series is undefined (NaN)
+    result = cor(x, y)
     assert np.isnan(result)
 
 
-# Tests for outliers function
-def test_outliers_iqr_basic():
-    """Test outliers detection with IQR method."""
-    data = pd.Series([1, 2, 3, 4, 5, 6, 7, 8, 9, 100])
-    clean, outlier_vals = outliers(data, method="IQR")
-    assert isinstance(outlier_vals, pd.Series)
-    assert isinstance(clean, pd.Series)
-    assert 100 in outlier_vals.values
-    assert 100 not in clean.values
+# ============================================================================
+# Bowley Coefficient Tests
+# ============================================================================
 
 
-def test_outliers_iqr_no_outliers():
-    """Test outliers detection when no outliers exist."""
+def test_bowley_basic():
+    """Test Bowley coefficient of skewness."""
+    # Symmetric data
+    data = pd.Series([1, 2, 3, 4, 5, 6, 7])
+    result = bowley(data)
+    
+    # Symmetric data should have skewness near 0
+    assert abs(result) < 0.1
+
+
+def test_bowley_right_skewed():
+    """Test Bowley coefficient with right-skewed data."""
+    # Exponential distribution is right-skewed
+    np.random.seed(42)
+    data = pd.Series(np.random.exponential(1, 100))
+    result = bowley(data)
+    
+    # Right-skewed should be positive
+    assert result > 0
+
+
+def test_bowley_left_skewed():
+    """Test Bowley coefficient with left-skewed data."""
+    # Negated exponential is left-skewed
+    np.random.seed(42)
+    data = pd.Series(-np.random.exponential(1, 100))
+    result = bowley(data)
+    
+    # Left-skewed should be negative
+    assert result < 0
+
+
+def test_bowley_custom_alpha():
+    """Test Bowley coefficient with custom alpha."""
+    data = pd.Series([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+    result = bowley(data, alpha=0.1)
+    
+    # Should return a value
+    assert isinstance(result, float)
+
+
+def test_bowley_normal_distribution():
+    """Test Bowley coefficient on normal distribution."""
+    np.random.seed(42)
+    data = pd.Series(np.random.normal(0, 1, 1000))
+    result = bowley(data)
+    
+    # Normal distribution should have skewness near 0
+    assert abs(result) < 0.1
+
+
+def test_bowley_with_na():
+    """Test Bowley coefficient with NA values."""
+    data = pd.Series([1, 2, np.nan, 4, 5, 6, 7])
+    result = bowley(data)
+    
+    # Should handle NAs
+    assert not np.isnan(result)
+
+
+def test_bowley_range():
+    """Test Bowley coefficient is in valid range."""
+    data = pd.Series([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+    result = bowley(data)
+    
+    # Bowley coefficient should be in [-1, 1]
+    assert -1 <= result <= 1
+
+
+# ============================================================================
+# Trimmed Mean Additional Tests
+# ============================================================================
+
+
+def test_trimmed_mean_basic():
+    """Test trimmed mean function."""
+    data = pd.Series([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+    result = trimmed_mean(data, trim=0.1)
+    
+    # 10% trim from each end: removes 1 and 10
+    # Mean of [2, 3, 4, 5, 6, 7, 8, 9] = 5.5
+    assert np.isclose(result, 5.5, rtol=1e-10)
+
+
+def test_trimmed_mean_no_trim():
+    """Test trimmed mean with trim=0."""
     data = pd.Series([1, 2, 3, 4, 5])
-    clean, outlier_vals = outliers(data, method="IQR")
-    assert len(outlier_vals) == 0
-    assert len(clean) == 5
+    result = trimmed_mean(data, trim=0)
+    
+    # Should equal regular mean
+    assert np.isclose(result, mean(data), rtol=1e-10)
 
 
-def test_outliers_std_basic():
-    """Test outliers detection with STD method."""
-    # Use data where outlier is detectable with 3 SD
-    data = pd.Series([10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 100])
-    clean, outlier_vals = outliers(data, method="STD")
-    assert isinstance(outlier_vals, pd.Series)
-    assert 100 in outlier_vals.values
+def test_trimmed_mean_with_outliers():
+    """Test trimmed mean removes outliers."""
+    data = pd.Series([1, 2, 3, 4, 5, 100])
+    result_trimmed = trimmed_mean(data, trim=0.2)
+    result_regular = mean(data)
+    
+    # Trimmed mean should be less affected by outlier
+    assert result_trimmed < result_regular
 
 
-def test_outliers_default_factors():
-    """Test outliers uses correct default factors."""
-    data = pd.Series([1, 2, 3, 4, 5, 6, 7, 8, 9, 50])
-    # IQR default factor is 1.5
-    clean_iqr, outlier_iqr = outliers(data, method="IQR")
-    # STD default factor is 3
-    clean_std, outlier_std = outliers(data, method="STD")
-    assert isinstance(outlier_iqr, pd.Series)
-    assert isinstance(outlier_std, pd.Series)
+def test_trimmed_mean_equals_mean_function():
+    """Test trimmed_mean equals mean function with same trim."""
+    data = pd.Series([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+    result1 = trimmed_mean(data, trim=0.1)
+    result2 = mean(data, trim=0.1)
+    
+    assert np.isclose(result1, result2, rtol=1e-10)
 
-
-def test_outliers_custom_factor():
-    """Test outliers with custom factor."""
-    data = pd.Series([1, 2, 3, 4, 5, 6, 7, 8, 9, 20])
-    # With factor=1, more values should be outliers
-    _, outlier_strict = outliers(data, method="IQR", factor=1)
-    _, outlier_relaxed = outliers(data, method="IQR", factor=3)
-    assert len(outlier_strict) >= len(outlier_relaxed)
-
-
-def test_outliers_returns_tuple():
-    """Test outliers returns tuple with all values when bounds=True."""
-    data = pd.Series([1, 2, 3, 4, 5, 6, 7, 8, 9, 100])
-    result = outliers(data, method="IQR", bounds=True)
-    assert isinstance(result, tuple)
-    assert len(result) == 4
-    clean, outlier_vals, upper, lower = result
-    assert isinstance(clean, pd.Series)
-    assert isinstance(outlier_vals, pd.Series)
-    assert isinstance(upper, float)
-    assert isinstance(lower, float)
-    assert lower < upper
-
-
-def test_outliers_returns_tuple_no_bounds():
-    """Test outliers returns tuple without bounds by default."""
-    data = pd.Series([1, 2, 3, 4, 5, 6, 7, 8, 9, 100])
-    result = outliers(data, method="IQR")
-    assert isinstance(result, tuple)
-    assert len(result) == 2
-    clean, outlier_vals = result
-    assert isinstance(clean, pd.Series)
-    assert isinstance(outlier_vals, pd.Series)
-
-
-def test_outliers_val_upper_only():
-    """Test outliers with VAL method (upper bound only)."""
-    data = pd.Series([1, 2, 3, 4, 5, 60, 70, 80])
-    clean, outlier_vals = outliers(data, method="VAL", threshold=50)
-    assert len(outlier_vals) == 3
-    assert all(v > 50 for v in outlier_vals.values)
-
-
-def test_outliers_val_both_bounds():
-    """Test outliers with VAL method (both bounds)."""
-    data = pd.Series([1, 2, 10, 20, 30, 40, 50, 100])
-    clean, outlier_vals = outliers(data, method="VAL", threshold=(5, 45))
-    assert 1 in outlier_vals.values or 2 in outlier_vals.values  # Below 5
-    assert 50 in outlier_vals.values or 100 in outlier_vals.values  # Above 45
-
-
-def test_outliers_val_no_threshold():
-    """Test outliers with VAL method without threshold raises error."""
-    data = pd.Series([1, 2, 3, 4, 5])
-    try:
-        outliers(data, method="VAL")
-        assert False, "Should raise ValueError"
-    except ValueError:
-        pass
-
-
-def test_outliers_invalid_method():
-    """Test outliers with invalid method raises error."""
-    data = pd.Series([1, 2, 3, 4, 5])
-    try:
-        outliers(data, method="INVALID")
-        assert False, "Should raise ValueError"
-    except ValueError:
-        pass

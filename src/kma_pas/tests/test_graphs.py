@@ -37,6 +37,24 @@ def test_setup_plots_multiple():
     plt.close(fig)
 
 
+def test_setup_plots_with_gap():
+    """Test setup_plots with custom gap parameter (in mm)."""
+    fig, axes = setup_plots(2, 2, (10, 8), gap=15)
+    assert fig is not None
+    assert axes is not None
+    plt.close(fig)
+
+
+def test_setup_plots_with_gap_experimental():
+    """Test setup_plots with gap in experimental mode."""
+    fig, axes = setup_plots(4, 2, (14, 16), gap=20, experimental=True)
+    assert fig is not None
+    assert axes is not None
+    assert len(axes) == 4
+    assert len(axes[0]) == 2
+    plt.close(fig)
+
+
 def test_plot_bar_basic():
     """Test plot_bar with basic data."""
     fig, ax = plt.subplots(1, 1)

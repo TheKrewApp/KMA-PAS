@@ -8,6 +8,8 @@ from kma_pas.table import (
     cbind,
     droplevels,
     pivot,
+    crosstab,
+    tapply,
 )
 
 
@@ -372,3 +374,221 @@ def test_pivot_single_group():
     assert isinstance(result, pd.DataFrame)
     assert list(result.columns) == ['A']
     assert result.shape == (5, 1)
+
+
+# ============================================================================
+# Crosstab Tests
+# ============================================================================
+
+
+def test_crosstab_basic():
+    """Test basic crosstab functionality."""
+    row_var = pd.Series(['A', 'A', 'B', 'B', 'A'])
+    col_var = pd.Series(['X', 'Y', 'X', 'Y', 'X'])
+    
+    result = crosstab(row_var, col_var)
+    
+    assert isinstance(result, pd.DataFrame)
+    assert result.shape == (2, 2)  # 2 rows (A, B), 2 columns (X, Y)
+    assert result.loc['A', 'X'] == 2
+    assert result.loc['A', 'Y'] == 1
+    assert result.loc['B', 'X'] == 1
+    assert result.loc['B', 'Y'] == 1
+
+
+def test_crosstab_row_names():
+    """Test crosstab with custom row/column names."""
+    row_var = pd.Series(['Male', 'Female', 'Male', 'Female'])
+    col_var = pd.Series(['Yes', 'No', 'Yes', 'Yes'])
+    
+    result = crosstab(row_var, col_var, rownames=['Gender'], colnames=['Response'])
+    
+    assert result.index.name == 'Gender'
+    assert result.columns.name == 'Response'
+
+
+def test_crosstab_margins():
+    """Test crosstab with margins (totals)."""
+    row_var = pd.Series(['A', 'A', 'B', 'B', 'A'])
+    col_var = pd.Series(['X', 'Y', 'X', 'Y', 'X'])
+    
+    result = crosstab(row_var, col_var, margins=True)
+    
+    # Should have 'All' row and column
+    assert 'All' in result.index
+    assert 'All' in result.columns
+    assert result.loc['All', 'All'] == 5  # Total count
+
+
+def test_crosstab_normalize_all():
+    """Test crosstab with normalization over all."""
+    row_var = pd.Series(['A', 'A', 'B', 'B'])
+    col_var = pd.Series(['X', 'Y', 'X', 'Y'])
+    
+    result = crosstab(row_var, col_var, normalize='all')
+    
+    # All cells should sum to 1
+    assert np.isclose(result.sum().sum(), 1.0)
+    assert result.loc['A', 'X'] == 0.25
+
+
+def test_crosstab_normalize_columns():
+    """Test crosstab with column normalization."""
+    row_var = pd.Series(['A', 'A', 'B', 'B'])
+    col_var = pd.Series(['X', 'X', 'X', 'Y'])
+    
+    result = crosstab(row_var, col_var, normalize='columns')
+    
+    # Each column should sum to 1
+    assert np.isclose(result['X'].sum(), 1.0)
+    assert np.isclose(result['Y'].sum(), 1.0)
+
+
+def test_crosstab_normalize_index():
+    """Test crosstab with row normalization."""
+    row_var = pd.Series(['A', 'A', 'B', 'B'])
+    col_var = pd.Series(['X', 'Y', 'X', 'Y'])
+    
+    result = crosstab(row_var, col_var, normalize='index')
+    
+    # Each row should sum to 1
+    assert np.isclose(result.loc['A'].sum(), 1.0)
+    assert np.isclose(result.loc['B'].sum(), 1.0)
+
+
+def test_crosstab_with_na():
+    """Test crosstab handles NA values."""
+    row_var = pd.Series(['A', 'A', np.nan, 'B', 'A'])
+    col_var = pd.Series(['X', 'Y', 'X', 'Y', 'X'])
+    
+    result = crosstab(row_var, col_var, dropna=True)
+    
+    # Should drop rows with NaN
+    assert result.shape[0] == 2  # Only A and B
+
+
+def test_crosstab_three_way():
+    """Test crosstab can handle multiple variables."""
+    # Note: crosstab in pandas can handle multiple row/col variables
+    row1 = pd.Series(['A', 'A', 'B', 'B'])
+    row2 = pd.Series(['M', 'F', 'M', 'F'])
+    col = pd.Series(['X', 'Y', 'X', 'Y'])
+    
+    result = crosstab([row1, row2], col)
+    
+    assert isinstance(result, pd.DataFrame)
+    # Should have MultiIndex
+    assert isinstance(result.index, pd.MultiIndex)
+
+
+# ============================================================================
+# Tapply Tests
+# ============================================================================
+
+
+def test_tapply_mean():
+    """Test tapply with mean function."""
+    values = pd.Series([10, 20, 30, 40, 50, 60])
+    groups = pd.Series(['A', 'A', 'B', 'B', 'C', 'C'])
+    
+    result = tapply(values, groups, func='mean')
+    
+    assert result['A'] == 15.0  # mean of 10, 20
+    assert result['B'] == 35.0  # mean of 30, 40
+    assert result['C'] == 55.0  # mean of 50, 60
+
+
+def test_tapply_sum():
+    """Test tapply with sum function."""
+    values = pd.Series([1, 2, 3, 4, 5, 6])
+    groups = pd.Series(['A', 'A', 'B', 'B', 'C', 'C'])
+    
+    result = tapply(values, groups, func='sum')
+    
+    assert result['A'] == 3   # 1 + 2
+    assert result['B'] == 7   # 3 + 4
+    assert result['C'] == 11  # 5 + 6
+
+
+def test_tapply_custom_function():
+    """Test tapply with custom function."""
+    values = pd.Series([1, 2, 3, 4, 5, 6])
+    groups = pd.Series(['A', 'A', 'B', 'B', 'C', 'C'])
+    
+    # Custom function: range (max - min)
+    result = tapply(values, groups, func=lambda x: x.max() - x.min())
+    
+    assert result['A'] == 1  # 2 - 1
+    assert result['B'] == 1  # 4 - 3
+    assert result['C'] == 1  # 6 - 5
+
+
+def test_tapply_median():
+    """Test tapply with median function."""
+    values = pd.Series([1, 2, 3, 4, 5, 6, 7])
+    groups = pd.Series(['A', 'A', 'A', 'B', 'B', 'B', 'B'])
+    
+    result = tapply(values, groups, func='median')
+    
+    assert result['A'] == 2.0  # median of 1, 2, 3
+    assert result['B'] == 5.5  # median of 4, 5, 6, 7
+
+
+def test_tapply_count():
+    """Test tapply with count function."""
+    values = pd.Series([10, 20, 30, 40, 50])
+    groups = pd.Series(['A', 'A', 'B', 'B', 'B'])
+    
+    result = tapply(values, groups, func='count')
+    
+    assert result['A'] == 2
+    assert result['B'] == 3
+
+
+def test_tapply_with_na():
+    """Test tapply handles NA values."""
+    values = pd.Series([10, 20, np.nan, 40, 50])
+    groups = pd.Series(['A', 'A', 'B', 'B', 'B'])
+    
+    result = tapply(values, groups, func='mean')
+    
+    # Group A: mean of 10, 20 = 15
+    assert result['A'] == 15.0
+    # Group B: mean of 40, 50 (NaN ignored) = 45
+    assert result['B'] == 45.0
+
+
+def test_tapply_single_group():
+    """Test tapply with single group."""
+    values = pd.Series([1, 2, 3, 4, 5])
+    groups = pd.Series(['A', 'A', 'A', 'A', 'A'])
+    
+    result = tapply(values, groups, func='sum')
+    
+    assert result['A'] == 15
+
+
+def test_tapply_r_equivalent():
+    """Test R equivalent: tapply(x, g, mean)."""
+    # R: x <- c(10, 20, 30, 40)
+    # R: g <- c('A', 'A', 'B', 'B')
+    # R: tapply(x, g, mean)
+    x = pd.Series([10, 20, 30, 40])
+    g = pd.Series(['A', 'A', 'B', 'B'])
+    
+    result = tapply(x, g, func='mean')
+    
+    assert result['A'] == 15.0
+    assert result['B'] == 35.0
+
+
+def test_tapply_std():
+    """Test tapply with standard deviation."""
+    values = pd.Series([1, 2, 3, 10, 11, 12])
+    groups = pd.Series(['A', 'A', 'A', 'B', 'B', 'B'])
+    
+    result = tapply(values, groups, func='std')
+    
+    # Both groups should have same std (since values are 1,2,3 and 10,11,12)
+    assert np.isclose(result['A'], result['B'])
+

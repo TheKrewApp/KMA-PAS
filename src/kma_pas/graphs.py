@@ -1361,7 +1361,7 @@ def plot_cdf(
     ax.set_ylabel(ylabel)
     ax.set_title(title)
     ax.set_ylim(0, 1)
-    
+
     # Add light grid
     ax.grid(True, alpha=0.3, linestyle='--')
 
@@ -1492,3 +1492,157 @@ def plot_heatmap(
     if ylabel:
         ax.set_ylabel(ylabel)
     ax.set_title(title)
+
+# Cullen-Frey graph for distribution identification
+# ==================================================
+
+def plot_cullen_frey(
+    ax: Axes,
+    skewness: float,
+    kurtosis: float,
+    discrete: bool = False,
+    boot_skewness: Union[List[float], np.ndarray, None] = None,
+    boot_kurtosis: Union[List[float], np.ndarray, None] = None,
+    title: str = "Cullen and Frey graph",
+    obs_color: str = "red",
+    boot_color: str = "orange",
+) -> None:
+    """Create a Cullen-Frey skewness-kurtosis plot for distribution identification.
+
+    The Cullen-Frey graph plots squared skewness vs kurtosis to help identify
+    which theoretical distribution best fits empirical data.
+
+    Args:
+        ax: Matplotlib axes object
+        skewness: Sample skewness
+        kurtosis: Sample kurtosis (Pearson's, not excess)
+        discrete: If True, shows discrete distributions
+        boot_skewness: Bootstrap skewness values
+        boot_kurtosis: Bootstrap kurtosis values
+        title: Plot title
+        obs_color: Color for observed data point
+        boot_color: Color for bootstrap points
+    """
+    
+    # Plot bootstrap points first (background)
+    if boot_skewness is not None and boot_kurtosis is not None:
+        boot_skew_sq = np.array(boot_skewness) ** 2
+        ax.scatter(boot_skew_sq, boot_kurtosis, alpha=0.4, s=20, c=boot_color,
+                   label='bootstrap', zorder=1, edgecolors='none')
+
+    if discrete:
+        _plot_cullen_frey_discrete(ax)
+    else:
+        _plot_cullen_frey_continuous(ax)
+
+    # Plot observed data point (on top)
+    skew_sq = skewness ** 2
+    ax.scatter(skew_sq, kurtosis, marker='o', s=250, c=obs_color,
+               label='Empirical\ndata', edgecolors='black', linewidths=1.5, zorder=10)
+
+    # Labels and formatting
+    ax.set_xlabel('square of skewness', fontsize=11)
+    ax.set_ylabel('kurtosis', fontsize=11)
+    ax.set_title(title, fontsize=13, fontweight='bold')
+
+    # Set axis limits (Y inverted: low kurtosis at top)
+    ax.set_xlim(-0.1, 4.2)
+    ax.set_ylim(11, 0.8)
+
+    # Legend
+    ax.legend(loc='upper right', fontsize=9, framealpha=0.9,
+              title='Theoretical')
+    ax.grid(True, alpha=0.2, linestyle='-', linewidth=0.5)
+
+
+def _plot_cullen_frey_continuous(ax: Axes) -> None:
+    """Plot theoretical continuous distributions."""
+
+    # === Gamma line (simple linear relationship) ===
+    # Gamma: skewness² = 4/k, kurtosis = 3 + 6/k = 3 + 1.5*skewness²
+    gamma_x = np.linspace(0, 4.2, 100)
+    gamma_y = 3 + 1.5 * gamma_x
+
+    # === Beta distribution area (above gamma line = lower kurtosis) ===
+    # Lower boundary: gamma line
+    # Upper boundary: gamma_y - offset, where offset goes from 2 at x=0 to 3 at x=4.2
+    offset = 2 + (gamma_x / 4.2)  # Linear interpolation from 2 to 3
+    beta_upper = gamma_y - offset  # Above gamma (lower kurtosis)
+
+    # Create polygon: gamma line forward, upper boundary backward
+    fill_x = np.concatenate([gamma_x, gamma_x[::-1]])
+    fill_y = np.concatenate([gamma_y, beta_upper[::-1]])
+    ax.fill(fill_x, fill_y, alpha=0.25, color='lightblue', zorder=0)
+    ax.text(2.0, 2.5, 'beta', fontsize=10, style='italic', ha='center')
+
+    # Draw gamma line
+    ax.plot(gamma_x, gamma_y, 'g--', linewidth=1.5, label='gamma', zorder=3)
+
+    # === Lognormal line ===
+    # Computed parametrically from sigma
+    sigmas = np.linspace(0.001, 1.5, 300)
+    ln_skew_sq = [0]  # Start at origin (normal)
+    ln_kurt = [3]
+    for sigma in sigmas:
+        s2 = sigma ** 2
+        es2 = np.exp(s2)
+        skew = (es2 + 2) * np.sqrt(es2 - 1)
+        kurt = np.exp(4*s2) + 2*np.exp(3*s2) + 3*np.exp(2*s2) - 3
+        if skew**2 <= 4.5 and kurt <= 12:
+            ln_skew_sq.append(skew ** 2)
+            ln_kurt.append(kurt)
+
+    ax.plot(ln_skew_sq, ln_kurt, 'b--', linewidth=1.5, label='lognormal', zorder=3)
+
+    # === Reference points (with legend entries) ===
+    # Normal: skewness=0, kurtosis=3
+    ax.scatter(0, 3, marker='*', s=200, c='black',
+               linewidths=0, zorder=5, label='normal')
+
+    # Uniform: skewness=0, kurtosis=9/5=1.8
+    ax.scatter(0, 1.8, marker='^', s=100, c='black',
+               linewidths=0, zorder=5, label='uniform')
+
+    # Exponential: skewness²=4, kurtosis=9
+    ax.scatter(4, 9, marker='o', s=100, c='black',
+               linewidths=0, zorder=5, label='exponential')
+
+    # Logistic: skewness=0, kurtosis=4.2
+    ax.scatter(0, 4.2, marker='D', s=80, c='black',
+               linewidths=0, zorder=5, label='logistic')
+
+
+def _plot_cullen_frey_discrete(ax: Axes) -> None:
+    """Plot theoretical discrete distributions."""
+    
+    # === Poisson line ===
+    lambdas = np.linspace(0.5, 50, 200)
+    pois_skew_sq = (1 / np.sqrt(lambdas)) ** 2
+    pois_kurt = 3 + 1 / lambdas
+    
+    mask = (pois_skew_sq <= 4.2) & (pois_kurt >= 0.8)
+    ax.plot(pois_skew_sq[mask], pois_kurt[mask], 'b--', linewidth=1.5,
+            label='Poisson', zorder=3)
+    
+    # === Negative binomial area ===
+    nb_points = []
+    for r in np.linspace(0.5, 30, 40):
+        for p in np.linspace(0.05, 0.95, 40):
+            try:
+                skew = (2 - p) / np.sqrt(r * (1 - p))
+                kurt = 3 + 6/r + p**2 / (r * (1 - p))
+                if 0 <= skew**2 <= 4.2 and 0.8 <= kurt <= 11:
+                    nb_points.append((skew**2, kurt))
+            except (ZeroDivisionError, ValueError):
+                pass
+    
+    if nb_points:
+        nb_x, nb_y = zip(*nb_points)
+        ax.scatter(nb_x, nb_y, alpha=0.08, s=8, c='gray', marker='s', zorder=0)
+    
+    ax.text(1.5, 5.5, 'negative binomial', fontsize=9, style='italic')
+    
+    # Normal reference
+    ax.scatter(0, 3, marker='*', s=200, c='black', zorder=5)
+    ax.text(0.15, 3, 'normal', fontsize=9, va='center')
+

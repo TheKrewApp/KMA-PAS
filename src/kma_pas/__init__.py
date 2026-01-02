@@ -17,6 +17,7 @@ from .graphs import (
     plot_pmf,
     plot_cdf,
     plot_heatmap,
+    plot_cullen_frey,
 )
 from .utilities import (
     hist,
@@ -51,6 +52,21 @@ from .distributions import (
     phyper,
     qhyper,
     rhyper,
+    dlnorm,
+    plnorm,
+    qlnorm,
+    dexp,
+    pexp,
+    qexp,
+    dlogis,
+    plogis,
+    qlogis,
+    dbeta,
+    pbeta,
+    qbeta,
+    dgamma,
+    pgamma,
+    qgamma,
 )
 from .math import (
     log,

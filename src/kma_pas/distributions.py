@@ -885,7 +885,7 @@ def qexp(
         ```py
         # Median with rate = 0.5
         qexp(0.5, rate=0.5)
-        
+
         # 90th percentile
         qexp(0.9, rate=0.5)
         ```
@@ -896,3 +896,348 @@ def qexp(
     if not lower_tail:
         p = 1 - np.array(p)
     return stats.expon.ppf(p, scale=1/rate)
+
+
+# ==================================================
+# Logistic distribution
+# ==================================================
+
+def dlogis(
+    x: Union[float, np.ndarray, pd.Series],
+    location: float = 0,
+    scale: float = 1
+) -> Union[float, np.ndarray]:
+    """Calculate logistic distribution density (like R's dlogis()).
+
+    Returns the probability density function (PDF) value at x for a logistic distribution.
+
+    Args:
+        x (float | np.ndarray | pd.Series): Value(s) at which to evaluate density
+        location (float, optional): Location parameter (mean). Default: 0
+        scale (float, optional): Scale parameter. Default: 1
+
+    Returns:
+        float | np.ndarray: Density value(s) at x
+
+    Example:
+        ```py
+        # Density at x = 0 for standard logistic
+        dlogis(0)
+
+        # For plotting
+        x = seq(-6, 6, length_out=200)
+        y = dlogis(x, location=0, scale=1)
+        plot_line(ax, y, x=x)
+        ```
+
+    R equivalent:
+        dlogis(x, location, scale)
+    """
+    return stats.logistic.pdf(x, loc=location, scale=scale)
+
+
+def plogis(
+    q: Union[float, np.ndarray, pd.Series],
+    location: float = 0,
+    scale: float = 1,
+    lower_tail: bool = True
+) -> Union[float, np.ndarray]:
+    """Calculate logistic distribution cumulative probability (like R's plogis()).
+
+    Returns P(X <= q) for a logistic distribution.
+
+    Args:
+        q (float | np.ndarray | pd.Series): Quantile value(s)
+        location (float, optional): Location parameter. Default: 0
+        scale (float, optional): Scale parameter. Default: 1
+        lower_tail (bool, optional): If True, returns P(X <= q), else P(X > q). Default: True
+
+    Returns:
+        float | np.ndarray: Probability value(s)
+
+    Example:
+        ```py
+        # P(X <= 0) for standard logistic
+        plogis(0)  # Returns 0.5
+        ```
+
+    R equivalent:
+        plogis(q, location, scale, lower.tail=TRUE)
+    """
+    result = stats.logistic.cdf(q, loc=location, scale=scale)
+    if not lower_tail:
+        result = 1 - result
+    return result
+
+
+def qlogis(
+    p: Union[float, np.ndarray, pd.Series],
+    location: float = 0,
+    scale: float = 1,
+    lower_tail: bool = True
+) -> Union[float, np.ndarray]:
+    """Calculate logistic distribution quantiles (like R's qlogis()).
+
+    Returns the value x such that P(X <= x) = p for a logistic distribution.
+
+    Args:
+        p (float | np.ndarray | pd.Series): Probability value(s) between 0 and 1
+        location (float, optional): Location parameter. Default: 0
+        scale (float, optional): Scale parameter. Default: 1
+        lower_tail (bool, optional): If True, p = P(X <= x), else p = P(X > x). Default: True
+
+    Returns:
+        float | np.ndarray: Quantile value(s)
+
+    Example:
+        ```py
+        # Median of standard logistic
+        qlogis(0.5)  # Returns 0.0
+        ```
+
+    R equivalent:
+        qlogis(p, location, scale, lower.tail=TRUE)
+    """
+    if not lower_tail:
+        p = 1 - np.array(p)
+    return stats.logistic.ppf(p, loc=location, scale=scale)
+
+
+# ==================================================
+# Beta distribution
+# ==================================================
+
+def dbeta(
+    x: Union[float, np.ndarray, pd.Series],
+    shape1: float,
+    shape2: float
+) -> Union[float, np.ndarray]:
+    """Calculate beta distribution density (like R's dbeta()).
+
+    Returns the probability density function (PDF) value at x for a beta distribution.
+
+    Args:
+        x (float | np.ndarray | pd.Series): Value(s) at which to evaluate density (0 to 1)
+        shape1 (float): First shape parameter (alpha, a > 0)
+        shape2 (float): Second shape parameter (beta, b > 0)
+
+    Returns:
+        float | np.ndarray: Density value(s) at x
+
+    Example:
+        ```py
+        # Density for Beta(2, 5)
+        x = seq(0, 1, length_out=200)
+        y = dbeta(x, shape1=2, shape2=5)
+        plot_line(ax, y, x=x)
+        ```
+
+    Note:
+        - Mean: shape1 / (shape1 + shape2)
+        - Mode (if shape1, shape2 > 1): (shape1 - 1) / (shape1 + shape2 - 2)
+
+    R equivalent:
+        dbeta(x, shape1, shape2)
+    """
+    return stats.beta.pdf(x, a=shape1, b=shape2)
+
+
+def pbeta(
+    q: Union[float, np.ndarray, pd.Series],
+    shape1: float,
+    shape2: float,
+    lower_tail: bool = True
+) -> Union[float, np.ndarray]:
+    """Calculate beta distribution cumulative probability (like R's pbeta()).
+
+    Returns P(X <= q) for a beta distribution.
+
+    Args:
+        q (float | np.ndarray | pd.Series): Quantile value(s)
+        shape1 (float): First shape parameter (alpha)
+        shape2 (float): Second shape parameter (beta)
+        lower_tail (bool, optional): If True, returns P(X <= q), else P(X > q). Default: True
+
+    Returns:
+        float | np.ndarray: Probability value(s)
+
+    Example:
+        ```py
+        # P(X <= 0.5) for Beta(2, 5)
+        pbeta(0.5, shape1=2, shape2=5)
+        ```
+
+    R equivalent:
+        pbeta(q, shape1, shape2, lower.tail=TRUE)
+    """
+    result = stats.beta.cdf(q, a=shape1, b=shape2)
+    if not lower_tail:
+        result = 1 - result
+    return result
+
+
+def qbeta(
+    p: Union[float, np.ndarray, pd.Series],
+    shape1: float,
+    shape2: float,
+    lower_tail: bool = True
+) -> Union[float, np.ndarray]:
+    """Calculate beta distribution quantiles (like R's qbeta()).
+
+    Returns the value x such that P(X <= x) = p for a beta distribution.
+
+    Args:
+        p (float | np.ndarray | pd.Series): Probability value(s) between 0 and 1
+        shape1 (float): First shape parameter (alpha)
+        shape2 (float): Second shape parameter (beta)
+        lower_tail (bool, optional): If True, p = P(X <= x), else p = P(X > x). Default: True
+
+    Returns:
+        float | np.ndarray: Quantile value(s)
+
+    Example:
+        ```py
+        # Median of Beta(2, 5)
+        qbeta(0.5, shape1=2, shape2=5)
+        ```
+
+    R equivalent:
+        qbeta(p, shape1, shape2, lower.tail=TRUE)
+    """
+    if not lower_tail:
+        p = 1 - np.array(p)
+    return stats.beta.ppf(p, a=shape1, b=shape2)
+
+
+# ==================================================
+# Gamma distribution
+# ==================================================
+
+def dgamma(
+    x: Union[float, np.ndarray, pd.Series],
+    shape: float,
+    rate: float = None,
+    scale: float = None
+) -> Union[float, np.ndarray]:
+    """Calculate gamma distribution density (like R's dgamma()).
+
+    Returns the probability density function (PDF) value at x for a gamma distribution.
+
+    Args:
+        x (float | np.ndarray | pd.Series): Value(s) at which to evaluate density (x >= 0)
+        shape (float): Shape parameter (k, alpha > 0)
+        rate (float, optional): Rate parameter (1/scale). Default: None
+        scale (float, optional): Scale parameter (1/rate). Default: None
+            Note: Specify either rate OR scale, not both. If neither specified, rate=1.
+
+    Returns:
+        float | np.ndarray: Density value(s) at x
+
+    Example:
+        ```py
+        # Density for Gamma(3, rate=1.5)
+        x = seq(0, 10, length_out=200)
+        y = dgamma(x, shape=3, rate=1.5)
+        plot_line(ax, y, x=x)
+
+        # Equivalent using scale
+        y = dgamma(x, shape=3, scale=1/1.5)
+        ```
+
+    Note:
+        - Mean: shape * scale = shape / rate
+        - Variance: shape * scale^2 = shape / rate^2
+
+    R equivalent:
+        dgamma(x, shape, rate) or dgamma(x, shape, scale=scale)
+    """
+    if rate is not None and scale is not None:
+        raise ValueError("Specify either rate or scale, not both")
+    if rate is not None:
+        scale = 1 / rate
+    elif scale is None:
+        scale = 1  # Default rate=1 means scale=1
+    return stats.gamma.pdf(x, a=shape, scale=scale)
+
+
+def pgamma(
+    q: Union[float, np.ndarray, pd.Series],
+    shape: float,
+    rate: float = None,
+    scale: float = None,
+    lower_tail: bool = True
+) -> Union[float, np.ndarray]:
+    """Calculate gamma distribution cumulative probability (like R's pgamma()).
+
+    Returns P(X <= q) for a gamma distribution.
+
+    Args:
+        q (float | np.ndarray | pd.Series): Quantile value(s)
+        shape (float): Shape parameter (k, alpha)
+        rate (float, optional): Rate parameter (1/scale). Default: None
+        scale (float, optional): Scale parameter (1/rate). Default: None
+        lower_tail (bool, optional): If True, returns P(X <= q), else P(X > q). Default: True
+
+    Returns:
+        float | np.ndarray: Probability value(s)
+
+    Example:
+        ```py
+        # P(X <= 2) for Gamma(3, rate=1.5)
+        pgamma(2, shape=3, rate=1.5)
+        ```
+
+    R equivalent:
+        pgamma(q, shape, rate, lower.tail=TRUE)
+    """
+    if rate is not None and scale is not None:
+        raise ValueError("Specify either rate or scale, not both")
+    if rate is not None:
+        scale = 1 / rate
+    elif scale is None:
+        scale = 1
+    result = stats.gamma.cdf(q, a=shape, scale=scale)
+    if not lower_tail:
+        result = 1 - result
+    return result
+
+
+def qgamma(
+    p: Union[float, np.ndarray, pd.Series],
+    shape: float,
+    rate: float = None,
+    scale: float = None,
+    lower_tail: bool = True
+) -> Union[float, np.ndarray]:
+    """Calculate gamma distribution quantiles (like R's qgamma()).
+
+    Returns the value x such that P(X <= x) = p for a gamma distribution.
+
+    Args:
+        p (float | np.ndarray | pd.Series): Probability value(s) between 0 and 1
+        shape (float): Shape parameter (k, alpha)
+        rate (float, optional): Rate parameter (1/scale). Default: None
+        scale (float, optional): Scale parameter (1/rate). Default: None
+        lower_tail (bool, optional): If True, p = P(X <= x), else p = P(X > x). Default: True
+
+    Returns:
+        float | np.ndarray: Quantile value(s)
+
+    Example:
+        ```py
+        # Median of Gamma(3, rate=1.5)
+        qgamma(0.5, shape=3, rate=1.5)
+        ```
+
+    R equivalent:
+        qgamma(p, shape, rate, lower.tail=TRUE)
+    """
+    if rate is not None and scale is not None:
+        raise ValueError("Specify either rate or scale, not both")
+    if rate is not None:
+        scale = 1 / rate
+    elif scale is None:
+        scale = 1
+    if not lower_tail:
+        p = 1 - np.array(p)
+    return stats.gamma.ppf(p, a=shape, scale=scale)
