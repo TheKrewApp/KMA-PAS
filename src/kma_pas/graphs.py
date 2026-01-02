@@ -123,6 +123,7 @@ def setup_plots(
     figsize: Tuple[int, int] = (10, 6),
     maximize: bool = True,
     experimental: bool = False,
+    gap: float = 50,
 ) -> Tuple[Figure, Tuple]:
     """Setup the plotting environment and create figure with subplots.
 
@@ -131,9 +132,11 @@ def setup_plots(
         ncols (int, optional): Number of subplot columns. Default: 1
         figsize (Tuple[int, int], optional): Figure size as (width, height) in inches. Default: (10, 6)
         maximize (bool, optional): If True, attempts to maximize the window (GUI backends only). Default: True
+        experimental (bool, optional): If True, allows grids larger than 3x3. Default: False
+        gap (float, optional): Gap between subplots in millimeters. Default: 10
 
     Returns:
-        Tuple[Figure, Axes]: 
+        Tuple[Figure, Axes]:
             - Figure: Matplotlib figure object
             - Axes: Matplotlib axes object(s). Returns:
                 - Single Axes if nrows=1 and ncols=1
@@ -146,12 +149,17 @@ def setup_plots(
         fig, ax = setup_plots()
         plot_bar(ax, values, labels=labels)
         ```
-        
+
         ```py
         # Multiple plots in grid
         fig, axes = setup_plots(nrows=2, ncols=2, figsize=(12, 10))
         plot_hist(axes[0, 0], data1)
         plot_scatter(axes[0, 1], data2)
+        ```
+
+        ```py
+        # With custom gap between plots (15mm)
+        fig, axes = setup_plots(nrows=4, ncols=2, gap=15, experimental=True)
         ```
     """
     if not experimental:
@@ -162,6 +170,12 @@ def setup_plots(
             )
 
     fig, axes = plt.subplots(nrows, ncols, figsize=figsize)
+
+    # Apply gap using tight_layout with padding (convert mm to inches: 1 inch = 25.4 mm)
+    # Vertical gap is 1.5x horizontal gap to account for title/label space
+    if nrows > 1 or ncols > 1:
+        gap_inches = gap / 25.4
+        fig.tight_layout(h_pad=gap_inches * 1.5, w_pad=gap_inches)
     if maximize:
         manager = plt.get_current_fig_manager()
         if manager is not None:
@@ -182,6 +196,7 @@ def setup_plots(
             except Exception:
                 pass
     return fig, axes
+
 
 
 def show_plots():
