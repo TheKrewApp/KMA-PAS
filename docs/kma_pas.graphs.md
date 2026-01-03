@@ -296,7 +296,9 @@ def plot_line(ax: Axes,
               color: str | List[str] = "blue",
               x: List[Union[int, float]] | pd.Series | None = None,
               title: str = "",
-              linestyle: str = "-")
+              linestyle: str = "-",
+              fill: str | None = None,
+              fill_alpha: float = 0.3)
 ```
 
 Create a line graph connecting data points.
@@ -314,6 +316,8 @@ Create a line graph connecting data points.
 - `x` _pd.Series | List, optional_ - X-values for the line. If None, derives from values. Default: None
 - `title` _str, optional_ - Title of the plot. If empty, preserves existing title. Default: ""
 - `linestyle` _str, optional_ - Line style ('-', '--', '-.', ':'). Default: "-"
+- `fill` _str, optional_ - Fill color for area under the curve. If None, no fill. Default: None
+- `fill_alpha` _float, optional_ - Transparency of fill (0.0-1.0). Default: 0.3
   
 
 **Returns**:
@@ -333,6 +337,13 @@ Create a line graph connecting data points.
     ```py
     # Overlay on existing plot without changing labels
     plot_line(ax, y2, x=x, color="red")  # Labels preserved
+    ```
+  
+    ```py
+    # Fill area under curve (e.g., for probability density)
+    x = seq(150, 170, by=0.5)
+    y = dnorm(x, mean=180, sd=7)
+    plot_line(ax, y, x=x, fill="blue")
     ```
 
 <a id="kma_pas.graphs.plot_scatter"></a>

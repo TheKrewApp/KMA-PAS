@@ -892,21 +892,21 @@ Generate random hypergeometric variates (like R's rhyper()).
 
 ```python
 def dlnorm(x: Union[float, np.ndarray, pd.Series],
-           meanlog: float = 0,
-           sdlog: float = 1) -> Union[float, np.ndarray]
+           mean: float = 0,
+           sd: float = 1) -> Union[float, np.ndarray]
 ```
 
 Calculate lognormal distribution density (like R's dlnorm()).
 
 Returns the probability density function (PDF) value at x for a lognormal distribution.
 
-A variable X has lognormal distribution if ln(X) ~ N(meanlog, sdlog^2).
+A variable X has lognormal distribution if ln(X) ~ N(mean, sd^2).
 
 **Arguments**:
 
 - `x` _float | np.ndarray | pd.Series_ - Value(s) at which to evaluate density (must be > 0)
-- `meanlog` _float, optional_ - Mean of log(X). Default: 0
-- `sdlog` _float, optional_ - Standard deviation of log(X). Default: 1
+- `mean` _float, optional_ - Mean of log(X). Default: 0
+- `sd` _float, optional_ - Standard deviation of log(X). Default: 1
   
 
 **Returns**:
@@ -918,17 +918,17 @@ A variable X has lognormal distribution if ln(X) ~ N(meanlog, sdlog^2).
 
     ```py
     # Density at x = 1
-    dlnorm(1, meanlog=0, sdlog=1)
+    dlnorm(1, mean=0, sd=1)
     ```
   
 
 **Notes**:
 
-  - Mean of X: exp(meanlog + sdlog^2/2)
-  - Variance of X: (exp(sdlog^2) - 1) * exp(2*meanlog + sdlog^2)
+  - Mean of X: exp(mean + sd^2/2)
+  - Variance of X: (exp(sd^2) - 1) * exp(2*mean + sd^2)
   
   R equivalent:
-  dlnorm(x, meanlog, sdlog)
+  dlnorm(x, mean, sd)
 
 <a id="kma_pas.distributions.plnorm"></a>
 
@@ -936,8 +936,8 @@ A variable X has lognormal distribution if ln(X) ~ N(meanlog, sdlog^2).
 
 ```python
 def plnorm(q: Union[float, np.ndarray, pd.Series],
-           meanlog: float = 0,
-           sdlog: float = 1,
+           mean: float = 0,
+           sd: float = 1,
            lower_tail: bool = True) -> Union[float, np.ndarray]
 ```
 
@@ -948,8 +948,8 @@ Returns P(X <= q) for a lognormal distribution.
 **Arguments**:
 
 - `q` _float | np.ndarray | pd.Series_ - Quantile value(s)
-- `meanlog` _float, optional_ - Mean of log(X). Default: 0
-- `sdlog` _float, optional_ - Standard deviation of log(X). Default: 1
+- `mean` _float, optional_ - Mean of log(X). Default: 0
+- `sd` _float, optional_ - Standard deviation of log(X). Default: 1
 - `lower_tail` _bool, optional_ - If True, returns P(X <= q), else P(X > q). Default: True
   
 
@@ -962,11 +962,11 @@ Returns P(X <= q) for a lognormal distribution.
 
     ```py
     # P(X <= 1) for LN(0, 1)
-    plnorm(1, meanlog=0, sdlog=1)  # Should be 0.5 (median)
+    plnorm(1, mean=0, sd=1)  # Should be 0.5 (median)
     ```
   
   R equivalent:
-  plnorm(q, meanlog, sdlog, lower.tail=TRUE)
+  plnorm(q, mean, sd, lower.tail=TRUE)
 
 <a id="kma_pas.distributions.qlnorm"></a>
 
@@ -974,8 +974,8 @@ Returns P(X <= q) for a lognormal distribution.
 
 ```python
 def qlnorm(p: Union[float, np.ndarray, pd.Series],
-           meanlog: float = 0,
-           sdlog: float = 1,
+           mean: float = 0,
+           sd: float = 1,
            lower_tail: bool = True) -> Union[float, np.ndarray]
 ```
 
@@ -986,8 +986,8 @@ Returns the value x such that P(X <= x) = p for a lognormal distribution.
 **Arguments**:
 
 - `p` _float | np.ndarray | pd.Series_ - Probability value(s) between 0 and 1
-- `meanlog` _float, optional_ - Mean of log(X). Default: 0
-- `sdlog` _float, optional_ - Standard deviation of log(X). Default: 1
+- `mean` _float, optional_ - Mean of log(X). Default: 0
+- `sd` _float, optional_ - Standard deviation of log(X). Default: 1
 - `lower_tail` _bool, optional_ - If True, p = P(X <= x), else p = P(X > x). Default: True
   
 
@@ -1000,14 +1000,14 @@ Returns the value x such that P(X <= x) = p for a lognormal distribution.
 
     ```py
     # Median of LN(0, 1)
-    qlnorm(0.5, meanlog=0, sdlog=1)  # Returns 1.0
+    qlnorm(0.5, mean=0, sd=1)  # Returns 1.0
 
     # First quartile
-    qlnorm(0.25, meanlog=0, sdlog=1)
+    qlnorm(0.25, mean=0, sd=1)
     ```
   
   R equivalent:
-  qlnorm(p, meanlog, sdlog, lower.tail=TRUE)
+  qlnorm(p, mean, sd, lower.tail=TRUE)
 
 <a id="kma_pas.distributions.dexp"></a>
 
