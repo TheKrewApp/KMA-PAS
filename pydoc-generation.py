@@ -7,27 +7,53 @@ FILE_EXTENSION = ".md"
 
 
 def fix_headers(filepath: str):
-    """Replace short headers with full module path headers.
+    """Clean up markdown headers, formatting and code blocks.
 
-    Changes: <a id="kma_pas.module.func"></a>\n\n#### func
-    To:      <a id="kma_pas.module.func"></a>\n\n#### kma_pas.module.func
+    1. Adds horizontal rule and fixes main header/ID:
+       <a id="kma_pas.mod.func"></a> ... #### func -> --- <a id="kma_pas_mod_func"></a> ... ### func
+    2. Converts bold sections to H4:
+       **Arguments**: -> #### Arguments:
+    3. Removes indentation from code blocks in Examples to fix highlighting.
     """
     with open(filepath, "r") as f:
         content = f.read()
 
-    # Pattern: <a id="full.path"></a> followed by #### short_name
-    pattern = r'<a id="(kma_pas\.[^"]+)"></a>\n\n(#{1,6}) ([^\n]+)'
+    # --- KROK 1: Hlavní nadpis, ID a oddělovač ---
+    pattern_main = r'<a id="(kma_pas\.[^"]+)"></a>\n\n(#{1,6}) ([^\n]+)'
 
-    def replacer(match):
-        full_path = match.group(1)
-        hashes = match.group(2)
-        # Replace header with full path
-        return f'<a id="{full_path}"></a>\n\n{hashes} {full_path}'
+    def replacer_main(match):
+        raw_path = match.group(1)  # kma_pas.module.func
+        # hashes = match.group(2)  # Ignorujeme původní level
+        title = match.group(3)  # func
 
-    new_content = re.sub(pattern, replacer, content)
+        clean_id = raw_path.replace(".", "_")
+
+        # Přidáme na začátek \n---\n pro oddělovací čáru
+        # Pevně nastavíme ### (H3) podle požadavku
+        return f'\n---\n<a id="{clean_id}"></a>\n\n### {title}'
+
+    content = re.sub(pattern_main, replacer_main, content)
+
+    # --- KROK 2: Podnadpisy (Arguments, Returns, Example, Notes) ---
+    # Měníme **Něco**: na #### Něco:
+    pattern_sub = r"\*\*(Arguments|Returns|Example|Notes)\*\*:"
+    content = re.sub(pattern_sub, r"#### \1:", content)
+
+    # --- KROK 3: Oprava odsazení kódových bloků ---
+    # Najde bloky začínající 4 mezerami a ```python a končící 4 mezerami ```
+    # Použijeme flagy (?ms): m=multiline (pro ^), s=dotall (tečka bere i odřádkování)
+    pattern_code = r"(?ms)^(    ```python.*?^    ```)"
+
+    def dedent_block(match):
+        block = match.group(1)
+        # V celém bloku nahradíme 4 mezery na začátku řádku ničím
+        # (?m) zapne multiline režim jen pro tuto náhradu
+        return re.sub(r"(?m)^    ", "", block)
+
+    content = re.sub(pattern_code, dedent_block, content)
 
     with open(filepath, "w") as f:
-        f.write(new_content)
+        f.write(content)
 
 
 modules = {
