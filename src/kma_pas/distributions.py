@@ -48,6 +48,7 @@ class DensityFunction(Protocol):
 
     All d* functions take x value(s) and distribution-specific parameters.
     """
+
     def __call__(
         self,
         x: Union[float, np.ndarray, pd.Series],
@@ -62,6 +63,7 @@ class CumulativeFunction(Protocol):
     All p* functions take q value(s), distribution-specific parameters,
     and lower_tail parameter.
     """
+
     def __call__(
         self,
         q: Union[float, np.ndarray, pd.Series],
@@ -77,6 +79,7 @@ class QuantileFunction(Protocol):
     All q* functions take p value(s), distribution-specific parameters,
     and lower_tail parameter.
     """
+
     def __call__(
         self,
         p: Union[float, np.ndarray, pd.Series],
@@ -91,6 +94,7 @@ class RandomFunction(Protocol):
 
     All r* functions take n (number of samples) and distribution-specific parameters.
     """
+
     def __call__(
         self,
         n: int,
@@ -750,18 +754,18 @@ def rhyper(nn: int, m: int, n: int, k: int) -> np.ndarray:
 
 
 def dlnorm(
-    x: Union[float, np.ndarray, pd.Series], meanlog: float = 0, sdlog: float = 1
+    x: Union[float, np.ndarray, pd.Series], mean: float = 0, sd: float = 1
 ) -> Union[float, np.ndarray]:
     """Calculate lognormal distribution density (like R's dlnorm()).
 
     Returns the probability density function (PDF) value at x for a lognormal distribution.
 
-    A variable X has lognormal distribution if ln(X) ~ N(meanlog, sdlog^2).
+    A variable X has lognormal distribution if ln(X) ~ N(mean, sd^2).
 
     Args:
         x (float | np.ndarray | pd.Series): Value(s) at which to evaluate density (must be > 0)
-        meanlog (float, optional): Mean of log(X). Default: 0
-        sdlog (float, optional): Standard deviation of log(X). Default: 1
+        mean (float, optional): Mean of log(X). Default: 0
+        sd (float, optional): Standard deviation of log(X). Default: 1
 
     Returns:
         float | np.ndarray: Density value(s) at x
@@ -769,23 +773,23 @@ def dlnorm(
     Example:
         ```py
         # Density at x = 1
-        dlnorm(1, meanlog=0, sdlog=1)
+        dlnorm(1, mean=0, sd=1)
         ```
 
     Note:
-        - Mean of X: exp(meanlog + sdlog^2/2)
-        - Variance of X: (exp(sdlog^2) - 1) * exp(2*meanlog + sdlog^2)
+        - Mean of X: exp(mean + sd^2/2)
+        - Variance of X: (exp(sd^2) - 1) * exp(2*mean + sd^2)
 
     R equivalent:
-        dlnorm(x, meanlog, sdlog)
+        dlnorm(x, mean, sd)
     """
-    return stats.lognorm.pdf(x, s=sdlog, scale=np.exp(meanlog))
+    return stats.lognorm.pdf(x, s=sd, scale=np.exp(mean))
 
 
 def plnorm(
     q: Union[float, np.ndarray, pd.Series],
-    meanlog: float = 0,
-    sdlog: float = 1,
+    mean: float = 0,
+    sd: float = 1,
     lower_tail: bool = True,
 ) -> Union[float, np.ndarray]:
     """Calculate lognormal distribution cumulative probability (like R's plnorm()).
@@ -794,8 +798,8 @@ def plnorm(
 
     Args:
         q (float | np.ndarray | pd.Series): Quantile value(s)
-        meanlog (float, optional): Mean of log(X). Default: 0
-        sdlog (float, optional): Standard deviation of log(X). Default: 1
+        mean (float, optional): Mean of log(X). Default: 0
+        sd (float, optional): Standard deviation of log(X). Default: 1
         lower_tail (bool, optional): If True, returns P(X <= q), else P(X > q). Default: True
 
     Returns:
@@ -804,13 +808,13 @@ def plnorm(
     Example:
         ```py
         # P(X <= 1) for LN(0, 1)
-        plnorm(1, meanlog=0, sdlog=1)  # Should be 0.5 (median)
+        plnorm(1, mean=0, sd=1)  # Should be 0.5 (median)
         ```
 
     R equivalent:
-        plnorm(q, meanlog, sdlog, lower.tail=TRUE)
+        plnorm(q, mean, sd, lower.tail=TRUE)
     """
-    result = stats.lognorm.cdf(q, s=sdlog, scale=np.exp(meanlog))
+    result = stats.lognorm.cdf(q, s=sd, scale=np.exp(mean))
     if not lower_tail:
         result = 1 - result
     return result
@@ -818,8 +822,8 @@ def plnorm(
 
 def qlnorm(
     p: Union[float, np.ndarray, pd.Series],
-    meanlog: float = 0,
-    sdlog: float = 1,
+    mean: float = 0,
+    sd: float = 1,
     lower_tail: bool = True,
 ) -> Union[float, np.ndarray]:
     """Calculate lognormal distribution quantiles (like R's qlnorm()).
@@ -828,8 +832,8 @@ def qlnorm(
 
     Args:
         p (float | np.ndarray | pd.Series): Probability value(s) between 0 and 1
-        meanlog (float, optional): Mean of log(X). Default: 0
-        sdlog (float, optional): Standard deviation of log(X). Default: 1
+        mean (float, optional): Mean of log(X). Default: 0
+        sd (float, optional): Standard deviation of log(X). Default: 1
         lower_tail (bool, optional): If True, p = P(X <= x), else p = P(X > x). Default: True
 
     Returns:
@@ -838,18 +842,18 @@ def qlnorm(
     Example:
         ```py
         # Median of LN(0, 1)
-        qlnorm(0.5, meanlog=0, sdlog=1)  # Returns 1.0
+        qlnorm(0.5, mean=0, sd=1)  # Returns 1.0
 
         # First quartile
-        qlnorm(0.25, meanlog=0, sdlog=1)
+        qlnorm(0.25, mean=0, sd=1)
         ```
 
     R equivalent:
-        qlnorm(p, meanlog, sdlog, lower.tail=TRUE)
+        qlnorm(p, mean, sd, lower.tail=TRUE)
     """
     if not lower_tail:
         p = 1 - np.array(p)
-    return stats.lognorm.ppf(p, s=sdlog, scale=np.exp(meanlog))
+    return stats.lognorm.ppf(p, s=sd, scale=np.exp(mean))
 
 
 # ==================================================

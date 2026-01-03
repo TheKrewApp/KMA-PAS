@@ -575,12 +575,14 @@ def plot_line(
     x: List[Union[int, float]] | pd.Series | None = None,
     title: str = "",
     linestyle: str = "-",
+    fill: str | None = None,
+    fill_alpha: float = 0.3,
 ):
     """Create a line graph connecting data points.
 
     Args:
         ax (Axes): Matplotlib axes object to draw the plot on
-        values (pd.Series | pd.DataFrame | Sequence): 
+        values (pd.Series | pd.DataFrame | Sequence):
             - If x parameter provided: y-values for the line
             - pd.DataFrame with 2 columns: First column = x, second column = y
             - pd.Series: y-values, uses indices as x-values
@@ -590,6 +592,8 @@ def plot_line(
         x (pd.Series | List, optional): X-values for the line. If None, derives from values. Default: None
         title (str, optional): Title of the plot. If empty, preserves existing title. Default: ""
         linestyle (str, optional): Line style ('-', '--', '-.', ':'). Default: "-"
+        fill (str, optional): Fill color for area under the curve. If None, no fill. Default: None
+        fill_alpha (float, optional): Transparency of fill (0.0-1.0). Default: 0.3
 
     Returns:
         None: Modifies the axes object in place. Preserves existing labels if not explicitly provided.
@@ -601,10 +605,17 @@ def plot_line(
         y = pd.Series([2, 4, 6, 8, 10])
         plot_line(ax, y, x=x, title="Linear Growth", xlabel="Time", ylabel="Value")
         ```
-        
+
         ```py
         # Overlay on existing plot without changing labels
         plot_line(ax, y2, x=x, color="red")  # Labels preserved
+        ```
+
+        ```py
+        # Fill area under curve (e.g., for probability density)
+        x = seq(150, 170, by=0.5)
+        y = dnorm(x, mean=180, sd=7)
+        plot_line(ax, y, x=x, fill="blue")
         ```
     """
     # Save current labels to preserve them if not explicitly provided
@@ -630,7 +641,11 @@ def plot_line(
     plot_color = color if isinstance(color, str) else (color[0] if color else "blue")
     df = pd.Series(clean_y.values, index=clean_x.values)
     df.plot(kind="line", ax=ax, color=plot_color, linestyle=linestyle, legend=False)
-    
+
+    # Fill area under curve if requested
+    if fill is not None:
+        ax.fill_between(clean_x.values, clean_y.values, alpha=fill_alpha, color=fill)
+
     # Set labels only if explicitly provided, otherwise restore previous
     ax.set_title(title if title else current_title)
     ax.set_xlabel(xlabel if xlabel else current_xlabel)
