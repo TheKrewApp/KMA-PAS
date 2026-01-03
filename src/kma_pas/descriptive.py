@@ -1004,3 +1004,182 @@ def descdist(
         "method": method
     }
 
+
+def fit_dist(
+    data: pd.Series,
+    distributions: list[str] | None = None,
+    sort_by: str = "AIC",
+) -> pd.DataFrame:
+    """Fit multiple distributions to data and compare using AIC/BIC.
+
+    Fits specified distributions to the data using Maximum Likelihood Estimation
+    and returns a comparison table sorted by information criterion.
+
+    Args:
+        data (pd.Series): Input data to fit distributions to
+        distributions (list[str], optional): List of distributions to fit.
+            Default: ["norm", "lognorm", "gamma", "expon", "weibull", "logistic"]
+            Available: "norm", "lognorm", "gamma", "expon", "weibull", "logistic", "beta", "uniform"
+        sort_by (str, optional): Sort results by "AIC" or "BIC". Default: "AIC"
+
+    Returns:
+        pd.DataFrame: Table with columns:
+            - distribution: Name of distribution
+            - AIC: Akaike Information Criterion (lower is better)
+            - BIC: Bayesian Information Criterion (lower is better)
+            - params: Fitted parameters as dict
+
+    Example:
+        ```python
+        # Fit default distributions
+        results = fit_dist(chol)
+        print(results)
+
+        # Fit specific distributions
+        results = fit_dist(chol, distributions=["norm", "lognorm", "gamma"])
+
+        # Sort by BIC instead of AIC
+        results = fit_dist(chol, sort_by="BIC")
+        ```
+
+    Note:
+        - Lower AIC/BIC values indicate better fit
+        - AIC penalizes model complexity less than BIC
+        - Use with plot_qq() to visually verify the best fit
+
+    Reference:
+        Similar to R's fitdistrplus::fitdist()
+    """
+    from scipy import stats
+
+    # Clean data
+    clean_data = data.dropna().values
+    n = len(clean_data)
+
+    if n < 5:
+        raise ValueError("Need at least 5 data points to fit distributions")
+
+    # Default distributions
+    if distributions is None:
+        distributions = ["norm", "lognorm", "gamma", "expon", "weibull", "logistic"]
+
+    # Distribution mapping with scipy names and parameter counts
+    # n_params is the number of FITTED parameters (for AIC/BIC)
+    # Distributions with floc=0 have one less fitted parameter
+    dist_map = {
+        "norm": (stats.norm, "Normální", 2),
+        "lognorm": (stats.lognorm, "Lognormální", 2),  # shape, scale (loc=0 fixed)
+        "gamma": (stats.gamma, "Gamma", 2),  # shape, scale (loc=0 fixed)
+        "expon": (stats.expon, "Exponenciální", 1),  # scale only (loc=0 fixed)
+        "weibull": (stats.weibull_min, "Weibull", 2),  # shape, scale (loc=0 fixed)
+        "logistic": (stats.logistic, "Logistické", 2),
+        "beta": (stats.beta, "Beta", 4),
+        "uniform": (stats.uniform, "Uniformní", 2),
+    }
+
+    # Distributions that should be fitted with loc=0 (no shift)
+    # These are standard 2-parameter versions matching R behavior
+    fix_loc_zero = {"lognorm", "gamma", "expon", "weibull"}
+
+    results = []
+
+    for dist_name in distributions:
+        if dist_name not in dist_map:
+            print(f"Warning: Unknown distribution '{dist_name}', skipping")
+            continue
+
+        dist, display_name, n_params = dist_map[dist_name]
+
+        try:
+            # Fit distribution
+            # Fix loc=0 for distributions where shift doesn't make sense
+            if dist_name in fix_loc_zero:
+                params = dist.fit(clean_data, floc=0)
+            else:
+                params = dist.fit(clean_data)
+
+            # Calculate log-likelihood
+            log_likelihood = np.sum(dist.logpdf(clean_data, *params))
+
+            # Calculate AIC and BIC
+            aic = 2 * n_params - 2 * log_likelihood
+            bic = n_params * np.log(n) - 2 * log_likelihood
+
+            # Store parameter names
+            param_dict = _get_param_dict(dist_name, params)
+
+            results.append({
+                "distribution": display_name,
+                "dist_name": dist_name,
+                "AIC": round(aic, 2),
+                "BIC": round(bic, 2),
+                "params": param_dict,
+            })
+
+        except Exception as e:
+            print(f"Warning: Could not fit {display_name}: {e}")
+            continue
+
+    if not results:
+        raise ValueError("Could not fit any distribution to the data")
+
+    # Create DataFrame and sort
+    df = pd.DataFrame(results)
+    df = df.sort_values(sort_by).reset_index(drop=True)
+
+    # Add delta from best (how much worse than best fit)
+    best_aic = df["AIC"].min()
+    best_bic = df["BIC"].min()
+    df["ΔAIC"] = (df["AIC"] - best_aic).round(2)
+    df["ΔBIC"] = (df["BIC"] - best_bic).round(2)
+
+    # Reorder columns
+    df = df[["distribution", "dist_name", "AIC", "ΔAIC", "BIC", "ΔBIC", "params"]]
+
+    return df
+
+
+def _get_param_dict(dist_name: str, params: tuple) -> dict:
+    """Convert scipy fit params to dict matching q* function parameters.
+
+    Maps scipy.stats.fit() output to parameter names used by kma_pas q* functions.
+    """
+    if dist_name == "norm":
+        # qnorm(p, mean, sd)
+        return {"mean": round(params[0], 4), "sd": round(params[1], 4)}
+    elif dist_name == "lognorm":
+        # scipy: (s, loc, scale) where s=shape, scale=exp(meanlog)
+        # qlnorm(p, mean, sd) where mean=meanlog, sd=sdlog
+        # mean = log(scale), sd = s (shape)
+        s, loc, scale = params
+        return {"mean": round(np.log(scale), 4), "sd": round(s, 4)}
+    elif dist_name == "gamma":
+        # scipy: (a, loc, scale) where a=shape
+        # qgamma(p, shape, rate=None, scale=None)
+        a, loc, scale = params
+        return {"shape": round(a, 4), "scale": round(scale, 4)}
+    elif dist_name == "expon":
+        # scipy: (loc, scale)
+        # qexp(p, rate) where rate = 1/scale
+        loc, scale = params
+        return {"rate": round(1 / scale, 4)}
+    elif dist_name == "weibull":
+        # scipy: (c, loc, scale) where c=shape
+        # qweibull(p, shape, scale)
+        c, loc, scale = params
+        return {"shape": round(c, 4), "scale": round(scale, 4)}
+    elif dist_name == "logistic":
+        # scipy: (loc, scale)
+        # qlogis(p, location, scale)
+        return {"location": round(params[0], 4), "scale": round(params[1], 4)}
+    elif dist_name == "beta":
+        # scipy: (a, b, loc, scale)
+        # qbeta(p, shape1, shape2)
+        a, b, loc, scale = params
+        return {"shape1": round(a, 4), "shape2": round(b, 4)}
+    elif dist_name == "uniform":
+        # scipy: (loc, scale) where min=loc, max=loc+scale
+        return {"min": round(params[0], 4), "max": round(params[0] + params[1], 4)}
+    else:
+        return {"params": [round(p, 4) for p in params]}
+

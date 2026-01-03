@@ -9,7 +9,7 @@ from .graphs import (
     plot_line,
     plot_scatter,
     plot_box,
-    plot_distribution,
+    plot_dist,
     setup_plots,
     show_plots,
     plot_poly,
@@ -71,6 +71,10 @@ from .distributions import (
     rgamma,
     rbeta,
     rexp,
+    dweibull,
+    pweibull,
+    qweibull,
+    rweibull,
 )
 from .math import (
     log,
@@ -108,6 +112,8 @@ from .descriptive import (
     moors,
     outliers,
     trimmed_mean,
+    descdist,
+    fit_dist,
 )
 from .testing import (
     shapiro_test,

@@ -306,43 +306,43 @@ def test_rhyper_shape():
 
 def test_dlnorm_basic():
     """Test lognormal density."""
-    result = dlnorm(1, meanlog=0, sdlog=1)
+    result = dlnorm(1, mean=0, sd=1)
     expected = stats.lognorm.pdf(1, s=1, scale=np.exp(0))
     assert np.isclose(result, expected, rtol=1e-10)
 
 
 def test_dlnorm_custom_params():
     """Test lognormal density with custom parameters."""
-    result = dlnorm(2, meanlog=1, sdlog=0.5)
+    result = dlnorm(2, mean=1, sd=0.5)
     expected = stats.lognorm.pdf(2, s=0.5, scale=np.exp(1))
     assert np.isclose(result, expected, rtol=1e-10)
 
 
 def test_plnorm_basic():
     """Test lognormal CDF."""
-    result = plnorm(1, meanlog=0, sdlog=1)
+    result = plnorm(1, mean=0, sd=1)
     expected = stats.lognorm.cdf(1, s=1, scale=np.exp(0))
     assert np.isclose(result, expected, rtol=1e-10)
 
 
 def test_plnorm_median():
     """Test lognormal CDF at median."""
-    # Median of lognormal is exp(meanlog)
-    result = plnorm(np.exp(2), meanlog=2, sdlog=1)
+    # Median of lognormal is exp(mean)
+    result = plnorm(np.exp(2), mean=2, sd=1)
     assert np.isclose(result, 0.5, rtol=1e-10)
 
 
 def test_qlnorm_median():
     """Test lognormal quantile at 50%."""
-    result = qlnorm(0.5, meanlog=2, sdlog=1)
+    result = qlnorm(0.5, mean=2, sd=1)
     expected = np.exp(2)
     assert np.isclose(result, expected, rtol=1e-10)
 
 
 def test_qlnorm_quartiles():
     """Test lognormal quartiles."""
-    q1 = qlnorm(0.25, meanlog=0, sdlog=1)
-    q3 = qlnorm(0.75, meanlog=0, sdlog=1)
+    q1 = qlnorm(0.25, mean=0, sd=1)
+    q3 = qlnorm(0.75, mean=0, sd=1)
     assert q1 < q3
     assert q1 > 0
 
@@ -642,7 +642,7 @@ def test_distribution_negative_values():
     assert dnorm(-1, mean=0, sd=1) > 0
     
     # Lognormal returns 0 for negative x
-    assert dlnorm(-1, meanlog=0, sdlog=1) == 0
+    assert dlnorm(-1, mean=0, sd=1) == 0
     
     # Exponential returns 0 for negative x
     assert dexp(-1, rate=1) == 0

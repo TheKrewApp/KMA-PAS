@@ -1383,3 +1383,140 @@ def rexp(n: int, rate: float = 1) -> np.ndarray:
         rexp(n, rate)
     """
     return stats.expon.rvs(scale=1 / rate, size=n)
+
+
+# ==================================================
+# Weibull distribution
+# ==================================================
+
+
+def dweibull(
+    x: Union[float, np.ndarray, pd.Series], shape: float, scale: float = 1
+) -> Union[float, np.ndarray]:
+    """Calculate Weibull distribution density (like R's dweibull()).
+
+    Returns the probability density function (PDF) value at x for a Weibull distribution.
+
+    Args:
+        x (float | np.ndarray | pd.Series): Value(s) at which to evaluate density (x >= 0)
+        shape (float): Shape parameter (k > 0)
+        scale (float, optional): Scale parameter (lambda > 0). Default: 1
+
+    Returns:
+        float | np.ndarray: Density value(s) at x
+
+    Example:
+        ```python
+        # Density at x = 1
+        dweibull(1, shape=2, scale=1)
+
+        # For plotting
+        x = seq(0, 5, length_out=200)
+        y = dweibull(x, shape=2, scale=1)
+        plot_line(ax, y, x=x)
+        ```
+
+    Note:
+        - Mean: scale * Γ(1 + 1/shape)
+        - When shape=1, Weibull reduces to exponential distribution
+        - When shape=2, it's the Rayleigh distribution
+
+    R equivalent:
+        dweibull(x, shape, scale)
+    """
+    return stats.weibull_min.pdf(x, c=shape, scale=scale)
+
+
+def pweibull(
+    q: Union[float, np.ndarray, pd.Series],
+    shape: float,
+    scale: float = 1,
+    lower_tail: bool = True,
+) -> Union[float, np.ndarray]:
+    """Calculate Weibull distribution cumulative probability (like R's pweibull()).
+
+    Returns P(X <= q) for a Weibull distribution.
+
+    Args:
+        q (float | np.ndarray | pd.Series): Quantile value(s)
+        shape (float): Shape parameter (k)
+        scale (float, optional): Scale parameter (lambda). Default: 1
+        lower_tail (bool, optional): If True, returns P(X <= q), else P(X > q). Default: True
+
+    Returns:
+        float | np.ndarray: Probability value(s)
+
+    Example:
+        ```python
+        # P(X <= 1) for Weibull(shape=2, scale=1)
+        pweibull(1, shape=2, scale=1)
+
+        # P(X > 2)
+        pweibull(2, shape=2, scale=1, lower_tail=False)
+        ```
+
+    R equivalent:
+        pweibull(q, shape, scale, lower.tail=TRUE)
+    """
+    result = stats.weibull_min.cdf(q, c=shape, scale=scale)
+    if not lower_tail:
+        result = 1 - result
+    return result
+
+
+def qweibull(
+    p: Union[float, np.ndarray, pd.Series],
+    shape: float,
+    scale: float = 1,
+    lower_tail: bool = True,
+) -> Union[float, np.ndarray]:
+    """Calculate Weibull distribution quantiles (like R's qweibull()).
+
+    Returns the value x such that P(X <= x) = p for a Weibull distribution.
+
+    Args:
+        p (float | np.ndarray | pd.Series): Probability value(s) between 0 and 1
+        shape (float): Shape parameter (k)
+        scale (float, optional): Scale parameter (lambda). Default: 1
+        lower_tail (bool, optional): If True, p = P(X <= x), else p = P(X > x). Default: True
+
+    Returns:
+        float | np.ndarray: Quantile value(s)
+
+    Example:
+        ```python
+        # Median of Weibull(shape=2, scale=1)
+        qweibull(0.5, shape=2, scale=1)
+
+        # 90th percentile
+        qweibull(0.9, shape=2, scale=1)
+        ```
+
+    R equivalent:
+        qweibull(p, shape, scale, lower.tail=TRUE)
+    """
+    if not lower_tail:
+        p = 1 - np.array(p)
+    return stats.weibull_min.ppf(p, c=shape, scale=scale)
+
+
+def rweibull(n: int, shape: float, scale: float = 1) -> np.ndarray:
+    """Generate random Weibull variates (like R's rweibull()).
+
+    Args:
+        n (int): Number of observations to generate
+        shape (float): Shape parameter (k)
+        scale (float, optional): Scale parameter (lambda). Default: 1
+
+    Returns:
+        np.ndarray: Array of n random values from Weibull distribution
+
+    Example:
+        ```python
+        rweibull(100, shape=2, scale=1)
+        ```
+
+    R equivalent:
+        rweibull(n, shape, scale)
+    """
+    return stats.weibull_min.rvs(c=shape, scale=scale, size=n)
