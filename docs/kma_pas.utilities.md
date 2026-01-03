@@ -14,7 +14,7 @@
 
 
 ---
-<h3 id="kma_pas_utilities">kma\_pas.utilities</h3>
+<h3 id="kma_pas_utilities">kma_pas.utilities</h3>
 
 
 ---
@@ -126,7 +126,7 @@ Sort the Series.
 
 
 ---
-<h3 id="kma_pas_utilities_poly_data">poly\_data</h3>
+<h3 id="kma_pas_utilities_poly_data">poly_data</h3>
 
 ```python
 def poly_data(labels: pd.Series, values: pd.Series) -> pd.DataFrame
@@ -429,7 +429,7 @@ seq(1, 100, length.out=50)
 
 
 ---
-<h3 id="kma_pas_utilities_clt_examp">clt\_examp</h3>
+<h3 id="kma_pas_utilities_clt_examp">clt_examp</h3>
 
 ```python
 def clt_examp(n: int = 1,

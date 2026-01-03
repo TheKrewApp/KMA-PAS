@@ -31,7 +31,7 @@
 
 
 ---
-<h3 id="kma_pas_descriptive">kma\_pas.descriptive</h3>
+<h3 id="kma_pas_descriptive">kma_pas.descriptive</h3>
 
 
 ---
@@ -203,7 +203,7 @@ Return the median absolute deviation (MAD) of the Series.
 
 
 ---
-<h3 id="kma_pas_descriptive_coef_var">coef\_var</h3>
+<h3 id="kma_pas_descriptive_coef_var">coef_var</h3>
 
 ```python
 def coef_var(data: pd.Series) -> float
@@ -309,7 +309,7 @@ Matches R's DescTools::HuberM or MASS::huber.
 
 
 ---
-<h3 id="kma_pas_descriptive_sum_location">sum\_location</h3>
+<h3 id="kma_pas_descriptive_sum_location">sum_location</h3>
 
 ```python
 def sum_location(data: pd.Series) -> pd.Series
@@ -319,7 +319,7 @@ Summary for location statistic
 
 
 ---
-<h3 id="kma_pas_descriptive_sum_variability">sum\_variability</h3>
+<h3 id="kma_pas_descriptive_sum_variability">sum_variability</h3>
 
 ```python
 def sum_variability(data: pd.Series) -> pd.Series
@@ -329,7 +329,7 @@ Summary for variability statistic
 
 
 ---
-<h3 id="kma_pas_descriptive_sum_shape">sum\_shape</h3>
+<h3 id="kma_pas_descriptive_sum_shape">sum_shape</h3>
 
 ```python
 def sum_shape(data: pd.Series) -> pd.Series
@@ -434,7 +434,7 @@ cor(x, y, use="complete.obs")
 
 
 ---
-<h3 id="kma_pas_descriptive_trimmed_mean">trimmed\_mean</h3>
+<h3 id="kma_pas_descriptive_trimmed_mean">trimmed_mean</h3>
 
 ```python
 def trimmed_mean(data: pd.Series, trim: float = 0.0) -> float

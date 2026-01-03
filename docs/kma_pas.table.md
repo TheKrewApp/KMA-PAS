@@ -13,7 +13,7 @@
 
 
 ---
-<h3 id="kma_pas_table">kma\_pas.table</h3>
+<h3 id="kma_pas_table">kma_pas.table</h3>
 
 
 ---
@@ -73,7 +73,7 @@ table(diam['cut'], diam['color'])
 
 
 ---
-<h3 id="kma_pas_table_prop_table">prop\_table</h3>
+<h3 id="kma_pas_table_prop_table">prop_table</h3>
 
 ```python
 def prop_table(

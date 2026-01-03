@@ -49,7 +49,7 @@
 
 
 ---
-<h3 id="kma_pas_distributions">kma\_pas.distributions</h3>
+<h3 id="kma_pas_distributions">kma_pas.distributions</h3>
 
 
 ---

@@ -15,7 +15,7 @@
 
 
 ---
-<h3 id="kma_pas_math">kma\_pas.math</h3>
+<h3 id="kma_pas_math">kma_pas.math</h3>
 
 
 ---

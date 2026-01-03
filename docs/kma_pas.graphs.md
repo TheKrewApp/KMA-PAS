@@ -19,11 +19,11 @@
 
 
 ---
-<h3 id="kma_pas_graphs">kma\_pas.graphs</h3>
+<h3 id="kma_pas_graphs">kma_pas.graphs</h3>
 
 
 ---
-<h3 id="kma_pas_graphs_setup_plots">setup\_plots</h3>
+<h3 id="kma_pas_graphs_setup_plots">setup_plots</h3>
 
 ```python
 def setup_plots(nrows: int = 1,
@@ -78,7 +78,7 @@ fig, axes = setup_plots(nrows=4, ncols=2, gap=15, experimental=True)
 
 
 ---
-<h3 id="kma_pas_graphs_show_plots">show\_plots</h3>
+<h3 id="kma_pas_graphs_show_plots">show_plots</h3>
 
 ```python
 def show_plots()
@@ -104,7 +104,7 @@ show_plots()  # Opens plot window
 
 
 ---
-<h3 id="kma_pas_graphs_plot_bar">plot\_bar</h3>
+<h3 id="kma_pas_graphs_plot_bar">plot_bar</h3>
 
 ```python
 def plot_bar(ax: Axes,
@@ -169,7 +169,7 @@ plot_bar(ax, df, title="Quarterly Sales")
 
 
 ---
-<h3 id="kma_pas_graphs_plot_pie">plot\_pie</h3>
+<h3 id="kma_pas_graphs_plot_pie">plot_pie</h3>
 
 ```python
 def plot_pie(ax: Axes,
@@ -217,7 +217,7 @@ plot_pie(ax, values, labels=labels, title="Market Share", show_values=True)
 
 
 ---
-<h3 id="kma_pas_graphs_plot_hist">plot\_hist</h3>
+<h3 id="kma_pas_graphs_plot_hist">plot_hist</h3>
 
 ```python
 def plot_hist(ax: Axes,
@@ -286,7 +286,7 @@ plot_line(ax, y, x=x, color='red')
 
 
 ---
-<h3 id="kma_pas_graphs_plot_line">plot\_line</h3>
+<h3 id="kma_pas_graphs_plot_line">plot_line</h3>
 
 ```python
 def plot_line(ax: Axes,
@@ -348,7 +348,7 @@ plot_line(ax, y, x=x, fill="blue")
 
 
 ---
-<h3 id="kma_pas_graphs_plot_scatter">plot\_scatter</h3>
+<h3 id="kma_pas_graphs_plot_scatter">plot_scatter</h3>
 
 ```python
 def plot_scatter(ax: Axes,
@@ -405,7 +405,7 @@ plot_scatter(ax, t)  # Plots depth vs table with size = frequency
 
 
 ---
-<h3 id="kma_pas_graphs_plot_box">plot\_box</h3>
+<h3 id="kma_pas_graphs_plot_box">plot_box</h3>
 
 ```python
 def plot_box(ax: Axes,
@@ -466,7 +466,7 @@ plot_box(ax, df, title="Group Comparison", show_desc=True)
 
 
 ---
-<h3 id="kma_pas_graphs_plot_distribution">plot\_distribution</h3>
+<h3 id="kma_pas_graphs_plot_distribution">plot_distribution</h3>
 
 ```python
 def plot_distribution(ax: Axes,
@@ -516,7 +516,7 @@ plot_distribution(ax, data, title="Normal Distribution", bins=30)
 
 
 ---
-<h3 id="kma_pas_graphs_plot_poly">plot\_poly</h3>
+<h3 id="kma_pas_graphs_plot_poly">plot_poly</h3>
 
 ```python
 def plot_poly(ax: Axes,
@@ -572,7 +572,7 @@ plot_poly(ax, values, labels=labels, title="Frequency Distribution", marker='o')
 
 
 ---
-<h3 id="kma_pas_graphs_plot_qq">plot\_qq</h3>
+<h3 id="kma_pas_graphs_plot_qq">plot_qq</h3>
 
 ```python
 def plot_qq(ax: Axes,
@@ -640,7 +640,7 @@ plt.show()
 
 
 ---
-<h3 id="kma_pas_graphs_plot_pmf">plot\_pmf</h3>
+<h3 id="kma_pas_graphs_plot_pmf">plot_pmf</h3>
 
 ```python
 def plot_pmf(ax: Axes,
@@ -694,7 +694,7 @@ show_plots()
 
 
 ---
-<h3 id="kma_pas_graphs_plot_cdf">plot\_cdf</h3>
+<h3 id="kma_pas_graphs_plot_cdf">plot_cdf</h3>
 
 ```python
 def plot_cdf(ax: Axes,
@@ -753,7 +753,7 @@ show_plots()
 
 
 ---
-<h3 id="kma_pas_graphs_plot_heatmap">plot\_heatmap</h3>
+<h3 id="kma_pas_graphs_plot_heatmap">plot_heatmap</h3>
 
 ```python
 def plot_heatmap(ax: Axes,
@@ -828,7 +828,7 @@ show_plots()
 
 
 ---
-<h3 id="kma_pas_graphs_plot_cullen_frey">plot\_cullen\_frey</h3>
+<h3 id="kma_pas_graphs_plot_cullen_frey">plot_cullen_frey</h3>
 
 ```python
 def plot_cullen_frey(ax: Axes,
