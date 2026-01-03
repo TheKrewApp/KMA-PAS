@@ -1,45 +1,41 @@
 # Table of Contents
 
-* [kma\_pas.descriptive](#kma_pas_descriptive)
-  * [min](#kma_pas_descriptive_min)
-  * [max](#kma_pas_descriptive_max)
-  * [quantile](#kma_pas_descriptive_quantile)
-  * [median](#kma_pas_descriptive_median)
-  * [fivenum](#kma_pas_descriptive_fivenum)
-  * [mean](#kma_pas_descriptive_mean)
-  * [var](#kma_pas_descriptive_var)
-  * [sd](#kma_pas_descriptive_sd)
-  * [IQR](#kma_pas_descriptive_IQR)
-  * [MAD](#kma_pas_descriptive_MAD)
-  * [coef\_var](#kma_pas_descriptive_coef_var)
-  * [summary](#kma_pas_descriptive_summary)
-  * [scale](#kma_pas_descriptive_scale)
-  * [skew](#kma_pas_descriptive_skew)
-  * [kurt](#kma_pas_descriptive_kurt)
-  * [modus](#kma_pas_descriptive_modus)
-  * [HuberM](#kma_pas_descriptive_HuberM)
-  * [sum\_location](#kma_pas_descriptive_sum_location)
-  * [sum\_variability](#kma_pas_descriptive_sum_variability)
-  * [sum\_shape](#kma_pas_descriptive_sum_shape)
-  * [cov](#kma_pas_descriptive_cov)
-  * [cor](#kma_pas_descriptive_cor)
-  * [trimmed\_mean](#kma_pas_descriptive_trimmed_mean)
-  * [bowley](#kma_pas_descriptive_bowley)
-  * [moors](#kma_pas_descriptive_moors)
-  * [outliers](#kma_pas_descriptive_outliers)
-  * [descdist](#kma_pas_descriptive_descdist)
+* [kma\_pas.descriptive](#descriptive)
+  * [min](#min)
+  * [max](#max)
+  * [quantile](#quantile)
+  * [median](#median)
+  * [fivenum](#fivenum)
+  * [mean](#mean)
+  * [var](#var)
+  * [sd](#sd)
+  * [IQR](#IQR)
+  * [MAD](#MAD)
+  * [coef\_var](#coef_var)
+  * [summary](#summary)
+  * [scale](#scale)
+  * [skew](#skew)
+  * [kurt](#kurt)
+  * [modus](#modus)
+  * [HuberM](#HuberM)
+  * [sum\_location](#sum_location)
+  * [sum\_variability](#sum_variability)
+  * [sum\_shape](#sum_shape)
+  * [cov](#cov)
+  * [cor](#cor)
+  * [trimmed\_mean](#trimmed_mean)
+  * [bowley](#bowley)
+  * [moors](#moors)
+  * [outliers](#outliers)
+  * [descdist](#descdist)
 
 
 ---
-<a id="kma_pas_descriptive"></a>
-
-### kma_pas.descriptive
+<h3 id="descriptive">kma_pas.descriptive</h3>
 
 
 ---
-<a id="kma_pas_descriptive_min"></a>
-
-### min
+<h3 id="min">min</h3>
 
 ```python
 def min(data: pd.Series) -> float
@@ -49,9 +45,7 @@ Return the minimum value from the Series.
 
 
 ---
-<a id="kma_pas_descriptive_max"></a>
-
-### max
+<h3 id="max">max</h3>
 
 ```python
 def max(data: pd.Series) -> float
@@ -61,9 +55,7 @@ Return the maximum value from the Series.
 
 
 ---
-<a id="kma_pas_descriptive_quantile"></a>
-
-### quantile
+<h3 id="quantile">quantile</h3>
 
 ```python
 def quantile(
@@ -96,9 +88,7 @@ Uses R's default type=7 quantile calculation (linear interpolation).
 
 
 ---
-<a id="kma_pas_descriptive_median"></a>
-
-### median
+<h3 id="median">median</h3>
 
 ```python
 def median(data: pd.Series) -> float
@@ -108,9 +98,7 @@ Return the median value from the Series.
 
 
 ---
-<a id="kma_pas_descriptive_fivenum"></a>
-
-### fivenum
+<h3 id="fivenum">fivenum</h3>
 
 ```python
 def fivenum(data: pd.Series) -> pd.Series
@@ -120,9 +108,7 @@ Return Tukey's five-number summary: min, Q1, median, Q3, max.
 
 
 ---
-<a id="kma_pas_descriptive_mean"></a>
-
-### mean
+<h3 id="mean">mean</h3>
 
 ```python
 def mean(data: pd.Series, trim: float = 0.0) -> float
@@ -166,9 +152,7 @@ mean(data, trim=0.1)  # Trim 10% from each end
 
 
 ---
-<a id="kma_pas_descriptive_var"></a>
-
-### var
+<h3 id="var">var</h3>
 
 ```python
 def var(data: pd.Series) -> float
@@ -178,9 +162,7 @@ Return the variance of the Series.
 
 
 ---
-<a id="kma_pas_descriptive_sd"></a>
-
-### sd
+<h3 id="sd">sd</h3>
 
 ```python
 def sd(data: pd.Series) -> float
@@ -190,9 +172,7 @@ Return the standard deviation of the Series.
 
 
 ---
-<a id="kma_pas_descriptive_IQR"></a>
-
-### IQR
+<h3 id="IQR">IQR</h3>
 
 ```python
 def IQR(data: pd.Series) -> float
@@ -202,9 +182,7 @@ Return the interquartile range (IQR) of the Series.
 
 
 ---
-<a id="kma_pas_descriptive_MAD"></a>
-
-### MAD
+<h3 id="MAD">MAD</h3>
 
 ```python
 def MAD(data: pd.Series, constant: float = 1.4826) -> float
@@ -225,9 +203,7 @@ Return the median absolute deviation (MAD) of the Series.
 
 
 ---
-<a id="kma_pas_descriptive_coef_var"></a>
-
-### coef_var
+<h3 id="coef_var">coef_var</h3>
 
 ```python
 def coef_var(data: pd.Series) -> float
@@ -237,9 +213,7 @@ Return the coefficient of variation (CV) of the Series.
 
 
 ---
-<a id="kma_pas_descriptive_summary"></a>
-
-### summary
+<h3 id="summary">summary</h3>
 
 ```python
 def summary(data: pd.Series) -> pd.Series
@@ -249,9 +223,7 @@ Return a summary of statistics for the Series.
 
 
 ---
-<a id="kma_pas_descriptive_scale"></a>
-
-### scale
+<h3 id="scale">scale</h3>
 
 ```python
 def scale(data: pd.Series) -> Tuple[pd.Series, float, float]
@@ -261,9 +233,7 @@ Return a standardized Series (z-scores).
 
 
 ---
-<a id="kma_pas_descriptive_skew"></a>
-
-### skew
+<h3 id="skew">skew</h3>
 
 ```python
 def skew(data: pd.Series, method: int = 3) -> float
@@ -281,9 +251,7 @@ Return the skewness of the Series (DescTools::Skew formula).
 
 
 ---
-<a id="kma_pas_descriptive_kurt"></a>
-
-### kurt
+<h3 id="kurt">kurt</h3>
 
 ```python
 def kurt(data: pd.Series, method: int = 3) -> float
@@ -301,9 +269,7 @@ Return the excess kurtosis of the Series (DescTools::Kurt formula).
 
 
 ---
-<a id="kma_pas_descriptive_modus"></a>
-
-### modus
+<h3 id="modus">modus</h3>
 
 ```python
 def modus(data: pd.Series) -> str | pd.Series
@@ -322,9 +288,7 @@ Return the mode(s) of the Series.
 
 
 ---
-<a id="kma_pas_descriptive_HuberM"></a>
-
-### HuberM
+<h3 id="HuberM">HuberM</h3>
 
 ```python
 def HuberM(data: pd.Series,
@@ -345,9 +309,7 @@ Matches R's DescTools::HuberM or MASS::huber.
 
 
 ---
-<a id="kma_pas_descriptive_sum_location"></a>
-
-### sum_location
+<h3 id="sum_location">sum_location</h3>
 
 ```python
 def sum_location(data: pd.Series) -> pd.Series
@@ -357,9 +319,7 @@ Summary for location statistic
 
 
 ---
-<a id="kma_pas_descriptive_sum_variability"></a>
-
-### sum_variability
+<h3 id="sum_variability">sum_variability</h3>
 
 ```python
 def sum_variability(data: pd.Series) -> pd.Series
@@ -369,9 +329,7 @@ Summary for variability statistic
 
 
 ---
-<a id="kma_pas_descriptive_sum_shape"></a>
-
-### sum_shape
+<h3 id="sum_shape">sum_shape</h3>
 
 ```python
 def sum_shape(data: pd.Series) -> pd.Series
@@ -381,9 +339,7 @@ Summary for shape statistic
 
 
 ---
-<a id="kma_pas_descriptive_cov"></a>
-
-### cov
+<h3 id="cov">cov</h3>
 
 ```python
 def cov(x: pd.Series, y: pd.Series, use: str = "everything") -> float
@@ -424,9 +380,7 @@ cov(x, y, use="complete.obs")  # Removes NA pairs
 
 
 ---
-<a id="kma_pas_descriptive_cor"></a>
-
-### cor
+<h3 id="cor">cor</h3>
 
 ```python
 def cor(x: pd.Series,
@@ -480,9 +434,7 @@ cor(x, y, use="complete.obs")
 
 
 ---
-<a id="kma_pas_descriptive_trimmed_mean"></a>
-
-### trimmed_mean
+<h3 id="trimmed_mean">trimmed_mean</h3>
 
 ```python
 def trimmed_mean(data: pd.Series, trim: float = 0.0) -> float
@@ -511,9 +463,7 @@ trimmed_mean(s, trim=0.1)  # Removes lowest and highest 10%
 
 
 ---
-<a id="kma_pas_descriptive_bowley"></a>
-
-### bowley
+<h3 id="bowley">bowley</h3>
 
 ```python
 def bowley(data: pd.Series, alpha: float = 0.25) -> float
@@ -553,9 +503,7 @@ bowley(s, alpha=0.125)  # Use octiles instead of quartiles
 
 
 ---
-<a id="kma_pas_descriptive_moors"></a>
-
-### moors
+<h3 id="moors">moors</h3>
 
 ```python
 def moors(data: pd.Series) -> float
@@ -596,9 +544,7 @@ moors(s)
 
 
 ---
-<a id="kma_pas_descriptive_outliers"></a>
-
-### outliers
+<h3 id="outliers">outliers</h3>
 
 ```python
 def outliers(
@@ -659,9 +605,7 @@ x = outliers(data, "VAL", threshold=(10, 60))
 
 
 ---
-<a id="kma_pas_descriptive_descdist"></a>
-
-### descdist
+<h3 id="descdist">descdist</h3>
 
 ```python
 def descdist(data: pd.Series,

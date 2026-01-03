@@ -1,21 +1,19 @@
 # Table of Contents
 
-* [kma\_pas.testing](#kma_pas_testing)
-  * [shapiro\_test](#kma_pas_testing_shapiro_test)
-  * [t\_test](#kma_pas_testing_t_test)
-  * [var\_test](#kma_pas_testing_var_test)
-  * [ks\_test](#kma_pas_testing_ks_test)
-  * [lillie\_test](#kma_pas_testing_lillie_test)
-  * [anderson\_test](#kma_pas_testing_anderson_test)
-  * [chi2\_test](#kma_pas_testing_chi2_test)
-  * [cramers\_v](#kma_pas_testing_cramers_v)
-  * [wilcox\_test](#kma_pas_testing_wilcox_test)
+* [kma\_pas.testing](#testing)
+  * [shapiro\_test](#shapiro_test)
+  * [t\_test](#t_test)
+  * [var\_test](#var_test)
+  * [ks\_test](#ks_test)
+  * [lillie\_test](#lillie_test)
+  * [anderson\_test](#anderson_test)
+  * [chi2\_test](#chi2_test)
+  * [cramers\_v](#cramers_v)
+  * [wilcox\_test](#wilcox_test)
 
 
 ---
-<a id="kma_pas_testing"></a>
-
-### kma_pas.testing
+<h3 id="testing">kma_pas.testing</h3>
 
 Statistical hypothesis testing functions (like R's test functions).
 
@@ -32,9 +30,7 @@ Functions for testing statistical hypotheses:
 
 
 ---
-<a id="kma_pas_testing_shapiro_test"></a>
-
-### shapiro_test
+<h3 id="shapiro_test">shapiro_test</h3>
 
 ```python
 def shapiro_test(data: pd.Series) -> Tuple[float, float]
@@ -83,9 +79,7 @@ print("Data could be normally distributed")
 
 
 ---
-<a id="kma_pas_testing_t_test"></a>
-
-### t_test
+<h3 id="t_test">t_test</h3>
 
 ```python
 def t_test(x: pd.Series,
@@ -154,9 +148,7 @@ result = t_test(before, after, paired=True)
 
 
 ---
-<a id="kma_pas_testing_var_test"></a>
-
-### var_test
+<h3 id="var_test">var_test</h3>
 
 ```python
 def var_test(x: pd.Series,
@@ -209,9 +201,7 @@ print("Equal variances (use var.equal=TRUE)")
 
 
 ---
-<a id="kma_pas_testing_ks_test"></a>
-
-### ks_test
+<h3 id="ks_test">ks_test</h3>
 
 ```python
 def ks_test(x: pd.Series,
@@ -260,9 +250,7 @@ stat, p = ks_test(sample1, sample2)
 
 
 ---
-<a id="kma_pas_testing_lillie_test"></a>
-
-### lillie_test
+<h3 id="lillie_test">lillie_test</h3>
 
 ```python
 def lillie_test(data: pd.Series) -> Tuple[float, float]
@@ -310,9 +298,7 @@ print("Data is normally distributed")
 
 
 ---
-<a id="kma_pas_testing_anderson_test"></a>
-
-### anderson_test
+<h3 id="anderson_test">anderson_test</h3>
 
 ```python
 def anderson_test(data: pd.Series,
@@ -377,9 +363,7 @@ print("Data is normally distributed (at 5% level)")
 
 
 ---
-<a id="kma_pas_testing_chi2_test"></a>
-
-### chi2_test
+<h3 id="chi2_test">chi2_test</h3>
 
 ```python
 def chi2_test(table: pd.DataFrame) -> dict
@@ -414,9 +398,7 @@ result = chi2_test(t)
 
 
 ---
-<a id="kma_pas_testing_cramers_v"></a>
-
-### cramers_v
+<h3 id="cramers_v">cramers_v</h3>
 
 ```python
 def cramers_v(table: pd.DataFrame) -> float
@@ -453,9 +435,7 @@ print(f"Cramér's V = {v:.4f}")
 
 
 ---
-<a id="kma_pas_testing_wilcox_test"></a>
-
-### wilcox_test
+<h3 id="wilcox_test">wilcox_test</h3>
 
 ```python
 def wilcox_test(x: pd.Series,

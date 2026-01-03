@@ -1,29 +1,25 @@
 # Table of Contents
 
-* [kma\_pas.math](#kma_pas_math)
-  * [log](#kma_pas_math_log)
-  * [log10](#kma_pas_math_log10)
-  * [log2](#kma_pas_math_log2)
-  * [sqrt](#kma_pas_math_sqrt)
-  * [pow](#kma_pas_math_pow)
-  * [exp](#kma_pas_math_exp)
-  * [abs](#kma_pas_math_abs)
-  * [round](#kma_pas_math_round)
-  * [floor](#kma_pas_math_floor)
-  * [ceil](#kma_pas_math_ceil)
-  * [reciprocal](#kma_pas_math_reciprocal)
+* [kma\_pas.math](#math)
+  * [log](#log)
+  * [log10](#log10)
+  * [log2](#log2)
+  * [sqrt](#sqrt)
+  * [pow](#pow)
+  * [exp](#exp)
+  * [abs](#abs)
+  * [round](#round)
+  * [floor](#floor)
+  * [ceil](#ceil)
+  * [reciprocal](#reciprocal)
 
 
 ---
-<a id="kma_pas_math"></a>
-
-### kma_pas.math
+<h3 id="math">kma_pas.math</h3>
 
 
 ---
-<a id="kma_pas_math_log"></a>
-
-### log
+<h3 id="log">log</h3>
 
 ```python
 def log(data: pd.Series | list | np.ndarray,
@@ -66,9 +62,7 @@ log(data)  # Natural log (base e)
 
 
 ---
-<a id="kma_pas_math_log10"></a>
-
-### log10
+<h3 id="log10">log10</h3>
 
 ```python
 def log10(data: pd.Series | list | np.ndarray) -> pd.Series
@@ -95,9 +89,7 @@ log10(data)  # Returns [0, 1, 2, 3]
 
 
 ---
-<a id="kma_pas_math_log2"></a>
-
-### log2
+<h3 id="log2">log2</h3>
 
 ```python
 def log2(data: pd.Series | list | np.ndarray) -> pd.Series
@@ -124,9 +116,7 @@ log2(data)  # Returns [0, 1, 2, 3, 4]
 
 
 ---
-<a id="kma_pas_math_sqrt"></a>
-
-### sqrt
+<h3 id="sqrt">sqrt</h3>
 
 ```python
 def sqrt(data: pd.Series | list | np.ndarray) -> pd.Series
@@ -158,9 +148,7 @@ sqrt(data)  # Returns [1, 2, 3, 4, 5]
 
 
 ---
-<a id="kma_pas_math_pow"></a>
-
-### pow
+<h3 id="pow">pow</h3>
 
 ```python
 def pow(data: pd.Series | list | np.ndarray, exponent: float) -> pd.Series
@@ -190,9 +178,7 @@ pow(data, 3)  # Returns [1, 8, 27, 64, 125] (cubes)
 
 
 ---
-<a id="kma_pas_math_exp"></a>
-
-### exp
+<h3 id="exp">exp</h3>
 
 ```python
 def exp(data: pd.Series | list | np.ndarray) -> pd.Series
@@ -219,9 +205,7 @@ exp(data)  # Returns [1, 2.718, 7.389, 20.086]
 
 
 ---
-<a id="kma_pas_math_abs"></a>
-
-### abs
+<h3 id="abs">abs</h3>
 
 ```python
 def abs(data: pd.Series | list | np.ndarray) -> pd.Series
@@ -248,9 +232,7 @@ abs(data)  # Returns [5, 3, 0, 3, 5]
 
 
 ---
-<a id="kma_pas_math_round"></a>
-
-### round
+<h3 id="round">round</h3>
 
 ```python
 def round(data: pd.Series | list | np.ndarray, decimals: int = 0) -> pd.Series
@@ -279,9 +261,7 @@ round(data)  # Returns [1, 6, 9]
 
 
 ---
-<a id="kma_pas_math_floor"></a>
-
-### floor
+<h3 id="floor">floor</h3>
 
 ```python
 def floor(data: pd.Series | list | np.ndarray) -> pd.Series
@@ -308,9 +288,7 @@ floor(data)  # Returns [1, 2, -2, -3]
 
 
 ---
-<a id="kma_pas_math_ceil"></a>
-
-### ceil
+<h3 id="ceil">ceil</h3>
 
 ```python
 def ceil(data: pd.Series | list | np.ndarray) -> pd.Series
@@ -337,9 +315,7 @@ ceil(data)  # Returns [2, 3, -1, -2]
 
 
 ---
-<a id="kma_pas_math_reciprocal"></a>
-
-### reciprocal
+<h3 id="reciprocal">reciprocal</h3>
 
 ```python
 def reciprocal(data: pd.Series | list | np.ndarray) -> pd.Series

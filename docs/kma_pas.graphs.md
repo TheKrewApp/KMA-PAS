@@ -1,33 +1,29 @@
 # Table of Contents
 
-* [kma\_pas.graphs](#kma_pas_graphs)
-  * [setup\_plots](#kma_pas_graphs_setup_plots)
-  * [show\_plots](#kma_pas_graphs_show_plots)
-  * [plot\_bar](#kma_pas_graphs_plot_bar)
-  * [plot\_pie](#kma_pas_graphs_plot_pie)
-  * [plot\_hist](#kma_pas_graphs_plot_hist)
-  * [plot\_line](#kma_pas_graphs_plot_line)
-  * [plot\_scatter](#kma_pas_graphs_plot_scatter)
-  * [plot\_box](#kma_pas_graphs_plot_box)
-  * [plot\_distribution](#kma_pas_graphs_plot_distribution)
-  * [plot\_poly](#kma_pas_graphs_plot_poly)
-  * [plot\_qq](#kma_pas_graphs_plot_qq)
-  * [plot\_pmf](#kma_pas_graphs_plot_pmf)
-  * [plot\_cdf](#kma_pas_graphs_plot_cdf)
-  * [plot\_heatmap](#kma_pas_graphs_plot_heatmap)
-  * [plot\_cullen\_frey](#kma_pas_graphs_plot_cullen_frey)
+* [kma\_pas.graphs](#graphs)
+  * [setup\_plots](#setup_plots)
+  * [show\_plots](#show_plots)
+  * [plot\_bar](#plot_bar)
+  * [plot\_pie](#plot_pie)
+  * [plot\_hist](#plot_hist)
+  * [plot\_line](#plot_line)
+  * [plot\_scatter](#plot_scatter)
+  * [plot\_box](#plot_box)
+  * [plot\_distribution](#plot_distribution)
+  * [plot\_poly](#plot_poly)
+  * [plot\_qq](#plot_qq)
+  * [plot\_pmf](#plot_pmf)
+  * [plot\_cdf](#plot_cdf)
+  * [plot\_heatmap](#plot_heatmap)
+  * [plot\_cullen\_frey](#plot_cullen_frey)
 
 
 ---
-<a id="kma_pas_graphs"></a>
-
-### kma_pas.graphs
+<h3 id="graphs">kma_pas.graphs</h3>
 
 
 ---
-<a id="kma_pas_graphs_setup_plots"></a>
-
-### setup_plots
+<h3 id="setup_plots">setup_plots</h3>
 
 ```python
 def setup_plots(nrows: int = 1,
@@ -82,9 +78,7 @@ fig, axes = setup_plots(nrows=4, ncols=2, gap=15, experimental=True)
 
 
 ---
-<a id="kma_pas_graphs_show_plots"></a>
-
-### show_plots
+<h3 id="show_plots">show_plots</h3>
 
 ```python
 def show_plots()
@@ -110,9 +104,7 @@ show_plots()  # Opens plot window
 
 
 ---
-<a id="kma_pas_graphs_plot_bar"></a>
-
-### plot_bar
+<h3 id="plot_bar">plot_bar</h3>
 
 ```python
 def plot_bar(ax: Axes,
@@ -177,9 +169,7 @@ plot_bar(ax, df, title="Quarterly Sales")
 
 
 ---
-<a id="kma_pas_graphs_plot_pie"></a>
-
-### plot_pie
+<h3 id="plot_pie">plot_pie</h3>
 
 ```python
 def plot_pie(ax: Axes,
@@ -227,9 +217,7 @@ plot_pie(ax, values, labels=labels, title="Market Share", show_values=True)
 
 
 ---
-<a id="kma_pas_graphs_plot_hist"></a>
-
-### plot_hist
+<h3 id="plot_hist">plot_hist</h3>
 
 ```python
 def plot_hist(ax: Axes,
@@ -298,9 +286,7 @@ plot_line(ax, y, x=x, color='red')
 
 
 ---
-<a id="kma_pas_graphs_plot_line"></a>
-
-### plot_line
+<h3 id="plot_line">plot_line</h3>
 
 ```python
 def plot_line(ax: Axes,
@@ -362,9 +348,7 @@ plot_line(ax, y, x=x, fill="blue")
 
 
 ---
-<a id="kma_pas_graphs_plot_scatter"></a>
-
-### plot_scatter
+<h3 id="plot_scatter">plot_scatter</h3>
 
 ```python
 def plot_scatter(ax: Axes,
@@ -421,9 +405,7 @@ plot_scatter(ax, t)  # Plots depth vs table with size = frequency
 
 
 ---
-<a id="kma_pas_graphs_plot_box"></a>
-
-### plot_box
+<h3 id="plot_box">plot_box</h3>
 
 ```python
 def plot_box(ax: Axes,
@@ -484,9 +466,7 @@ plot_box(ax, df, title="Group Comparison", show_desc=True)
 
 
 ---
-<a id="kma_pas_graphs_plot_distribution"></a>
-
-### plot_distribution
+<h3 id="plot_distribution">plot_distribution</h3>
 
 ```python
 def plot_distribution(ax: Axes,
@@ -536,9 +516,7 @@ plot_distribution(ax, data, title="Normal Distribution", bins=30)
 
 
 ---
-<a id="kma_pas_graphs_plot_poly"></a>
-
-### plot_poly
+<h3 id="plot_poly">plot_poly</h3>
 
 ```python
 def plot_poly(ax: Axes,
@@ -594,9 +572,7 @@ plot_poly(ax, values, labels=labels, title="Frequency Distribution", marker='o')
 
 
 ---
-<a id="kma_pas_graphs_plot_qq"></a>
-
-### plot_qq
+<h3 id="plot_qq">plot_qq</h3>
 
 ```python
 def plot_qq(ax: Axes,
@@ -664,9 +640,7 @@ plt.show()
 
 
 ---
-<a id="kma_pas_graphs_plot_pmf"></a>
-
-### plot_pmf
+<h3 id="plot_pmf">plot_pmf</h3>
 
 ```python
 def plot_pmf(ax: Axes,
@@ -720,9 +694,7 @@ show_plots()
 
 
 ---
-<a id="kma_pas_graphs_plot_cdf"></a>
-
-### plot_cdf
+<h3 id="plot_cdf">plot_cdf</h3>
 
 ```python
 def plot_cdf(ax: Axes,
@@ -781,9 +753,7 @@ show_plots()
 
 
 ---
-<a id="kma_pas_graphs_plot_heatmap"></a>
-
-### plot_heatmap
+<h3 id="plot_heatmap">plot_heatmap</h3>
 
 ```python
 def plot_heatmap(ax: Axes,
@@ -858,9 +828,7 @@ show_plots()
 
 
 ---
-<a id="kma_pas_graphs_plot_cullen_frey"></a>
-
-### plot_cullen_frey
+<h3 id="plot_cullen_frey">plot_cullen_frey</h3>
 
 ```python
 def plot_cullen_frey(ax: Axes,
