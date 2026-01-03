@@ -10,6 +10,7 @@
   * [sample](#kma_pas.utilities.sample)
   * [ifelse](#kma_pas.utilities.ifelse)
   * [seq](#kma_pas.utilities.seq)
+  * [clt\_examp](#kma_pas.utilities.clt_examp)
 
 <a id="kma_pas.utilities"></a>
 
@@ -425,4 +426,51 @@ Generate regular sequences (like R's seq()).
 
   Unlike Python's range(), the endpoint (stop) is included.
   This matches R's seq() behavior.
+
+<a id="kma_pas.utilities.clt_examp"></a>
+
+#### clt\_examp
+
+```python
+def clt_examp(n: int = 1,
+              reps: int = 10000,
+              nclass: int = 16,
+              norm_param: dict = None,
+              gamma_param: dict = None,
+              unif_param: dict = None,
+              beta_param: dict = None) -> None
+```
+
+Demonstrate the Central Limit Theorem with 4 distributions.
+
+Takes samples of size n from 4 different distributions and plots
+histograms of the means along with a normal curve. Shows how the
+distribution of sample means approaches normal as n increases.
+
+**Arguments**:
+
+- `n` _int_ - Size of individual samples (default: 1)
+- `reps` _int_ - Number of samples to take from each distribution (default: 10000)
+- `nclass` _int_ - Number of bars in the histograms (default: 16)
+- `norm_param` _dict_ - Parameters for normal distribution
+- `(default` - {"mean": 0, "sd": 1})
+- `gamma_param` _dict_ - Parameters for gamma distribution
+- `(default` - {"shape": 1, "rate": 1/3})
+- `unif_param` _dict_ - Parameters for uniform distribution
+- `(default` - {"min": 0, "max": 1})
+- `beta_param` _dict_ - Parameters for beta distribution
+- `(default` - {"shape1": 0.35, "shape2": 0.25})
+  
+
+**Example**:
+
+    ```py
+    clt_examp(1)   # Shows original distributions
+    clt_examp(5)   # Sample size 5
+    clt_examp(30)  # Sample size 30 - should look very normal
+    ```
+  
+  Reference:
+  R's TeachingDemos::clt.examp()
+  https://rdrr.io/rforge/TeachingDemos/man/clt.examp.html
 

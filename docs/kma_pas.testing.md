@@ -7,6 +7,9 @@
   * [ks\_test](#kma_pas.testing.ks_test)
   * [lillie\_test](#kma_pas.testing.lillie_test)
   * [anderson\_test](#kma_pas.testing.anderson_test)
+  * [chi2\_test](#kma_pas.testing.chi2_test)
+  * [cramers\_v](#kma_pas.testing.cramers_v)
+  * [wilcox\_test](#kma_pas.testing.wilcox_test)
 
 <a id="kma_pas.testing"></a>
 
@@ -19,8 +22,11 @@ Functions for testing statistical hypotheses:
 - lillie_test: Lilliefors test for normality
 - anderson_test: Anderson-Darling test for normality
 - t_test: One-sample, two-sample, and paired t-tests
+- wilcox_test: Wilcoxon rank sum test (one-sample or two-sample)
 - var_test: F-test for equality of variances
 - ks_test: Kolmogorov-Smirnov test
+- chi2_test: Chi-square test of independence for categorical variables
+- cramers_v: Cramér's V measure of association for categorical variables
 
 <a id="kma_pas.testing.shapiro_test"></a>
 
@@ -354,4 +360,151 @@ that gives more weight to the tails of the distribution.
   ad.test(x)
   # Or with parameters:
   AndersonDarlingTest(x, "pnorm", mean=mean(x), sd=sd(x))
+
+<a id="kma_pas.testing.chi2_test"></a>
+
+#### chi2\_test
+
+```python
+def chi2_test(table: pd.DataFrame) -> dict
+```
+
+Perform Chi-square test of independence for a contingency table.
+
+Tests whether two categorical variables are independent.
+
+**Arguments**:
+
+- `table` - Contingency table (from table() function)
+  
+
+**Returns**:
+
+  dict with:
+  - statistic: Chi-square statistic
+  - p_value: p-value
+  - dof: degrees of freedom
+  - expected: expected frequencies
+  
+
+**Example**:
+
+    ```py
+    t = table(clarity, color)
+    result = chi2_test(t)
+    # p < 0.05 → variables are related
+    # p >= 0.05 → cannot reject independence
+    ```
+
+<a id="kma_pas.testing.cramers_v"></a>
+
+#### cramers\_v
+
+```python
+def cramers_v(table: pd.DataFrame) -> float
+```
+
+Calculate Cramér's V - measure of association between categorical variables.
+
+Cramér's V is based on chi-square statistic and measures the strength
+of association between two categorical variables.
+
+**Arguments**:
+
+- `table` - Contingency table (from table() function)
+  
+
+**Returns**:
+
+- `float` - Cramér's V coefficient (0 to 1)
+  
+  Interpretation:
+  - < 0.1: Negligible (zanedbatelný)
+  - 0.1 - 0.3: Weak (slabý)
+  - 0.3 - 0.5: Moderate (střední)
+  - > 0.5: Strong (silný)
+  
+
+**Example**:
+
+    ```py
+    t = table(clarity, color)
+    v = cramers_v(t)
+    print(f"Cramér's V = {v:.4f}")
+    ```
+
+<a id="kma_pas.testing.wilcox_test"></a>
+
+#### wilcox\_test
+
+```python
+def wilcox_test(x: pd.Series,
+                y: Optional[pd.Series] = None,
+                mu: float = 0,
+                alternative: Literal["two.sided", "less",
+                                     "greater"] = "two.sided",
+                paired: bool = False,
+                conf_level: float = 0.95) -> dict
+```
+
+Perform Wilcoxon rank sum or signed rank test (like R's wilcox.test()).
+
+Performs one-sample Wilcoxon signed rank test or two-sample Wilcoxon rank sum test
+(Mann-Whitney U test) depending on parameters. Non-parametric alternative to t-test.
+
+**Arguments**:
+
+- `x` _pd.Series_ - First sample (or only sample for one-sample test)
+- `y` _pd.Series, optional_ - Second sample for two-sample test. Default: None
+- `mu` _float, optional_ - Hypothesized location shift for one-sample/paired test. Default: 0
+- `alternative` _str, optional_ - Alternative hypothesis. Default: "two.sided"
+  - "two.sided": Location differs from mu (or two samples differ)
+  - "less": Location is less than mu (or x < y)
+  - "greater": Location is greater than mu (or x > y)
+- `paired` _bool, optional_ - If True, perform paired test. Default: False
+- `conf_level` _float, optional_ - Confidence level (not computed). Default: 0.95
+  
+
+**Returns**:
+
+- `dict` - Dictionary containing:
+  - 'statistic': Test statistic (W for signed rank, U for rank sum)
+  - 'p_value': p-value
+  - 'method': Description of test performed
+  
+
+**Example**:
+
+    ```py
+    # One-sample Wilcoxon signed rank test
+    data = pd.Series([12, 15, 18, 21, 24, 19, 16])
+    result = wilcox_test(data, mu=20, alternative="less")
+    print(f"W = {result['statistic']:.0f}, p = {result['p_value']:.4f}")
+    ```
+  
+    ```py
+    # Two-sample Wilcoxon rank sum test (Mann-Whitney U)
+    group1 = pd.Series([23, 25, 27, 29, 31])
+    group2 = pd.Series([18, 20, 22, 24, 26])
+    result = wilcox_test(group1, group2)
+    ```
+  
+    ```py
+    # Paired Wilcoxon signed rank test
+    before = pd.Series([120, 135, 128, 142, 138])
+    after = pd.Series([115, 130, 125, 138, 135])
+    result = wilcox_test(before, after, paired=True)
+    ```
+  
+
+**Notes**:
+
+  - Non-parametric alternative to t-test
+  - Does not assume normality
+  - Tests median (not mean)
+  - One-sample test: Wilcoxon signed rank test
+  - Two-sample test: Wilcoxon rank sum test (= Mann-Whitney U test)
+  
+  R equivalent:
+  wilcox.test(x, y, mu=0, alternative="two.sided", paired=FALSE)
 

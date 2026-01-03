@@ -14,6 +14,8 @@
   * [plot\_qq](#kma_pas.graphs.plot_qq)
   * [plot\_pmf](#kma_pas.graphs.plot_pmf)
   * [plot\_cdf](#kma_pas.graphs.plot_cdf)
+  * [plot\_heatmap](#kma_pas.graphs.plot_heatmap)
+  * [plot\_cullen\_frey](#kma_pas.graphs.plot_cullen_frey)
 
 <a id="kma_pas.graphs"></a>
 
@@ -27,7 +29,9 @@
 def setup_plots(nrows: int = 1,
                 ncols: int = 1,
                 figsize: Tuple[int, int] = (10, 6),
-                maximize: bool = True) -> Tuple[Figure, Tuple]
+                maximize: bool = True,
+                experimental: bool = False,
+                gap: float = 50) -> Tuple[Figure, Tuple]
 ```
 
 Setup the plotting environment and create figure with subplots.
@@ -38,6 +42,8 @@ Setup the plotting environment and create figure with subplots.
 - `ncols` _int, optional_ - Number of subplot columns. Default: 1
 - `figsize` _Tuple[int, int], optional_ - Figure size as (width, height) in inches. Default: (10, 6)
 - `maximize` _bool, optional_ - If True, attempts to maximize the window (GUI backends only). Default: True
+- `experimental` _bool, optional_ - If True, allows grids larger than 3x3. Default: False
+- `gap` _float, optional_ - Gap between subplots in millimeters. Default: 10
   
 
 **Returns**:
@@ -63,6 +69,11 @@ Setup the plotting environment and create figure with subplots.
     fig, axes = setup_plots(nrows=2, ncols=2, figsize=(12, 10))
     plot_hist(axes[0, 0], data1)
     plot_scatter(axes[0, 1], data2)
+    ```
+  
+    ```py
+    # With custom gap between plots (15mm)
+    fig, axes = setup_plots(nrows=4, ncols=2, gap=15, experimental=True)
     ```
 
 <a id="kma_pas.graphs.show_plots"></a>
@@ -337,7 +348,8 @@ def plot_scatter(ax: Axes,
                  color: str | List[str] = "blue",
                  x: List[int] | pd.Series | None = None,
                  title: str = "",
-                 size: Union[int, List[int], pd.Series, None] = None)
+                 size: Union[int, List[int], pd.Series, None] = None,
+                 alpha: float = 0.6)
 ```
 
 Create a scatter plot showing the relationship between two variables.
@@ -356,6 +368,7 @@ Create a scatter plot showing the relationship between two variables.
 - `x` _pd.Series | List, optional_ - X-values for the scatter points. If None, derives from values. Default: None
 - `title` _str, optional_ - Title of the plot. If empty, preserves existing title. Default: ""
 - `size` _int | List | pd.Series, optional_ - Marker sizes. If None, uses default size. Default: None
+- `alpha` _float, optional_ - Transparency of points (0.0-1.0). Lower values make overlapping points visible. Default: 0.6
   
 
 **Returns**:
@@ -621,7 +634,7 @@ the points will approximately lie on a straight line.
 ```python
 def plot_pmf(ax: Axes,
              x: Union[np.ndarray, List[int], pd.Series],
-             pmf_values: Union[np.ndarray, List[float], pd.Series],
+             values: Union[np.ndarray, List[float], pd.Series],
              xlabel: str = "x",
              ylabel: str = "P(X = x)",
              color: str = "green",
@@ -675,7 +688,7 @@ Perfect for visualizing binomial, Poisson, geometric distributions, etc.
 ```python
 def plot_cdf(ax: Axes,
              x: Union[np.ndarray, List[int], pd.Series],
-             cdf_values: Union[np.ndarray, List[float], pd.Series],
+             values: Union[np.ndarray, List[float], pd.Series],
              xlabel: str = "x",
              ylabel: str = "P(X ≤ x)",
              color: str = "green",
@@ -726,4 +739,114 @@ with optional vertical dotted lines connecting the steps.
   lines(c(i-1,i), c(pbinom(i-1,10,0.5), pbinom(i-1,10,0.5)), col=3)
   lines(c(i,i), c(pbinom(i-1,10,0.5), pbinom(i,10,0.5)), col=3, lty=3)
   }
+
+<a id="kma_pas.graphs.plot_heatmap"></a>
+
+#### plot\_heatmap
+
+```python
+def plot_heatmap(ax: Axes,
+                 values: pd.DataFrame | np.ndarray,
+                 xlabel: str = "",
+                 ylabel: str = "",
+                 title: str = "Heatmap",
+                 cmap: str = "YlOrRd",
+                 show_values: bool = True,
+                 fmt: str = ".2f",
+                 annot_size: int = 10,
+                 cbar: bool = True,
+                 cbar_label: str = "",
+                 xlabels: Sequence[str] | None = None,
+                 ylabels: Sequence[str] | None = None,
+                 vmin: float | None = None,
+                 vmax: float | None = None) -> None
+```
+
+Create a heatmap visualization of matrix data.
+
+Displays a 2D matrix as colored cells, with optional value annotations.
+Useful for correlation matrices, contingency tables, and frequency tables.
+
+**Arguments**:
+
+- `ax` _Axes_ - Matplotlib axes object to draw the plot on
+- `values` _pd.DataFrame | np.ndarray_ - 2D data to visualize.
+  - DataFrame: Uses index and columns as labels
+  - np.ndarray: Uses numeric indices unless xlabels/ylabels provided
+- `xlabel` _str, optional_ - Label for x-axis. Default: ""
+- `ylabel` _str, optional_ - Label for y-axis. Default: ""
+- `title` _str, optional_ - Plot title. Default: "Heatmap"
+- `cmap` _str, optional_ - Colormap name (e.g., "YlOrRd", "Blues", "viridis", "coolwarm").
+- `Default` - "YlOrRd"
+- `show_values` _bool, optional_ - If True, displays values in each cell. Default: True
+- `fmt` _str, optional_ - Format string for annotations (e.g., ".2f", "d", ".1%"). Default: ".2f"
+- `annot_size` _int, optional_ - Font size for annotations. Default: 10
+- `cbar` _bool, optional_ - If True, shows colorbar. Default: True
+- `cbar_label` _str, optional_ - Label for colorbar. Default: ""
+- `xlabels` _Sequence[str], optional_ - Custom labels for x-axis (columns). Default: None
+- `ylabels` _Sequence[str], optional_ - Custom labels for y-axis (rows). Default: None
+- `vmin` _float, optional_ - Minimum value for color scale. Default: None (auto)
+- `vmax` _float, optional_ - Maximum value for color scale. Default: None (auto)
+  
+
+**Returns**:
+
+- `None` - Modifies the axes object in place
+  
+
+**Example**:
+
+    ```py
+    # Correlation matrix
+    fig, ax = setup_plots()
+    corr = df[['x', 'y', 'z']].corr()
+    plot_heatmap(ax, corr, title="Correlation Matrix", cmap="coolwarm", fmt=".2f")
+    show_plots()
+    ```
+  
+    ```py
+    # Contingency table
+    fig, ax = setup_plots()
+    ct = pd.crosstab(df['category'], df['group'])
+    plot_heatmap(ax, ct, title="Frequency Table", fmt="d", cmap="Blues")
+    show_plots()
+    ```
+  
+  R equivalent:
+  heatmap(as.matrix(data), col=heat.colors(20))
+
+<a id="kma_pas.graphs.plot_cullen_frey"></a>
+
+#### plot\_cullen\_frey
+
+```python
+def plot_cullen_frey(ax: Axes,
+                     skewness: float,
+                     kurtosis: float,
+                     discrete: bool = False,
+                     boot_skewness: Union[List[float], np.ndarray,
+                                          None] = None,
+                     boot_kurtosis: Union[List[float], np.ndarray,
+                                          None] = None,
+                     title: str = "Cullen and Frey graph",
+                     obs_color: str = "red",
+                     boot_color: str = "orange") -> None
+```
+
+Create a Cullen-Frey skewness-kurtosis plot for distribution identification.
+
+The Cullen-Frey graph plots squared skewness vs kurtosis to help identify
+which theoretical distribution best fits empirical data.
+
+**Arguments**:
+
+- `ax` - Matplotlib axes object
+- `skewness` - Sample skewness
+- `kurtosis` - Sample kurtosis (Pearson's, not excess)
+- `discrete` - If True, shows discrete distributions
+- `boot_skewness` - Bootstrap skewness values
+- `boot_kurtosis` - Bootstrap kurtosis values
+- `title` - Plot title
+- `obs_color` - Color for observed data point
+- `boot_color` - Color for bootstrap points
 

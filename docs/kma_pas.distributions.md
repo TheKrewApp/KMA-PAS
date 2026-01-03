@@ -1,6 +1,10 @@
 # Table of Contents
 
 * [kma\_pas.distributions](#kma_pas.distributions)
+  * [DensityFunction](#kma_pas.distributions.DensityFunction)
+  * [CumulativeFunction](#kma_pas.distributions.CumulativeFunction)
+  * [QuantileFunction](#kma_pas.distributions.QuantileFunction)
+  * [RandomFunction](#kma_pas.distributions.RandomFunction)
   * [dnorm](#kma_pas.distributions.dnorm)
   * [pnorm](#kma_pas.distributions.pnorm)
   * [qnorm](#kma_pas.distributions.qnorm)
@@ -24,10 +28,78 @@
   * [phyper](#kma_pas.distributions.phyper)
   * [qhyper](#kma_pas.distributions.qhyper)
   * [rhyper](#kma_pas.distributions.rhyper)
+  * [dlnorm](#kma_pas.distributions.dlnorm)
+  * [plnorm](#kma_pas.distributions.plnorm)
+  * [qlnorm](#kma_pas.distributions.qlnorm)
+  * [dexp](#kma_pas.distributions.dexp)
+  * [pexp](#kma_pas.distributions.pexp)
+  * [qexp](#kma_pas.distributions.qexp)
+  * [dlogis](#kma_pas.distributions.dlogis)
+  * [plogis](#kma_pas.distributions.plogis)
+  * [qlogis](#kma_pas.distributions.qlogis)
+  * [dbeta](#kma_pas.distributions.dbeta)
+  * [pbeta](#kma_pas.distributions.pbeta)
+  * [qbeta](#kma_pas.distributions.qbeta)
+  * [dgamma](#kma_pas.distributions.dgamma)
+  * [pgamma](#kma_pas.distributions.pgamma)
+  * [qgamma](#kma_pas.distributions.qgamma)
+  * [rgamma](#kma_pas.distributions.rgamma)
+  * [rbeta](#kma_pas.distributions.rbeta)
+  * [rexp](#kma_pas.distributions.rexp)
 
 <a id="kma_pas.distributions"></a>
 
 # kma\_pas.distributions
+
+<a id="kma_pas.distributions.DensityFunction"></a>
+
+## DensityFunction
+
+```python
+class DensityFunction(Protocol)
+```
+
+Protocol for density/mass functions (d*).
+
+All d* functions take x value(s) and distribution-specific parameters.
+
+<a id="kma_pas.distributions.CumulativeFunction"></a>
+
+## CumulativeFunction
+
+```python
+class CumulativeFunction(Protocol)
+```
+
+Protocol for cumulative distribution functions (p*).
+
+All p* functions take q value(s), distribution-specific parameters,
+and lower_tail parameter.
+
+<a id="kma_pas.distributions.QuantileFunction"></a>
+
+## QuantileFunction
+
+```python
+class QuantileFunction(Protocol)
+```
+
+Protocol for quantile functions (q*).
+
+All q* functions take p value(s), distribution-specific parameters,
+and lower_tail parameter.
+
+<a id="kma_pas.distributions.RandomFunction"></a>
+
+## RandomFunction
+
+```python
+class RandomFunction(Protocol)
+```
+
+Protocol for random variate generators (r*).
+
+All r* functions take n (number of samples) and distribution-specific parameters.
 
 <a id="kma_pas.distributions.dnorm"></a>
 
@@ -813,4 +885,713 @@ Generate random hypergeometric variates (like R's rhyper()).
     # Simulate 100 draws
     rhyper(100, 10, 15, 18)
     ```
+
+<a id="kma_pas.distributions.dlnorm"></a>
+
+#### dlnorm
+
+```python
+def dlnorm(x: Union[float, np.ndarray, pd.Series],
+           meanlog: float = 0,
+           sdlog: float = 1) -> Union[float, np.ndarray]
+```
+
+Calculate lognormal distribution density (like R's dlnorm()).
+
+Returns the probability density function (PDF) value at x for a lognormal distribution.
+
+A variable X has lognormal distribution if ln(X) ~ N(meanlog, sdlog^2).
+
+**Arguments**:
+
+- `x` _float | np.ndarray | pd.Series_ - Value(s) at which to evaluate density (must be > 0)
+- `meanlog` _float, optional_ - Mean of log(X). Default: 0
+- `sdlog` _float, optional_ - Standard deviation of log(X). Default: 1
+  
+
+**Returns**:
+
+  float | np.ndarray: Density value(s) at x
+  
+
+**Example**:
+
+    ```py
+    # Density at x = 1
+    dlnorm(1, meanlog=0, sdlog=1)
+    ```
+  
+
+**Notes**:
+
+  - Mean of X: exp(meanlog + sdlog^2/2)
+  - Variance of X: (exp(sdlog^2) - 1) * exp(2*meanlog + sdlog^2)
+  
+  R equivalent:
+  dlnorm(x, meanlog, sdlog)
+
+<a id="kma_pas.distributions.plnorm"></a>
+
+#### plnorm
+
+```python
+def plnorm(q: Union[float, np.ndarray, pd.Series],
+           meanlog: float = 0,
+           sdlog: float = 1,
+           lower_tail: bool = True) -> Union[float, np.ndarray]
+```
+
+Calculate lognormal distribution cumulative probability (like R's plnorm()).
+
+Returns P(X <= q) for a lognormal distribution.
+
+**Arguments**:
+
+- `q` _float | np.ndarray | pd.Series_ - Quantile value(s)
+- `meanlog` _float, optional_ - Mean of log(X). Default: 0
+- `sdlog` _float, optional_ - Standard deviation of log(X). Default: 1
+- `lower_tail` _bool, optional_ - If True, returns P(X <= q), else P(X > q). Default: True
+  
+
+**Returns**:
+
+  float | np.ndarray: Probability value(s)
+  
+
+**Example**:
+
+    ```py
+    # P(X <= 1) for LN(0, 1)
+    plnorm(1, meanlog=0, sdlog=1)  # Should be 0.5 (median)
+    ```
+  
+  R equivalent:
+  plnorm(q, meanlog, sdlog, lower.tail=TRUE)
+
+<a id="kma_pas.distributions.qlnorm"></a>
+
+#### qlnorm
+
+```python
+def qlnorm(p: Union[float, np.ndarray, pd.Series],
+           meanlog: float = 0,
+           sdlog: float = 1,
+           lower_tail: bool = True) -> Union[float, np.ndarray]
+```
+
+Calculate lognormal distribution quantiles (like R's qlnorm()).
+
+Returns the value x such that P(X <= x) = p for a lognormal distribution.
+
+**Arguments**:
+
+- `p` _float | np.ndarray | pd.Series_ - Probability value(s) between 0 and 1
+- `meanlog` _float, optional_ - Mean of log(X). Default: 0
+- `sdlog` _float, optional_ - Standard deviation of log(X). Default: 1
+- `lower_tail` _bool, optional_ - If True, p = P(X <= x), else p = P(X > x). Default: True
+  
+
+**Returns**:
+
+  float | np.ndarray: Quantile value(s)
+  
+
+**Example**:
+
+    ```py
+    # Median of LN(0, 1)
+    qlnorm(0.5, meanlog=0, sdlog=1)  # Returns 1.0
+
+    # First quartile
+    qlnorm(0.25, meanlog=0, sdlog=1)
+    ```
+  
+  R equivalent:
+  qlnorm(p, meanlog, sdlog, lower.tail=TRUE)
+
+<a id="kma_pas.distributions.dexp"></a>
+
+#### dexp
+
+```python
+def dexp(x: Union[float, np.ndarray, pd.Series],
+         rate: float = 1) -> Union[float, np.ndarray]
+```
+
+Calculate exponential distribution density (like R's dexp()).
+
+Returns the probability density function (PDF) value at x for an exponential distribution.
+
+**Arguments**:
+
+- `x` _float | np.ndarray | pd.Series_ - Value(s) at which to evaluate density (must be >= 0)
+- `rate` _float, optional_ - Rate parameter (lambda). Default: 1
+  
+
+**Returns**:
+
+  float | np.ndarray: Density value(s) at x
+  
+
+**Example**:
+
+    ```py
+    # Density at x = 1 with rate = 2
+    dexp(1, rate=2)
+    ```
+  
+
+**Notes**:
+
+  - Mean: 1/rate
+  - Variance: 1/rate^2
+  - CDF: P(X <= t) = 1 - exp(-rate * t)
+  
+  R equivalent:
+  dexp(x, rate)
+
+<a id="kma_pas.distributions.pexp"></a>
+
+#### pexp
+
+```python
+def pexp(q: Union[float, np.ndarray, pd.Series],
+         rate: float = 1,
+         lower_tail: bool = True) -> Union[float, np.ndarray]
+```
+
+Calculate exponential distribution cumulative probability (like R's pexp()).
+
+Returns P(X <= q) for an exponential distribution.
+
+**Arguments**:
+
+- `q` _float | np.ndarray | pd.Series_ - Quantile value(s)
+- `rate` _float, optional_ - Rate parameter (lambda). Default: 1
+- `lower_tail` _bool, optional_ - If True, returns P(X <= q), else P(X > q). Default: True
+  
+
+**Returns**:
+
+  float | np.ndarray: Probability value(s)
+  
+
+**Example**:
+
+    ```py
+    # P(X <= 2) with rate = 0.5
+    pexp(2, rate=0.5)
+
+    # P(X > 2) with rate = 0.5
+    pexp(2, rate=0.5, lower_tail=False)
+    ```
+  
+
+**Notes**:
+
+- `Formula` - P(X <= t) = 1 - exp(-rate * t)
+  
+  R equivalent:
+  pexp(q, rate, lower.tail=TRUE)
+
+<a id="kma_pas.distributions.qexp"></a>
+
+#### qexp
+
+```python
+def qexp(p: Union[float, np.ndarray, pd.Series],
+         rate: float = 1,
+         lower_tail: bool = True) -> Union[float, np.ndarray]
+```
+
+Calculate exponential distribution quantiles (like R's qexp()).
+
+Returns the value x such that P(X <= x) = p for an exponential distribution.
+
+**Arguments**:
+
+- `p` _float | np.ndarray | pd.Series_ - Probability value(s) between 0 and 1
+- `rate` _float, optional_ - Rate parameter (lambda). Default: 1
+- `lower_tail` _bool, optional_ - If True, p = P(X <= x), else p = P(X > x). Default: True
+  
+
+**Returns**:
+
+  float | np.ndarray: Quantile value(s)
+  
+
+**Example**:
+
+    ```py
+    # Median with rate = 0.5
+    qexp(0.5, rate=0.5)
+
+    # 90th percentile
+    qexp(0.9, rate=0.5)
+    ```
+  
+  R equivalent:
+  qexp(p, rate, lower.tail=TRUE)
+
+<a id="kma_pas.distributions.dlogis"></a>
+
+#### dlogis
+
+```python
+def dlogis(x: Union[float, np.ndarray, pd.Series],
+           location: float = 0,
+           scale: float = 1) -> Union[float, np.ndarray]
+```
+
+Calculate logistic distribution density (like R's dlogis()).
+
+Returns the probability density function (PDF) value at x for a logistic distribution.
+
+**Arguments**:
+
+- `x` _float | np.ndarray | pd.Series_ - Value(s) at which to evaluate density
+- `location` _float, optional_ - Location parameter (mean). Default: 0
+- `scale` _float, optional_ - Scale parameter. Default: 1
+  
+
+**Returns**:
+
+  float | np.ndarray: Density value(s) at x
+  
+
+**Example**:
+
+    ```py
+    # Density at x = 0 for standard logistic
+    dlogis(0)
+
+    # For plotting
+    x = seq(-6, 6, length_out=200)
+    y = dlogis(x, location=0, scale=1)
+    plot_line(ax, y, x=x)
+    ```
+  
+  R equivalent:
+  dlogis(x, location, scale)
+
+<a id="kma_pas.distributions.plogis"></a>
+
+#### plogis
+
+```python
+def plogis(q: Union[float, np.ndarray, pd.Series],
+           location: float = 0,
+           scale: float = 1,
+           lower_tail: bool = True) -> Union[float, np.ndarray]
+```
+
+Calculate logistic distribution cumulative probability (like R's plogis()).
+
+Returns P(X <= q) for a logistic distribution.
+
+**Arguments**:
+
+- `q` _float | np.ndarray | pd.Series_ - Quantile value(s)
+- `location` _float, optional_ - Location parameter. Default: 0
+- `scale` _float, optional_ - Scale parameter. Default: 1
+- `lower_tail` _bool, optional_ - If True, returns P(X <= q), else P(X > q). Default: True
+  
+
+**Returns**:
+
+  float | np.ndarray: Probability value(s)
+  
+
+**Example**:
+
+    ```py
+    # P(X <= 0) for standard logistic
+    plogis(0)  # Returns 0.5
+    ```
+  
+  R equivalent:
+  plogis(q, location, scale, lower.tail=TRUE)
+
+<a id="kma_pas.distributions.qlogis"></a>
+
+#### qlogis
+
+```python
+def qlogis(p: Union[float, np.ndarray, pd.Series],
+           location: float = 0,
+           scale: float = 1,
+           lower_tail: bool = True) -> Union[float, np.ndarray]
+```
+
+Calculate logistic distribution quantiles (like R's qlogis()).
+
+Returns the value x such that P(X <= x) = p for a logistic distribution.
+
+**Arguments**:
+
+- `p` _float | np.ndarray | pd.Series_ - Probability value(s) between 0 and 1
+- `location` _float, optional_ - Location parameter. Default: 0
+- `scale` _float, optional_ - Scale parameter. Default: 1
+- `lower_tail` _bool, optional_ - If True, p = P(X <= x), else p = P(X > x). Default: True
+  
+
+**Returns**:
+
+  float | np.ndarray: Quantile value(s)
+  
+
+**Example**:
+
+    ```py
+    # Median of standard logistic
+    qlogis(0.5)  # Returns 0.0
+    ```
+  
+  R equivalent:
+  qlogis(p, location, scale, lower.tail=TRUE)
+
+<a id="kma_pas.distributions.dbeta"></a>
+
+#### dbeta
+
+```python
+def dbeta(x: Union[float, np.ndarray, pd.Series], shape1: float,
+          shape2: float) -> Union[float, np.ndarray]
+```
+
+Calculate beta distribution density (like R's dbeta()).
+
+Returns the probability density function (PDF) value at x for a beta distribution.
+
+**Arguments**:
+
+- `x` _float | np.ndarray | pd.Series_ - Value(s) at which to evaluate density (0 to 1)
+- `shape1` _float_ - First shape parameter (alpha, a > 0)
+- `shape2` _float_ - Second shape parameter (beta, b > 0)
+  
+
+**Returns**:
+
+  float | np.ndarray: Density value(s) at x
+  
+
+**Example**:
+
+    ```py
+    # Density for Beta(2, 5)
+    x = seq(0, 1, length_out=200)
+    y = dbeta(x, shape1=2, shape2=5)
+    plot_line(ax, y, x=x)
+    ```
+  
+
+**Notes**:
+
+  - Mean: shape1 / (shape1 + shape2)
+  - Mode (if shape1, shape2 > 1): (shape1 - 1) / (shape1 + shape2 - 2)
+  
+  R equivalent:
+  dbeta(x, shape1, shape2)
+
+<a id="kma_pas.distributions.pbeta"></a>
+
+#### pbeta
+
+```python
+def pbeta(q: Union[float, np.ndarray, pd.Series],
+          shape1: float,
+          shape2: float,
+          lower_tail: bool = True) -> Union[float, np.ndarray]
+```
+
+Calculate beta distribution cumulative probability (like R's pbeta()).
+
+Returns P(X <= q) for a beta distribution.
+
+**Arguments**:
+
+- `q` _float | np.ndarray | pd.Series_ - Quantile value(s)
+- `shape1` _float_ - First shape parameter (alpha)
+- `shape2` _float_ - Second shape parameter (beta)
+- `lower_tail` _bool, optional_ - If True, returns P(X <= q), else P(X > q). Default: True
+  
+
+**Returns**:
+
+  float | np.ndarray: Probability value(s)
+  
+
+**Example**:
+
+    ```py
+    # P(X <= 0.5) for Beta(2, 5)
+    pbeta(0.5, shape1=2, shape2=5)
+    ```
+  
+  R equivalent:
+  pbeta(q, shape1, shape2, lower.tail=TRUE)
+
+<a id="kma_pas.distributions.qbeta"></a>
+
+#### qbeta
+
+```python
+def qbeta(p: Union[float, np.ndarray, pd.Series],
+          shape1: float,
+          shape2: float,
+          lower_tail: bool = True) -> Union[float, np.ndarray]
+```
+
+Calculate beta distribution quantiles (like R's qbeta()).
+
+Returns the value x such that P(X <= x) = p for a beta distribution.
+
+**Arguments**:
+
+- `p` _float | np.ndarray | pd.Series_ - Probability value(s) between 0 and 1
+- `shape1` _float_ - First shape parameter (alpha)
+- `shape2` _float_ - Second shape parameter (beta)
+- `lower_tail` _bool, optional_ - If True, p = P(X <= x), else p = P(X > x). Default: True
+  
+
+**Returns**:
+
+  float | np.ndarray: Quantile value(s)
+  
+
+**Example**:
+
+    ```py
+    # Median of Beta(2, 5)
+    qbeta(0.5, shape1=2, shape2=5)
+    ```
+  
+  R equivalent:
+  qbeta(p, shape1, shape2, lower.tail=TRUE)
+
+<a id="kma_pas.distributions.dgamma"></a>
+
+#### dgamma
+
+```python
+def dgamma(x: Union[float, np.ndarray, pd.Series],
+           shape: float,
+           rate: float = None,
+           scale: float = None) -> Union[float, np.ndarray]
+```
+
+Calculate gamma distribution density (like R's dgamma()).
+
+Returns the probability density function (PDF) value at x for a gamma distribution.
+
+**Arguments**:
+
+- `x` _float | np.ndarray | pd.Series_ - Value(s) at which to evaluate density (x >= 0)
+- `shape` _float_ - Shape parameter (k, alpha > 0)
+- `rate` _float, optional_ - Rate parameter (1/scale). Default: None
+- `scale` _float, optional_ - Scale parameter (1/rate). Default: None
+- `Note` - Specify either rate OR scale, not both. If neither specified, rate=1.
+  
+
+**Returns**:
+
+  float | np.ndarray: Density value(s) at x
+  
+
+**Example**:
+
+    ```py
+    # Density for Gamma(3, rate=1.5)
+    x = seq(0, 10, length_out=200)
+    y = dgamma(x, shape=3, rate=1.5)
+    plot_line(ax, y, x=x)
+
+    # Equivalent using scale
+    y = dgamma(x, shape=3, scale=1/1.5)
+    ```
+  
+
+**Notes**:
+
+  - Mean: shape * scale = shape / rate
+  - Variance: shape * scale^2 = shape / rate^2
+  
+  R equivalent:
+  dgamma(x, shape, rate) or dgamma(x, shape, scale=scale)
+
+<a id="kma_pas.distributions.pgamma"></a>
+
+#### pgamma
+
+```python
+def pgamma(q: Union[float, np.ndarray, pd.Series],
+           shape: float,
+           rate: float = None,
+           scale: float = None,
+           lower_tail: bool = True) -> Union[float, np.ndarray]
+```
+
+Calculate gamma distribution cumulative probability (like R's pgamma()).
+
+Returns P(X <= q) for a gamma distribution.
+
+**Arguments**:
+
+- `q` _float | np.ndarray | pd.Series_ - Quantile value(s)
+- `shape` _float_ - Shape parameter (k, alpha)
+- `rate` _float, optional_ - Rate parameter (1/scale). Default: None
+- `scale` _float, optional_ - Scale parameter (1/rate). Default: None
+- `lower_tail` _bool, optional_ - If True, returns P(X <= q), else P(X > q). Default: True
+  
+
+**Returns**:
+
+  float | np.ndarray: Probability value(s)
+  
+
+**Example**:
+
+    ```py
+    # P(X <= 2) for Gamma(3, rate=1.5)
+    pgamma(2, shape=3, rate=1.5)
+    ```
+  
+  R equivalent:
+  pgamma(q, shape, rate, lower.tail=TRUE)
+
+<a id="kma_pas.distributions.qgamma"></a>
+
+#### qgamma
+
+```python
+def qgamma(p: Union[float, np.ndarray, pd.Series],
+           shape: float,
+           rate: float = None,
+           scale: float = None,
+           lower_tail: bool = True) -> Union[float, np.ndarray]
+```
+
+Calculate gamma distribution quantiles (like R's qgamma()).
+
+Returns the value x such that P(X <= x) = p for a gamma distribution.
+
+**Arguments**:
+
+- `p` _float | np.ndarray | pd.Series_ - Probability value(s) between 0 and 1
+- `shape` _float_ - Shape parameter (k, alpha)
+- `rate` _float, optional_ - Rate parameter (1/scale). Default: None
+- `scale` _float, optional_ - Scale parameter (1/rate). Default: None
+- `lower_tail` _bool, optional_ - If True, p = P(X <= x), else p = P(X > x). Default: True
+  
+
+**Returns**:
+
+  float | np.ndarray: Quantile value(s)
+  
+
+**Example**:
+
+    ```py
+    # Median of Gamma(3, rate=1.5)
+    qgamma(0.5, shape=3, rate=1.5)
+    ```
+  
+  R equivalent:
+  qgamma(p, shape, rate, lower.tail=TRUE)
+
+<a id="kma_pas.distributions.rgamma"></a>
+
+#### rgamma
+
+```python
+def rgamma(n: int,
+           shape: float,
+           rate: float = None,
+           scale: float = None) -> np.ndarray
+```
+
+Generate random gamma variates (like R's rgamma()).
+
+**Arguments**:
+
+- `n` _int_ - Number of observations to generate
+- `shape` _float_ - Shape parameter (k, alpha)
+- `rate` _float, optional_ - Rate parameter (1/scale). Default: None
+- `scale` _float, optional_ - Scale parameter (1/rate). Default: None
+  
+
+**Returns**:
+
+- `np.ndarray` - Array of n random values from gamma distribution
+  
+
+**Example**:
+
+    ```py
+    rgamma(100, shape=2, rate=0.5)
+    ```
+  
+  R equivalent:
+  rgamma(n, shape, rate)
+
+<a id="kma_pas.distributions.rbeta"></a>
+
+#### rbeta
+
+```python
+def rbeta(n: int, shape1: float, shape2: float) -> np.ndarray
+```
+
+Generate random beta variates (like R's rbeta()).
+
+**Arguments**:
+
+- `n` _int_ - Number of observations to generate
+- `shape1` _float_ - First shape parameter (alpha)
+- `shape2` _float_ - Second shape parameter (beta)
+  
+
+**Returns**:
+
+- `np.ndarray` - Array of n random values from beta distribution
+  
+
+**Example**:
+
+    ```py
+    rbeta(100, shape1=2, shape2=5)
+    ```
+  
+  R equivalent:
+  rbeta(n, shape1, shape2)
+
+<a id="kma_pas.distributions.rexp"></a>
+
+#### rexp
+
+```python
+def rexp(n: int, rate: float = 1) -> np.ndarray
+```
+
+Generate random exponential variates (like R's rexp()).
+
+**Arguments**:
+
+- `n` _int_ - Number of observations to generate
+- `rate` _float, optional_ - Rate parameter (1/mean). Default: 1
+  
+
+**Returns**:
+
+- `np.ndarray` - Array of n random values from exponential distribution
+  
+
+**Example**:
+
+    ```py
+    rexp(100, rate=0.5)  # mean = 2
+    ```
+  
+  R equivalent:
+  rexp(n, rate)
 

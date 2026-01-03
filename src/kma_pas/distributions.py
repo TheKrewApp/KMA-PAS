@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 from scipy import stats
-from typing import Union
+from typing import Union, Protocol, Any
 
 """
 Statistical distribution functions (like R's d*, p*, q*, r* functions).
@@ -37,6 +37,69 @@ Functions for common distributions:
 - qhyper: Hypergeometric distribution quantiles
 - rhyper: Random hypergeometric variates
 """
+
+# =====================================================
+# Interface for distribution functions
+# =====================================================
+
+
+class DensityFunction(Protocol):
+    """Protocol for density/mass functions (d*).
+
+    All d* functions take x value(s) and distribution-specific parameters.
+    """
+    def __call__(
+        self,
+        x: Union[float, np.ndarray, pd.Series],
+        *args: Any,
+        **kwargs: Any,
+    ) -> Union[float, np.ndarray]: ...
+
+
+class CumulativeFunction(Protocol):
+    """Protocol for cumulative distribution functions (p*).
+
+    All p* functions take q value(s), distribution-specific parameters,
+    and lower_tail parameter.
+    """
+    def __call__(
+        self,
+        q: Union[float, np.ndarray, pd.Series],
+        *args: Any,
+        lower_tail: bool = True,
+        **kwargs: Any,
+    ) -> Union[float, np.ndarray]: ...
+
+
+class QuantileFunction(Protocol):
+    """Protocol for quantile functions (q*).
+
+    All q* functions take p value(s), distribution-specific parameters,
+    and lower_tail parameter.
+    """
+    def __call__(
+        self,
+        p: Union[float, np.ndarray, pd.Series],
+        *args: Any,
+        lower_tail: bool = True,
+        **kwargs: Any,
+    ) -> Union[float, np.ndarray]: ...
+
+
+class RandomFunction(Protocol):
+    """Protocol for random variate generators (r*).
+
+    All r* functions take n (number of samples) and distribution-specific parameters.
+    """
+    def __call__(
+        self,
+        n: int,
+        *args: Any,
+        **kwargs: Any,
+    ) -> np.ndarray: ...
+
+
+# =====================================================
 
 
 def dnorm(
@@ -685,15 +748,14 @@ def rhyper(nn: int, m: int, n: int, k: int) -> np.ndarray:
 # Lognormal distribution
 # ==================================================
 
+
 def dlnorm(
-    x: Union[float, np.ndarray, pd.Series],
-    meanlog: float = 0,
-    sdlog: float = 1
+    x: Union[float, np.ndarray, pd.Series], meanlog: float = 0, sdlog: float = 1
 ) -> Union[float, np.ndarray]:
     """Calculate lognormal distribution density (like R's dlnorm()).
 
     Returns the probability density function (PDF) value at x for a lognormal distribution.
-    
+
     A variable X has lognormal distribution if ln(X) ~ N(meanlog, sdlog^2).
 
     Args:
@@ -724,7 +786,7 @@ def plnorm(
     q: Union[float, np.ndarray, pd.Series],
     meanlog: float = 0,
     sdlog: float = 1,
-    lower_tail: bool = True
+    lower_tail: bool = True,
 ) -> Union[float, np.ndarray]:
     """Calculate lognormal distribution cumulative probability (like R's plnorm()).
 
@@ -758,7 +820,7 @@ def qlnorm(
     p: Union[float, np.ndarray, pd.Series],
     meanlog: float = 0,
     sdlog: float = 1,
-    lower_tail: bool = True
+    lower_tail: bool = True,
 ) -> Union[float, np.ndarray]:
     """Calculate lognormal distribution quantiles (like R's qlnorm()).
 
@@ -777,7 +839,7 @@ def qlnorm(
         ```py
         # Median of LN(0, 1)
         qlnorm(0.5, meanlog=0, sdlog=1)  # Returns 1.0
-        
+
         # First quartile
         qlnorm(0.25, meanlog=0, sdlog=1)
         ```
@@ -794,9 +856,9 @@ def qlnorm(
 # Exponential distribution
 # ==================================================
 
+
 def dexp(
-    x: Union[float, np.ndarray, pd.Series],
-    rate: float = 1
+    x: Union[float, np.ndarray, pd.Series], rate: float = 1
 ) -> Union[float, np.ndarray]:
     """Calculate exponential distribution density (like R's dexp()).
 
@@ -823,13 +885,11 @@ def dexp(
     R equivalent:
         dexp(x, rate)
     """
-    return stats.expon.pdf(x, scale=1/rate)
+    return stats.expon.pdf(x, scale=1 / rate)
 
 
 def pexp(
-    q: Union[float, np.ndarray, pd.Series],
-    rate: float = 1,
-    lower_tail: bool = True
+    q: Union[float, np.ndarray, pd.Series], rate: float = 1, lower_tail: bool = True
 ) -> Union[float, np.ndarray]:
     """Calculate exponential distribution cumulative probability (like R's pexp()).
 
@@ -847,7 +907,7 @@ def pexp(
         ```py
         # P(X <= 2) with rate = 0.5
         pexp(2, rate=0.5)
-        
+
         # P(X > 2) with rate = 0.5
         pexp(2, rate=0.5, lower_tail=False)
         ```
@@ -858,16 +918,14 @@ def pexp(
     R equivalent:
         pexp(q, rate, lower.tail=TRUE)
     """
-    result = stats.expon.cdf(q, scale=1/rate)
+    result = stats.expon.cdf(q, scale=1 / rate)
     if not lower_tail:
         result = 1 - result
     return result
 
 
 def qexp(
-    p: Union[float, np.ndarray, pd.Series],
-    rate: float = 1,
-    lower_tail: bool = True
+    p: Union[float, np.ndarray, pd.Series], rate: float = 1, lower_tail: bool = True
 ) -> Union[float, np.ndarray]:
     """Calculate exponential distribution quantiles (like R's qexp()).
 
@@ -895,17 +953,16 @@ def qexp(
     """
     if not lower_tail:
         p = 1 - np.array(p)
-    return stats.expon.ppf(p, scale=1/rate)
+    return stats.expon.ppf(p, scale=1 / rate)
 
 
 # ==================================================
 # Logistic distribution
 # ==================================================
 
+
 def dlogis(
-    x: Union[float, np.ndarray, pd.Series],
-    location: float = 0,
-    scale: float = 1
+    x: Union[float, np.ndarray, pd.Series], location: float = 0, scale: float = 1
 ) -> Union[float, np.ndarray]:
     """Calculate logistic distribution density (like R's dlogis()).
 
@@ -940,7 +997,7 @@ def plogis(
     q: Union[float, np.ndarray, pd.Series],
     location: float = 0,
     scale: float = 1,
-    lower_tail: bool = True
+    lower_tail: bool = True,
 ) -> Union[float, np.ndarray]:
     """Calculate logistic distribution cumulative probability (like R's plogis()).
 
@@ -974,7 +1031,7 @@ def qlogis(
     p: Union[float, np.ndarray, pd.Series],
     location: float = 0,
     scale: float = 1,
-    lower_tail: bool = True
+    lower_tail: bool = True,
 ) -> Union[float, np.ndarray]:
     """Calculate logistic distribution quantiles (like R's qlogis()).
 
@@ -1007,10 +1064,9 @@ def qlogis(
 # Beta distribution
 # ==================================================
 
+
 def dbeta(
-    x: Union[float, np.ndarray, pd.Series],
-    shape1: float,
-    shape2: float
+    x: Union[float, np.ndarray, pd.Series], shape1: float, shape2: float
 ) -> Union[float, np.ndarray]:
     """Calculate beta distribution density (like R's dbeta()).
 
@@ -1046,7 +1102,7 @@ def pbeta(
     q: Union[float, np.ndarray, pd.Series],
     shape1: float,
     shape2: float,
-    lower_tail: bool = True
+    lower_tail: bool = True,
 ) -> Union[float, np.ndarray]:
     """Calculate beta distribution cumulative probability (like R's pbeta()).
 
@@ -1080,7 +1136,7 @@ def qbeta(
     p: Union[float, np.ndarray, pd.Series],
     shape1: float,
     shape2: float,
-    lower_tail: bool = True
+    lower_tail: bool = True,
 ) -> Union[float, np.ndarray]:
     """Calculate beta distribution quantiles (like R's qbeta()).
 
@@ -1113,11 +1169,12 @@ def qbeta(
 # Gamma distribution
 # ==================================================
 
+
 def dgamma(
     x: Union[float, np.ndarray, pd.Series],
     shape: float,
     rate: float = None,
-    scale: float = None
+    scale: float = None,
 ) -> Union[float, np.ndarray]:
     """Calculate gamma distribution density (like R's dgamma()).
 
@@ -1165,7 +1222,7 @@ def pgamma(
     shape: float,
     rate: float = None,
     scale: float = None,
-    lower_tail: bool = True
+    lower_tail: bool = True,
 ) -> Union[float, np.ndarray]:
     """Calculate gamma distribution cumulative probability (like R's pgamma()).
 
@@ -1207,7 +1264,7 @@ def qgamma(
     shape: float,
     rate: float = None,
     scale: float = None,
-    lower_tail: bool = True
+    lower_tail: bool = True,
 ) -> Union[float, np.ndarray]:
     """Calculate gamma distribution quantiles (like R's qgamma()).
 

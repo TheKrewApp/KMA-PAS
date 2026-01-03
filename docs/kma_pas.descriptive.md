@@ -25,6 +25,9 @@
   * [cor](#kma_pas.descriptive.cor)
   * [trimmed\_mean](#kma_pas.descriptive.trimmed_mean)
   * [bowley](#kma_pas.descriptive.bowley)
+  * [moors](#kma_pas.descriptive.moors)
+  * [outliers](#kma_pas.descriptive.outliers)
+  * [descdist](#kma_pas.descriptive.descdist)
 
 <a id="kma_pas.descriptive"></a>
 
@@ -496,5 +499,190 @@ making it less sensitive to outliers than the classical skewness measure.
     s = pd.Series([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
     bowley(s)  # Should be close to 0 for symmetric data
     bowley(s, alpha=0.125)  # Use octiles instead of quartiles
+    ```
+
+<a id="kma_pas.descriptive.moors"></a>
+
+#### moors
+
+```python
+def moors(data: pd.Series) -> float
+```
+
+Calculate Moors' octile kurtosis coefficient.
+
+This is a robust measure of kurtosis that uses octiles instead of moments,
+making it less sensitive to outliers than the classical kurtosis measure.
+
+**Arguments**:
+
+- `data` - Input Series
+  
+
+**Returns**:
+
+  Moors' kurtosis coefficient
+  - T = 1.23 for normal distribution
+  - T > 1.23 indicates leptokurtic (heavy tails, sharp peak)
+  - T < 1.23 indicates platykurtic (light tails, flat peak)
+  
+  Formula:
+  T = ((E7 - E5) + (E3 - E1)) / (E6 - E2)
+  where E_i is the i-th octile (i/8 quantile)
+  
+  Reference:
+  Moors, J. J. A. (1988). A quantile alternative for kurtosis.
+  The Statistician, 37(1), 25-32.
+  
+
+**Example**:
+
+    ```py
+    s = pd.Series([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+    moors(s)
+    ```
+
+<a id="kma_pas.descriptive.outliers"></a>
+
+#### outliers
+
+```python
+def outliers(
+    data: pd.Series,
+    method: Literal["IQR", "STD", "VAL"] = "IQR",
+    factor: float | None = None,
+    threshold: float | Tuple[float, float] | None = None,
+    bounds: bool = False
+) -> Tuple[pd.Series, pd.Series, float, float] | Tuple[pd.Series, pd.Series]
+```
+
+Identify outliers in the Series using specified method.
+
+**Arguments**:
+
+- `data` - Input Series
+- `method` - Method to identify outliers ("IQR" or "STD")
+  - "IQR": Uses interquartile range (IQR) method
+  - "STD": Uses standard deviation (SD) method
+  - "VAL": Uses parameter threshold value to cut off outliers
+- `factor` - Multiplier for threshold (default: 1.5 for IQR, 3 for STD)
+- `threshold` - Cut off value for VAL method. Can be:
+  - float: upper bound only (values > threshold are outliers)
+  - tuple (lower, upper): values outside range are outliers
+- `bounds` - Switch to return Upper and Lower bounds
+  
+
+**Returns**:
+
+  Typle of (CleanData, Outliers)
+  
+  if bounds:
+  Tuple of (CleanData, Outliers, UpperBound, LowerBound)
+  
+  
+
+**Example**:
+
+    ```py
+    # IQR
+    x = outliers(data, "IQR")
+    ```
+  
+    ```py
+    # STD
+    x = outliers(data, "STD")
+    ```
+  
+    ```py
+    # VAL (upper bound only)
+    x = outliers(data, "VAL", threshold=60)
+    ```
+  
+    ```py
+    # VAL (both bounds)
+    x = outliers(data, "VAL", threshold=(10, 60))
+    ```
+
+<a id="kma_pas.descriptive.descdist"></a>
+
+#### descdist
+
+```python
+def descdist(data: pd.Series,
+             discrete: bool = False,
+             boot: int | None = None,
+             method: Literal["unbiased", "sample"] = "unbiased",
+             graph: bool = True,
+             obs_col: str = "red",
+             obs_pch: str = "o",
+             boot_col: str = "orange",
+             ax=None) -> dict
+```
+
+Description of an empirical distribution for non-censored data.
+
+Computes descriptive parameters of an empirical distribution and optionally
+provides a Cullen-Frey skewness-kurtosis plot. This is a Python implementation
+of R's fitdistrplus::descdist function.
+
+**Arguments**:
+
+- `data` - A numeric Series or array-like object
+- `discrete` - If True, the distribution is considered discrete (shows Poisson, negative binomial)
+  If False (default), shows continuous distributions (uniform, normal, logistic,
+  lognormal, beta, gamma)
+- `boot` - If not None, bootstrap samples are plotted. Must be >= 10.
+  Plots 'boot' values of skewness and kurtosis from bootstrap samples.
+- `method` - "unbiased" (default) for unbiased estimated values of statistics,
+  or "sample" for sample values
+- `graph` - If True (default), creates the skewness-kurtosis plot
+- `obs_col` - Color for the observed point on the plot (default: "red")
+- `obs_pch` - Marker style for the observed point (default: "o")
+- `boot_col` - Color for bootstrap points on the plot (default: "orange")
+- `ax` - Matplotlib axes object. If None and graph=True, creates new figure.
+  
+
+**Returns**:
+
+  Dictionary with keys:
+  - min: minimum value
+  - max: maximum value
+  - median: median value
+  - mean: mean value
+  - sd: standard deviation (sample or unbiased)
+  - skewness: skewness (sample or unbiased)
+  - kurtosis: kurtosis (sample or unbiased)
+  - method: the method used ("unbiased" or "sample")
+  
+
+**References**:
+
+  Cullen AC and Frey HC (1999), Probabilistic techniques in exposure assessment.
+  Plenum Press, USA, pp. 81-159.
+  
+  Delignette-Muller ML and Dutang C (2015), fitdistrplus: An R Package for
+  Fitting Distributions. Journal of Statistical Software, 64(4), 1-34.
+  
+
+**Example**:
+
+    ```py
+    import pandas as pd
+    import numpy as np
+    from kma_pas.descriptive import descdist
+
+    # Normal distribution
+    np.random.seed(1234)
+    x = pd.Series(np.random.normal(0, 1, 100))
+    result = descdist(x, boot=100)
+    print(result)
+
+    # Beta distribution with bootstrap
+    y = pd.Series(np.random.beta(0.5, 1, 100))
+    descdist(y, boot=100, obs_col="blue", boot_col="darkgreen")
+
+    # Discrete distribution (Poisson)
+    z = pd.Series(np.random.poisson(2, 100))
+    descdist(z, discrete=True, boot=100)
     ```
 
