@@ -129,19 +129,19 @@ Returns the probability density function (PDF) value at x for a normal distribut
 
 **Example**:
 
-    ```py
+    ```python
     # Single value
     dnorm(0)  # Density at mean
     # 0.3989422804014327
     ```
   
-    ```py
+    ```python
     # Array of values
     x = np.array([0, 1, 2])
     dnorm(x, mean=0, sd=1)
     ```
   
-    ```py
+    ```python
     # For plotting
     x = seq(-3, 3, by=0.1)
     y = dnorm(x, mean=0, sd=1)
@@ -184,18 +184,18 @@ Returns P(X <= q) for a normal distribution.
 
 **Example**:
 
-    ```py
+    ```python
     # Probability of value <= 0 in standard normal
     pnorm(0)
     # 0.5
     ```
   
-    ```py
+    ```python
     # Probability of value <= 1.96 in standard normal
     pnorm(1.96)  # ~0.975 (95% confidence)
     ```
   
-    ```py
+    ```python
     # Upper tail probability
     pnorm(1.96, lower_tail=False)  # P(X > 1.96) = 0.025
     ```
@@ -230,19 +230,19 @@ Returns the value x such that P(X <= x) = p for a normal distribution.
 
 **Example**:
 
-    ```py
+    ```python
     # 50th percentile (median) of standard normal
     qnorm(0.5)
     # 0.0
     ```
   
-    ```py
+    ```python
     # 97.5th percentile (for 95% confidence interval)
     qnorm(0.975)
     # 1.959963984540054
     ```
   
-    ```py
+    ```python
     # Multiple quantiles
     qnorm([0.025, 0.5, 0.975])
     # array([-1.96,  0.  ,  1.96])
@@ -272,12 +272,12 @@ Generate random normal variates (like R's rnorm()).
 
 **Example**:
 
-    ```py
+    ```python
     # Generate 10 random values from standard normal
     rnorm(10)
     ```
   
-    ```py
+    ```python
     # Generate 100 values from N(5, 2)
     rnorm(100, mean=5, sd=2)
     ```
@@ -381,12 +381,12 @@ Calculate binomial distribution probability mass function (like R's dbinom()).
 
 **Example**:
 
-    ```py
+    ```python
     # P(X = 3) for 10 coin flips
     dbinom(3, 10, 0.5)
     ```
   
-    ```py
+    ```python
     # Probabilities for 0 to 5 successes
     dbinom(np.arange(0, 6), 10, 0.5)
     ```
@@ -422,12 +422,12 @@ Calculate binomial distribution cumulative probability (like R's pbinom()).
 
 **Example**:
 
-    ```py
+    ```python
     # P(X <= 3) for 10 coin flips
     pbinom(3, 10, 0.5)
     ```
   
-    ```py
+    ```python
     # P(X > 3)
     pbinom(3, 10, 0.5, lower_tail=False)
     ```
@@ -463,7 +463,7 @@ Calculate binomial distribution quantiles (like R's qbinom()).
 
 **Example**:
 
-    ```py
+    ```python
     # How many successes for 50th percentile?
     qbinom(0.5, 10, 0.5)
     ```
@@ -492,7 +492,7 @@ Generate random binomial variates (like R's rbinom()).
 
 **Example**:
 
-    ```py
+    ```python
     # Simulate 100 sets of 10 coin flips
     rbinom(100, 10, 0.5)
     ```
@@ -521,12 +521,12 @@ Calculate Poisson distribution probability mass function (like R's dpois()).
 
 **Example**:
 
-    ```py
+    ```python
     # P(X = 3) when average is 5 events
     dpois(3, 5)
     ```
   
-    ```py
+    ```python
     # Probabilities for 0 to 15 events
     dpois(np.arange(0, 16), 5)
     ```
@@ -560,12 +560,12 @@ Calculate Poisson distribution cumulative probability (like R's ppois()).
 
 **Example**:
 
-    ```py
+    ```python
     # P(X <= 5) when average is 5
     ppois(5, 5)
     ```
   
-    ```py
+    ```python
     # Cumulative probabilities for 0 to 15
     ppois(np.arange(0, 16), 5)
     ```
@@ -619,7 +619,7 @@ Generate random Poisson variates (like R's rpois()).
 
 **Example**:
 
-    ```py
+    ```python
     # Simulate 100 observations with mean 5
     rpois(100, 5)
     ```
@@ -650,12 +650,12 @@ Number of failures before first success.
 
 **Example**:
 
-    ```py
+    ```python
     # P(X = 5) - probability of 5 failures before first success
     dgeom(5, 1/6)  # Rolling a die
     ```
   
-    ```py
+    ```python
     # Probabilities for 0 to 20 failures
     dgeom(np.arange(0, 21), 1/6)
     ```
@@ -689,12 +689,12 @@ Calculate geometric distribution cumulative probability (like R's pgeom()).
 
 **Example**:
 
-    ```py
+    ```python
     # P(X <= 5) - probability of at most 5 failures
     pgeom(5, 1/6)
     ```
   
-    ```py
+    ```python
     # Cumulative probabilities
     pgeom(np.arange(0, 21), 1/6)
     ```
@@ -748,7 +748,7 @@ Generate random geometric variates (like R's rgeom()).
 
 **Example**:
 
-    ```py
+    ```python
     # Simulate 100 rolls of a die until getting a 6
     rgeom(100, 1/6)
     ```
@@ -781,7 +781,7 @@ Sampling without replacement from finite population.
 
 **Example**:
 
-    ```py
+    ```python
     # Deck of cards: 10 hearts, 15 other red cards
     # Draw 18 cards, what's P(X hearts)?
     dhyper(np.arange(0, 12), 10, 15, 18)
@@ -820,7 +820,7 @@ Calculate hypergeometric distribution cumulative probability (like R's phyper())
 
 **Example**:
 
-    ```py
+    ```python
     # P(X <= i) for i in 0:11
     i = np.arange(0, 12)
     phyper(i, 10, 15, 18)
@@ -881,7 +881,7 @@ Generate random hypergeometric variates (like R's rhyper()).
 
 **Example**:
 
-    ```py
+    ```python
     # Simulate 100 draws
     rhyper(100, 10, 15, 18)
     ```
@@ -916,7 +916,7 @@ A variable X has lognormal distribution if ln(X) ~ N(mean, sd^2).
 
 **Example**:
 
-    ```py
+    ```python
     # Density at x = 1
     dlnorm(1, mean=0, sd=1)
     ```
@@ -960,7 +960,7 @@ Returns P(X <= q) for a lognormal distribution.
 
 **Example**:
 
-    ```py
+    ```python
     # P(X <= 1) for LN(0, 1)
     plnorm(1, mean=0, sd=1)  # Should be 0.5 (median)
     ```
@@ -998,7 +998,7 @@ Returns the value x such that P(X <= x) = p for a lognormal distribution.
 
 **Example**:
 
-    ```py
+    ```python
     # Median of LN(0, 1)
     qlnorm(0.5, mean=0, sd=1)  # Returns 1.0
 
@@ -1035,7 +1035,7 @@ Returns the probability density function (PDF) value at x for an exponential dis
 
 **Example**:
 
-    ```py
+    ```python
     # Density at x = 1 with rate = 2
     dexp(1, rate=2)
     ```
@@ -1078,7 +1078,7 @@ Returns P(X <= q) for an exponential distribution.
 
 **Example**:
 
-    ```py
+    ```python
     # P(X <= 2) with rate = 0.5
     pexp(2, rate=0.5)
 
@@ -1122,7 +1122,7 @@ Returns the value x such that P(X <= x) = p for an exponential distribution.
 
 **Example**:
 
-    ```py
+    ```python
     # Median with rate = 0.5
     qexp(0.5, rate=0.5)
 
@@ -1161,7 +1161,7 @@ Returns the probability density function (PDF) value at x for a logistic distrib
 
 **Example**:
 
-    ```py
+    ```python
     # Density at x = 0 for standard logistic
     dlogis(0)
 
@@ -1204,7 +1204,7 @@ Returns P(X <= q) for a logistic distribution.
 
 **Example**:
 
-    ```py
+    ```python
     # P(X <= 0) for standard logistic
     plogis(0)  # Returns 0.5
     ```
@@ -1242,7 +1242,7 @@ Returns the value x such that P(X <= x) = p for a logistic distribution.
 
 **Example**:
 
-    ```py
+    ```python
     # Median of standard logistic
     qlogis(0.5)  # Returns 0.0
     ```
@@ -1277,7 +1277,7 @@ Returns the probability density function (PDF) value at x for a beta distributio
 
 **Example**:
 
-    ```py
+    ```python
     # Density for Beta(2, 5)
     x = seq(0, 1, length_out=200)
     y = dbeta(x, shape1=2, shape2=5)
@@ -1323,7 +1323,7 @@ Returns P(X <= q) for a beta distribution.
 
 **Example**:
 
-    ```py
+    ```python
     # P(X <= 0.5) for Beta(2, 5)
     pbeta(0.5, shape1=2, shape2=5)
     ```
@@ -1361,7 +1361,7 @@ Returns the value x such that P(X <= x) = p for a beta distribution.
 
 **Example**:
 
-    ```py
+    ```python
     # Median of Beta(2, 5)
     qbeta(0.5, shape1=2, shape2=5)
     ```
@@ -1400,7 +1400,7 @@ Returns the probability density function (PDF) value at x for a gamma distributi
 
 **Example**:
 
-    ```py
+    ```python
     # Density for Gamma(3, rate=1.5)
     x = seq(0, 10, length_out=200)
     y = dgamma(x, shape=3, rate=1.5)
@@ -1451,7 +1451,7 @@ Returns P(X <= q) for a gamma distribution.
 
 **Example**:
 
-    ```py
+    ```python
     # P(X <= 2) for Gamma(3, rate=1.5)
     pgamma(2, shape=3, rate=1.5)
     ```
@@ -1491,7 +1491,7 @@ Returns the value x such that P(X <= x) = p for a gamma distribution.
 
 **Example**:
 
-    ```py
+    ```python
     # Median of Gamma(3, rate=1.5)
     qgamma(0.5, shape=3, rate=1.5)
     ```
@@ -1527,7 +1527,7 @@ Generate random gamma variates (like R's rgamma()).
 
 **Example**:
 
-    ```py
+    ```python
     rgamma(100, shape=2, rate=0.5)
     ```
   
@@ -1558,7 +1558,7 @@ Generate random beta variates (like R's rbeta()).
 
 **Example**:
 
-    ```py
+    ```python
     rbeta(100, shape1=2, shape2=5)
     ```
   
@@ -1588,7 +1588,7 @@ Generate random exponential variates (like R's rexp()).
 
 **Example**:
 
-    ```py
+    ```python
     rexp(100, rate=0.5)  # mean = 2
     ```
   

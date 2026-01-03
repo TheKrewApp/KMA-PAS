@@ -144,20 +144,20 @@ def setup_plots(
                 - 2D array of Axes if nrows>1 and ncols>1
 
     Example:
-        ```py
+        ```python
         # Single plot
         fig, ax = setup_plots()
         plot_bar(ax, values, labels=labels)
         ```
 
-        ```py
+        ```python
         # Multiple plots in grid
         fig, axes = setup_plots(nrows=2, ncols=2, figsize=(12, 10))
         plot_hist(axes[0, 0], data1)
         plot_scatter(axes[0, 1], data2)
         ```
 
-        ```py
+        ```python
         # With custom gap between plots (15mm)
         fig, axes = setup_plots(nrows=4, ncols=2, gap=15, experimental=True)
         ```
@@ -209,7 +209,7 @@ def show_plots():
         None
 
     Example:
-        ```py
+        ```python
         fig, ax = setup_plots()
         plot_hist(ax, data)
         show_plots()  # Opens plot window
@@ -247,8 +247,8 @@ def plot_bar(
             - pd.DataFrame: Creates grouped or stacked bars (one group per row, one series per column)
         xlabel (str, optional): Label for the x-axis. Default: "Categories"
         ylabel (str, optional): Label for the y-axis. Default: "Frequency"
-        color (str | List[str], optional): 
-            - Single color string (e.g., "red", "#FF0000"): All bars use this color
+        color (str | List[str], optional):
+            - Single color string (e.g., "red", `#FF0000`): All bars use this color
             - List of colors: Each bar/series gets a different color
             - Empty string "": Automatically selects colors from palette (default)
         labels (Sequence[str | int], optional): Custom labels for categories on x-axis. 
@@ -265,14 +265,14 @@ def plot_bar(
         None: Modifies the axes object in place
 
     Example:
-        ```py
+        ```python
         fig, ax = plt.subplots()
         values = pd.Series([10, 20, 15, 25])
         labels = ['A', 'B', 'C', 'D']
         plot_bar(ax, values, labels=labels, title="Sales by Category", color="skyblue")
         ```
         
-        ```py
+        ```python
         # Grouped bars with DataFrame
         df = pd.DataFrame({'Q1': [10, 20], 'Q2': [15, 25]}, index=['Product A', 'Product B'])
         plot_bar(ax, df, title="Quarterly Sales")
@@ -394,7 +394,7 @@ def plot_pie(
         None: Modifies the axes object in place
 
     Example:
-        ```py
+        ```python
         fig, ax = plt.subplots()
         values = pd.Series([30, 50, 20])
         labels = ['Category A', 'Category B', 'Category C']
@@ -481,13 +481,13 @@ def plot_hist(
         None: Modifies the axes object in place
 
     Example:
-        ```py
+        ```python
         fig, ax = plt.subplots()
         data = pd.Series([1, 2, 2, 3, 3, 3, 4, 4, 5])
         plot_hist(ax, data, breaks=5, title="Data Distribution", xlabel="Value")
         ```
         
-        ```py
+        ```python
         # With density for overlaying normal curve
         plot_hist(ax, data, density=True)
         x = seq(min(data), max(data), by=0.1)
@@ -599,19 +599,19 @@ def plot_line(
         None: Modifies the axes object in place. Preserves existing labels if not explicitly provided.
 
     Example:
-        ```py
+        ```python
         fig, ax = plt.subplots()
         x = pd.Series([1, 2, 3, 4, 5])
         y = pd.Series([2, 4, 6, 8, 10])
         plot_line(ax, y, x=x, title="Linear Growth", xlabel="Time", ylabel="Value")
         ```
 
-        ```py
+        ```python
         # Overlay on existing plot without changing labels
         plot_line(ax, y2, x=x, color="red")  # Labels preserved
         ```
 
-        ```py
+        ```python
         # Fill area under curve (e.g., for probability density)
         x = seq(150, 170, by=0.5)
         y = dnorm(x, mean=180, sd=7)
@@ -684,7 +684,7 @@ def plot_scatter(
         None: Modifies the axes object in place. Preserves existing labels if not explicitly provided.
 
     Example:
-        ```py
+        ```python
         # Simple scatter
         fig, ax = plt.subplots()
         x = pd.Series([1, 2, 3, 4, 5])
@@ -692,7 +692,7 @@ def plot_scatter(
         plot_scatter(ax, y, x=x, title="Correlation Plot")
         ```
         
-        ```py
+        ```python
         # From crosstab (frequency table)
         t = crosstab(depth, table)
         plot_scatter(ax, t)  # Plots depth vs table with size = frequency
@@ -796,13 +796,13 @@ def plot_box(
         None: Modifies the axes object in place
 
     Example:
-        ```py
+        ```python
         fig, ax = plt.subplots()
         data = pd.Series([1, 2, 3, 4, 5, 6, 7, 8, 9])
         plot_box(ax, data, title="Data Distribution", ylabel="Values")
         ```
         
-        ```py
+        ```python
         # Multiple box plots from DataFrame
         df = pd.DataFrame({'Group A': [1, 2, 3], 'Group B': [4, 5, 6]})
         plot_box(ax, df, title="Group Comparison", show_desc=True)
@@ -956,7 +956,7 @@ def plot_distribution(
         The area under the curve integrates to 1.0.
 
     Example:
-        ```py
+        ```python
         fig, ax = plt.subplots()
         data = pd.Series(np.random.randn(1000))
         plot_distribution(ax, data, title="Normal Distribution", bins=30)
@@ -1020,7 +1020,7 @@ def plot_poly(
         their position on the x-axis for proper category spacing.
 
     Example:
-        ```py
+        ```python
         fig, ax = plt.subplots()
         labels = ['A', 'B', 'C', 'D', 'E']
         values = pd.Series([10, 20, 15, 25, 18])
@@ -1121,9 +1121,9 @@ def plot_qq(
         values (pd.Series | Sequence): Input data to test for normality
         xlabel (str, optional): Label for x-axis (theoretical quantiles). Default: "Theoretical Quantiles"
         ylabel (str, optional): Label for y-axis (sample quantiles). Default: "Sample Quantiles"
-        color (str, optional): Color for data points. Default: "#2c3e50"
+        color (str, optional): Color for data points. Default: `#2c3e50`
         title (str, optional): Plot title. Default: "Q-Q Plot"
-        line_color (str, optional): Color for reference line. Default: "#e74c3c"
+        line_color (str, optional): Color for reference line. Default: `#e74c3c`
         show_legend (bool, optional): If True, shows legend with regression line equation. Default: True
         show_bands (bool, optional): If True, shows confidence bands around the line (like R). Default: True
         band_alpha (float, optional): Transparency of confidence bands. Default: 0.2
@@ -1132,7 +1132,7 @@ def plot_qq(
         None: Modifies the axes object in place
     
     Example:
-        ```py
+        ```python
         fig, ax = plt.subplots()
         import numpy as np
         # Normal data - points should lie on line
@@ -1252,7 +1252,7 @@ def plot_pmf(
         None: Modifies the axes object in place
     
     Example:
-        ```py
+        ```python
         from kma_pas import dbinom, plot_pmf, setup_plots, show_plots
         import numpy as np
         # Plot binomial PMF
@@ -1327,7 +1327,7 @@ def plot_cdf(
         None: Modifies the axes object in place
     
     Example:
-        ```py
+        ```python
         from kma_pas import pbinom, plot_cdf, setup_plots, show_plots
         import numpy as np
         # Plot binomial CDF
@@ -1431,7 +1431,7 @@ def plot_heatmap(
         None: Modifies the axes object in place
 
     Example:
-        ```py
+        ```python
         # Correlation matrix
         fig, ax = setup_plots()
         corr = df[['x', 'y', 'z']].corr()
@@ -1439,7 +1439,7 @@ def plot_heatmap(
         show_plots()
         ```
 
-        ```py
+        ```python
         # Contingency table
         fig, ax = setup_plots()
         ct = pd.crosstab(df['category'], df['group'])

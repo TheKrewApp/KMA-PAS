@@ -58,20 +58,20 @@ Setup the plotting environment and create figure with subplots.
 
 **Example**:
 
-    ```py
+    ```python
     # Single plot
     fig, ax = setup_plots()
     plot_bar(ax, values, labels=labels)
     ```
   
-    ```py
+    ```python
     # Multiple plots in grid
     fig, axes = setup_plots(nrows=2, ncols=2, figsize=(12, 10))
     plot_hist(axes[0, 0], data1)
     plot_scatter(axes[0, 1], data2)
     ```
   
-    ```py
+    ```python
     # With custom gap between plots (15mm)
     fig, axes = setup_plots(nrows=4, ncols=2, gap=15, experimental=True)
     ```
@@ -96,7 +96,7 @@ Blocks execution until the plot window is closed.
 
 **Example**:
 
-    ```py
+    ```python
     fig, ax = setup_plots()
     plot_hist(ax, data)
     show_plots()  # Opens plot window
@@ -133,7 +133,7 @@ Create a bar graph with single or grouped/stacked bars.
 - `xlabel` _str, optional_ - Label for the x-axis. Default: "Categories"
 - `ylabel` _str, optional_ - Label for the y-axis. Default: "Frequency"
   color (str | List[str], optional):
-  - Single color string (e.g., "red", "`FF0000`"): All bars use this color
+  - Single color string (e.g., "red", `#FF0000`): All bars use this color
   - List of colors: Each bar/series gets a different color
   - Empty string "": Automatically selects colors from palette (default)
 - `labels` _Sequence[str | int], optional_ - Custom labels for categories on x-axis.
@@ -154,14 +154,14 @@ Create a bar graph with single or grouped/stacked bars.
 
 **Example**:
 
-    ```py
+    ```python
     fig, ax = plt.subplots()
     values = pd.Series([10, 20, 15, 25])
     labels = ['A', 'B', 'C', 'D']
     plot_bar(ax, values, labels=labels, title="Sales by Category", color="skyblue")
     ```
   
-    ```py
+    ```python
     # Grouped bars with DataFrame
     df = pd.DataFrame({'Q1': [10, 20], 'Q2': [15, 25]}, index=['Product A', 'Product B'])
     plot_bar(ax, df, title="Quarterly Sales")
@@ -208,7 +208,7 @@ Create a pie chart showing proportions of categorical data.
 
 **Example**:
 
-    ```py
+    ```python
     fig, ax = plt.subplots()
     values = pd.Series([30, 50, 20])
     labels = ['Category A', 'Category B', 'Category C']
@@ -270,13 +270,13 @@ Create a histogram showing the distribution of continuous data.
 
 **Example**:
 
-    ```py
+    ```python
     fig, ax = plt.subplots()
     data = pd.Series([1, 2, 2, 3, 3, 3, 4, 4, 5])
     plot_hist(ax, data, breaks=5, title="Data Distribution", xlabel="Value")
     ```
   
-    ```py
+    ```python
     # With density for overlaying normal curve
     plot_hist(ax, data, density=True)
     x = seq(min(data), max(data), by=0.1)
@@ -327,19 +327,19 @@ Create a line graph connecting data points.
 
 **Example**:
 
-    ```py
+    ```python
     fig, ax = plt.subplots()
     x = pd.Series([1, 2, 3, 4, 5])
     y = pd.Series([2, 4, 6, 8, 10])
     plot_line(ax, y, x=x, title="Linear Growth", xlabel="Time", ylabel="Value")
     ```
   
-    ```py
+    ```python
     # Overlay on existing plot without changing labels
     plot_line(ax, y2, x=x, color="red")  # Labels preserved
     ```
   
-    ```py
+    ```python
     # Fill area under curve (e.g., for probability density)
     x = seq(150, 170, by=0.5)
     y = dnorm(x, mean=180, sd=7)
@@ -389,7 +389,7 @@ Create a scatter plot showing the relationship between two variables.
 
 **Example**:
 
-    ```py
+    ```python
     # Simple scatter
     fig, ax = plt.subplots()
     x = pd.Series([1, 2, 3, 4, 5])
@@ -397,7 +397,7 @@ Create a scatter plot showing the relationship between two variables.
     plot_scatter(ax, y, x=x, title="Correlation Plot")
     ```
   
-    ```py
+    ```python
     # From crosstab (frequency table)
     t = crosstab(depth, table)
     plot_scatter(ax, t)  # Plots depth vs table with size = frequency
@@ -452,13 +452,13 @@ Create a box plot (box-and-whisker diagram) for visualizing data distribution.
 
 **Example**:
 
-    ```py
+    ```python
     fig, ax = plt.subplots()
     data = pd.Series([1, 2, 3, 4, 5, 6, 7, 8, 9])
     plot_box(ax, data, title="Data Distribution", ylabel="Values")
     ```
   
-    ```py
+    ```python
     # Multiple box plots from DataFrame
     df = pd.DataFrame({'Group A': [1, 2, 3], 'Group B': [4, 5, 6]})
     plot_box(ax, df, title="Group Comparison", show_desc=True)
@@ -508,7 +508,7 @@ Create a distribution plot (density histogram) showing probability density.
 
 **Example**:
 
-    ```py
+    ```python
     fig, ax = plt.subplots()
     data = pd.Series(np.random.randn(1000))
     plot_distribution(ax, data, title="Normal Distribution", bins=30)
@@ -563,7 +563,7 @@ Create a frequency polygon showing frequency distribution with connected lines.
 
 **Example**:
 
-    ```py
+    ```python
     fig, ax = plt.subplots()
     labels = ['A', 'B', 'C', 'D', 'E']
     values = pd.Series([10, 20, 15, 25, 18])
@@ -599,9 +599,9 @@ the points will approximately lie on a straight line.
 - `values` _pd.Series | Sequence_ - Input data to test for normality
 - `xlabel` _str, optional_ - Label for x-axis (theoretical quantiles). Default: "Theoretical Quantiles"
 - `ylabel` _str, optional_ - Label for y-axis (sample quantiles). Default: "Sample Quantiles"
-- `color` _str, optional_ - Color for data points. Default: "`2c3e50`"
+- `color` _str, optional_ - Color for data points. Default: `#2c3e50`
 - `title` _str, optional_ - Plot title. Default: "Q-Q Plot"
-- `line_color` _str, optional_ - Color for reference line. Default: "`e74c3c`"
+- `line_color` _str, optional_ - Color for reference line. Default: `#e74c3c`
 - `show_legend` _bool, optional_ - If True, shows legend with regression line equation. Default: True
 - `show_bands` _bool, optional_ - If True, shows confidence bands around the line (like R). Default: True
 - `band_alpha` _float, optional_ - Transparency of confidence bands. Default: 0.2
@@ -614,7 +614,7 @@ the points will approximately lie on a straight line.
 
 **Example**:
 
-    ```py
+    ```python
     fig, ax = plt.subplots()
     import numpy as np
     # Normal data - points should lie on line
@@ -677,7 +677,7 @@ Perfect for visualizing binomial, Poisson, geometric distributions, etc.
 
 **Example**:
 
-    ```py
+    ```python
     from kma_pas import dbinom, plot_pmf, setup_plots, show_plots
     import numpy as np
     # Plot binomial PMF
@@ -733,7 +733,7 @@ with optional vertical dotted lines connecting the steps.
 
 **Example**:
 
-    ```py
+    ```python
     from kma_pas import pbinom, plot_cdf, setup_plots, show_plots
     import numpy as np
     # Plot binomial CDF
@@ -807,7 +807,7 @@ Useful for correlation matrices, contingency tables, and frequency tables.
 
 **Example**:
 
-    ```py
+    ```python
     # Correlation matrix
     fig, ax = setup_plots()
     corr = df[['x', 'y', 'z']].corr()
@@ -815,7 +815,7 @@ Useful for correlation matrices, contingency tables, and frequency tables.
     show_plots()
     ```
   
-    ```py
+    ```python
     # Contingency table
     fig, ax = setup_plots()
     ct = pd.crosstab(df['category'], df['group'])

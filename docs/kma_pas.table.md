@@ -50,7 +50,7 @@ Create a frequency table (like R's table()).
 
 **Example**:
 
-    ```py
+    ```python
     # Single variable frequency table
     table(diam['cut'])
     # cut
@@ -61,7 +61,7 @@ Create a frequency table (like R's table()).
     # Very Good   12082
     ```
   
-    ```py
+    ```python
     # Two-way contingency table (like R)
     table(diam['cut'], diam['color'])
     # color       D     E     F     G     H     I     J
@@ -105,7 +105,7 @@ Create a proportion table (like R's prop.table()).
 
 **Example**:
 
-    ```py
+    ```python
     # Single variable
     data = pd.Series(['A', 'A', 'B', 'B', 'B'])
     prop_table(data)  # Proportions
@@ -113,18 +113,18 @@ Create a proportion table (like R's prop.table()).
     # B    0.6
     ```
   
-    ```py
+    ```python
     # Contingency table - all proportions
     tab = table(cut, color)
     prop_table(tab)  # Each cell / grand total
     ```
   
-    ```py
+    ```python
     # Row proportions (R: prop.table(tab, 1))
     prop_table(tab, margin=1)  # Each row sums to 1.0
     ```
   
-    ```py
+    ```python
     # Column proportions (R: prop.table(tab, 2))
     prop_table(tab, margin=2)  # Each column sums to 1.0
     ```
@@ -158,7 +158,7 @@ Add row and column totals to a table (like R's addmargins()).
 
 **Example**:
 
-    ```py
+    ```python
     tab = table(cut, color)
     addmargins(tab)
     # color      D    E    F    G    H    I    J  Sum
@@ -168,7 +168,7 @@ Add row and column totals to a table (like R's addmargins()).
     # Sum      100  150  120  140  160  180  110  960
     ```
   
-    ```py
+    ```python
     # With proportions
     prop_tab = prop_table(tab)
     addmargins(prop_tab)  # Margins will sum to 1.0
@@ -273,7 +273,7 @@ plot_bar(ax, df.columns, df)
 
 **Examples**:
 
-    ```py
+    ```python
     heights = pd.Series([170, 165, 180, 175, 168, 172])
     gender = pd.Series(['M', 'F', 'M', 'M', 'F', 'F'])
     pivot(heights, gender)
@@ -316,7 +316,7 @@ tapply(values, groups, 'sum')     -> Sum values by groups
 
 **Examples**:
 
-    ```py
+    ```python
     prices = pd.Series([100, 150, 120, 200, 180, 90])
     origin = pd.Series(['US', 'EU', 'US', 'EU', 'EU', 'US'])
     tapply(prices, origin, np.mean)
@@ -326,7 +326,7 @@ tapply(values, groups, 'sum')     -> Sum values by groups
     # dtype: float64
     ```
   
-    ```py
+    ```python
     from kma_pas.utilities import summary
     tapply(prices, origin, summary)
     # # Returns summary statistics for each group

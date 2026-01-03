@@ -92,7 +92,7 @@ Mimics R's factor() function - converts data to categorical.
 
 **Example**:
 
-    ```py
+    ```python
     # With labels (remapping)
     data = pd.Series([1, 2, 3, 1, 2])
     factor(data, labels=["low", "medium", "high"])
@@ -103,7 +103,7 @@ Mimics R's factor() function - converts data to categorical.
     # 4    medium
     ```
   
-    ```py
+    ```python
     # Without labels (use values as-is)
     data = pd.Series(['A', 'B', 'C', 'A'])
     factor(data, levels=['A', 'B', 'C', 'D'])  # D not in data but in levels
@@ -189,7 +189,7 @@ estimate of the probability density function.
 
 **Example**:
 
-    ```py
+    ```python
     # For density histogram (plot_hist with density=True)
     data = pd.Series([1, 2, 2, 3, 3, 3, 4, 4, 5])
     x, y = density(data, bw=1)
@@ -197,7 +197,7 @@ estimate of the probability density function.
     plot_line(ax, y, x=x)
     ```
   
-    ```py
+    ```python
     # For frequency histogram (old style, needs scaling)
     x, y = density(data, bw=1, scale=2)
     plot_hist(ax, data, density=False)
@@ -232,13 +232,13 @@ Get number of rows in a DataFrame - mimics R's nrow() function.
 
 **Example**:
 
-    ```py
+    ```python
     df = pd.DataFrame({'a': [1, 2, 3], 'b': [4, 5, 6]})
     nrow(df)
     # 3
     ```
   
-    ```py
+    ```python
     # R equivalent: nrow(diamonds)
     nrow(diamonds)
     # 53940
@@ -281,22 +281,22 @@ Samples random rows from a DataFrame/Series or random integers from a range.
 
 **Examples**:
 
-    ```py
+    ```python
     # Sample 500 rows from DataFrame (R: diamonds[sample(nrow(diamonds), 500), ])
     diam = sample(diamonds, 500)
     ```
   
-    ```py
+    ```python
     # Sample with reproducible results
     sample(diamonds, 100, random_state=42)
     ```
   
-    ```py
+    ```python
     # Sample WITH replacement (can get duplicates)
     sample(diamonds, 1000, replace=True)
     ```
   
-    ```py
+    ```python
     # Sample integers from 1 to 10 (R: sample(10, 5))
     sample(10, 5)
     # 0    7
@@ -338,7 +338,7 @@ Vectorized conditional: returns 'yes' where condition is True, 'no' otherwise.
 
 **Example**:
 
-    ```py
+    ```python
     x = pd.Series([1, 2, 3, 4, 5])
     ifelse(x > 3, 'high', 'low')
     # 0     low
@@ -348,7 +348,7 @@ Vectorized conditional: returns 'yes' where condition is True, 'no' otherwise.
     # 4    high
     ```
   
-    ```py
+    ```python
     # Nested ifelse for multiple conditions
     ifelse(x <= 2, 'low', ifelse(x <= 4, 'medium', 'high'))
     # 0       low
@@ -358,7 +358,7 @@ Vectorized conditional: returns 'yes' where condition is True, 'no' otherwise.
     # 4      high
     ```
   
-    ```py
+    ```python
     # With numeric returns
     ifelse(x > 3, x * 2, x)
     # 0    1
@@ -400,22 +400,22 @@ Generate regular sequences (like R's seq()).
 
 **Example**:
 
-    ```py
+    ```python
     seq(1, 10)
     # array([ 1,  2,  3,  4,  5,  6,  7,  8,  9, 10])
     ```
   
-    ```py
+    ```python
     seq(0, 1, by=0.1)
     # array([0. , 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1. ])
     ```
   
-    ```py
+    ```python
     seq(1, 10, length_out=5)
     # array([ 1.  ,  3.25,  5.5 ,  7.75, 10.  ])
     ```
   
-    ```py
+    ```python
     # R equivalent
     seq(4, 8, by=0.02)
     seq(1, 100, length.out=50)
@@ -464,7 +464,7 @@ distribution of sample means approaches normal as n increases.
 
 **Example**:
 
-    ```py
+    ```python
     clt_examp(1)   # Shows original distributions
     clt_examp(5)   # Sample size 5
     clt_examp(30)  # Sample size 30 - should look very normal

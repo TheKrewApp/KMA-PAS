@@ -51,12 +51,12 @@ Apply logarithm transformation to data.
 
 **Example**:
 
-    ```py
+    ```python
     data = pd.Series([1, 10, 100, 1000])
     log(data, base=10)  # Returns [0, 1, 2, 3]
     ```
   
-    ```py
+    ```python
     log(data)  # Natural log (base e)
     ```
 
@@ -82,7 +82,7 @@ Apply base-10 logarithm transformation to data.
 
 **Example**:
 
-    ```py
+    ```python
     data = pd.Series([1, 10, 100, 1000])
     log10(data)  # Returns [0, 1, 2, 3]
     ```
@@ -109,7 +109,7 @@ Apply base-2 logarithm transformation to data.
 
 **Example**:
 
-    ```py
+    ```python
     data = pd.Series([1, 2, 4, 8, 16])
     log2(data)  # Returns [0, 1, 2, 3, 4]
     ```
@@ -141,7 +141,7 @@ Apply square root transformation to data.
 
 **Example**:
 
-    ```py
+    ```python
     data = pd.Series([1, 4, 9, 16, 25])
     sqrt(data)  # Returns [1, 2, 3, 4, 5]
     ```
@@ -169,7 +169,7 @@ Raise data to a power (exponentiation).
 
 **Example**:
 
-    ```py
+    ```python
     data = pd.Series([1, 2, 3, 4, 5])
     pow(data, 2)  # Returns [1, 4, 9, 16, 25] (squares)
     pow(data, 0.5)  # Returns [1, 1.414, 1.732, 2, 2.236] (square roots)
@@ -198,7 +198,7 @@ Apply exponential function (e^x) to data.
 
 **Example**:
 
-    ```py
+    ```python
     data = pd.Series([0, 1, 2, 3])
     exp(data)  # Returns [1, 2.718, 7.389, 20.086]
     ```
@@ -225,7 +225,7 @@ Apply absolute value transformation to data.
 
 **Example**:
 
-    ```py
+    ```python
     data = pd.Series([-5, -3, 0, 3, 5])
     abs(data)  # Returns [5, 3, 0, 3, 5]
     ```
@@ -253,7 +253,7 @@ Round data to specified number of decimal places.
 
 **Example**:
 
-    ```py
+    ```python
     data = pd.Series([1.234, 5.678, 9.012])
     round(data, 2)  # Returns [1.23, 5.68, 9.01]
     round(data)  # Returns [1, 6, 9]
@@ -281,7 +281,7 @@ Round down to nearest integer (floor function).
 
 **Example**:
 
-    ```py
+    ```python
     data = pd.Series([1.2, 2.7, -1.5, -2.8])
     floor(data)  # Returns [1, 2, -2, -3]
     ```
@@ -308,7 +308,7 @@ Round up to nearest integer (ceiling function).
 
 **Example**:
 
-    ```py
+    ```python
     data = pd.Series([1.2, 2.7, -1.5, -2.8])
     ceil(data)  # Returns [2, 3, -1, -2]
     ```
@@ -340,7 +340,7 @@ Calculate reciprocal (1/x) of data.
 
 **Example**:
 
-    ```py
+    ```python
     data = pd.Series([1, 2, 4, 5, 10])
     reciprocal(data)  # Returns [1, 0.5, 0.25, 0.2, 0.1]
     ```

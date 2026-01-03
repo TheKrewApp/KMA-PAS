@@ -209,7 +209,7 @@ def factor(
         pd.Series: A Series with 'category' dtype
 
     Example:
-        ```py
+        ```python
         # With labels (remapping)
         data = pd.Series([1, 2, 3, 1, 2])
         factor(data, labels=["low", "medium", "high"])
@@ -220,7 +220,7 @@ def factor(
         # 4    medium
         ```
 
-        ```py
+        ```python
         # Without labels (use values as-is)
         data = pd.Series(['A', 'B', 'C', 'A'])
         factor(data, levels=['A', 'B', 'C', 'D'])  # D not in data but in levels
@@ -326,7 +326,7 @@ def density(
             - y: Array of estimated density values
 
     Example:
-        ```py
+        ```python
         # For density histogram (plot_hist with density=True)
         data = pd.Series([1, 2, 2, 3, 3, 3, 4, 4, 5])
         x, y = density(data, bw=1)
@@ -334,7 +334,7 @@ def density(
         plot_line(ax, y, x=x)
         ```
         
-        ```py
+        ```python
         # For frequency histogram (old style, needs scaling)
         x, y = density(data, bw=1, scale=2)
         plot_hist(ax, data, density=False)
@@ -414,13 +414,13 @@ def nrow(data: pd.DataFrame) -> int:
         int: Number of rows in the DataFrame
 
     Example:
-        ```py
+        ```python
         df = pd.DataFrame({'a': [1, 2, 3], 'b': [4, 5, 6]})
         nrow(df)
         # 3
         ```
 
-        ```py
+        ```python
         # R equivalent: nrow(diamonds)
         nrow(diamonds)
         # 53940
@@ -455,22 +455,22 @@ def sample(
         pd.DataFrame | pd.Series: Sampled data with reset index (0-indexed)
 
     Examples:
-        ```py
+        ```python
         # Sample 500 rows from DataFrame (R: diamonds[sample(nrow(diamonds), 500), ])
         diam = sample(diamonds, 500)
         ```
 
-        ```py
+        ```python
         # Sample with reproducible results
         sample(diamonds, 100, random_state=42)
         ```
 
-        ```py
+        ```python
         # Sample WITH replacement (can get duplicates)
         sample(diamonds, 1000, replace=True)
         ```
 
-        ```py
+        ```python
         # Sample integers from 1 to 10 (R: sample(10, 5))
         sample(10, 5)
         # 0    7
@@ -511,7 +511,7 @@ def ifelse(condition, yes, no):
         pd.Series | np.ndarray: Selected values based on condition
 
     Example:
-        ```py
+        ```python
         x = pd.Series([1, 2, 3, 4, 5])
         ifelse(x > 3, 'high', 'low')
         # 0     low
@@ -521,7 +521,7 @@ def ifelse(condition, yes, no):
         # 4    high
         ```
 
-        ```py
+        ```python
         # Nested ifelse for multiple conditions
         ifelse(x <= 2, 'low', ifelse(x <= 4, 'medium', 'high'))
         # 0       low
@@ -531,7 +531,7 @@ def ifelse(condition, yes, no):
         # 4      high
         ```
 
-        ```py
+        ```python
         # With numeric returns
         ifelse(x > 3, x * 2, x)
         # 0    1
@@ -565,22 +565,22 @@ def seq(start, stop, by=1, length_out=None):
         np.ndarray: Regular sequence from start to stop
     
     Example:
-        ```py
+        ```python
         seq(1, 10)
         # array([ 1,  2,  3,  4,  5,  6,  7,  8,  9, 10])
         ```
         
-        ```py
+        ```python
         seq(0, 1, by=0.1)
         # array([0. , 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1. ])
         ```
         
-        ```py
+        ```python
         seq(1, 10, length_out=5)
         # array([ 1.  ,  3.25,  5.5 ,  7.75, 10.  ])
         ```
         
-        ```py
+        ```python
         # R equivalent
         seq(4, 8, by=0.02)
         seq(1, 100, length.out=50)
@@ -630,7 +630,7 @@ def clt_examp(
             (default: {"shape1": 0.35, "shape2": 0.25})
 
     Example:
-        ```py
+        ```python
         clt_examp(1)   # Shows original distributions
         clt_examp(5)   # Sample size 5
         clt_examp(30)  # Sample size 30 - should look very normal

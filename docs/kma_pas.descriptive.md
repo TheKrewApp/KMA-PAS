@@ -134,7 +134,7 @@ Return the mean value from the Series, optionally trimmed.
 
 **Example**:
 
-    ```py
+    ```python
     data = pd.Series([1, 2, 3, 4, 5, 100])  # 100 is outlier
     mean(data)  # Regular mean
     # 19.166666666666668
@@ -364,14 +364,14 @@ Calculate covariance between two variables (like R's cov()).
 
 **Example**:
 
-    ```py
+    ```python
     x = pd.Series([1, 2, 3, 4, 5])
     y = pd.Series([2, 4, 5, 4, 5])
     cov(x, y)
     # 1.5
     ```
   
-    ```py
+    ```python
     # With missing values
     x = pd.Series([1, 2, np.nan, 4, 5])
     y = pd.Series([2, 4, 5, 4, 5])
@@ -412,14 +412,14 @@ Calculate correlation between two variables (like R's cor()).
 
 **Example**:
 
-    ```py
+    ```python
     x = pd.Series([1, 2, 3, 4, 5])
     y = pd.Series([2, 4, 6, 8, 10])
     cor(x, y)
     # 1.0  # Perfect positive correlation
     ```
   
-    ```py
+    ```python
     # With missing values
     x = pd.Series([1, 2, np.nan, 4, 5])
     y = pd.Series([2, 4, 5, 4, 5])
@@ -456,7 +456,7 @@ Calculate the trimmed mean of the Series.
 
 **Example**:
 
-    ```py
+    ```python
     s = pd.Series([1, 2, 3, 4, 5, 100])
     trimmed_mean(s, trim=0.1)  # Removes lowest and highest 10%
     ```
@@ -495,7 +495,7 @@ making it less sensitive to outliers than the classical skewness measure.
 
 **Example**:
 
-    ```py
+    ```python
     s = pd.Series([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
     bowley(s)  # Should be close to 0 for symmetric data
     bowley(s, alpha=0.125)  # Use octiles instead of quartiles
@@ -537,7 +537,7 @@ making it less sensitive to outliers than the classical kurtosis measure.
 
 **Example**:
 
-    ```py
+    ```python
     s = pd.Series([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
     moors(s)
     ```
@@ -583,22 +583,22 @@ Identify outliers in the Series using specified method.
 
 **Example**:
 
-    ```py
+    ```python
     # IQR
     x = outliers(data, "IQR")
     ```
   
-    ```py
+    ```python
     # STD
     x = outliers(data, "STD")
     ```
   
-    ```py
+    ```python
     # VAL (upper bound only)
     x = outliers(data, "VAL", threshold=60)
     ```
   
-    ```py
+    ```python
     # VAL (both bounds)
     x = outliers(data, "VAL", threshold=(10, 60))
     ```
@@ -666,7 +666,7 @@ of R's fitdistrplus::descdist function.
 
 **Example**:
 
-    ```py
+    ```python
     import pandas as pd
     import numpy as np
     from kma_pas.descriptive import descdist

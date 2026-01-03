@@ -134,7 +134,7 @@ def mean(data: pd.Series, trim: float = 0.0) -> float:
         float: Mean value, possibly trimmed
 
     Example:
-        ```py
+        ```python
         data = pd.Series([1, 2, 3, 4, 5, 100])  # 100 is outlier
         mean(data)  # Regular mean
         # 19.166666666666668
@@ -426,14 +426,14 @@ def cov(x: pd.Series, y: pd.Series, use: str = "everything") -> float:
         float: Covariance value
 
     Example:
-        ```py
+        ```python
         x = pd.Series([1, 2, 3, 4, 5])
         y = pd.Series([2, 4, 5, 4, 5])
         cov(x, y)
         # 1.5
         ```
 
-        ```py
+        ```python
         # With missing values
         x = pd.Series([1, 2, np.nan, 4, 5])
         y = pd.Series([2, 4, 5, 4, 5])
@@ -475,14 +475,14 @@ def cor(
         float: Correlation coefficient (-1 to 1)
 
     Example:
-        ```py
+        ```python
         x = pd.Series([1, 2, 3, 4, 5])
         y = pd.Series([2, 4, 6, 8, 10])
         cor(x, y)
         # 1.0  # Perfect positive correlation
         ```
 
-        ```py
+        ```python
         # With missing values
         x = pd.Series([1, 2, np.nan, 4, 5])
         y = pd.Series([2, 4, 5, 4, 5])
@@ -526,7 +526,7 @@ def trimmed_mean(data: pd.Series, trim: float = 0.0) -> float:
         Trimmed mean value
 
     Example:
-        ```py
+        ```python
         s = pd.Series([1, 2, 3, 4, 5, 100])
         trimmed_mean(s, trim=0.1)  # Removes lowest and highest 10%
         ```
@@ -573,7 +573,7 @@ def bowley(data: pd.Series, alpha: float = 0.25) -> float:
         where Q1, Q2, Q3 are quantiles at alpha, 0.5, and (1-alpha)
 
     Example:
-        ```py
+        ```python
         s = pd.Series([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
         bowley(s)  # Should be close to 0 for symmetric data
         bowley(s, alpha=0.125)  # Use octiles instead of quartiles
@@ -622,7 +622,7 @@ def moors(data: pd.Series) -> float:
         The Statistician, 37(1), 25-32.
 
     Example:
-        ```py
+        ```python
         s = pd.Series([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
         moors(s)
         ```
@@ -675,22 +675,22 @@ def outliers(
 
 
     Example:
-        ```py
+        ```python
         # IQR
         x = outliers(data, "IQR")
         ```
 
-        ```py
+        ```python
         # STD
         x = outliers(data, "STD")
         ```
 
-        ```py
+        ```python
         # VAL (upper bound only)
         x = outliers(data, "VAL", threshold=60)
         ```
 
-        ```py
+        ```python
         # VAL (both bounds)
         x = outliers(data, "VAL", threshold=(10, 60))
         ```
@@ -791,7 +791,7 @@ def descdist(
         Fitting Distributions. Journal of Statistical Software, 64(4), 1-34.
     
     Example:
-        ```py
+        ```python
         import pandas as pd
         import numpy as np
         from kma_pas.descriptive import descdist

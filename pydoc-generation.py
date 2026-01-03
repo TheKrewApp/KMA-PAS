@@ -24,11 +24,16 @@ for name, module in modules.items():
     modules:
       - {module}
 
+processors:
+  - type: filter
+  - type: smart
+
 renderer:
   type: markdown
   render_toc: true
   descriptive_class_title: false
   render_module_header: true
+  add_module_prefix: true
   filename: {FILE_NAME_TEMPLATE}{name}{FILE_EXTENSION}
 """
 
