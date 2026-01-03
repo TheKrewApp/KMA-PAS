@@ -13,11 +13,15 @@
 
 
 ---
-<h3 id="kma_pas_table">kma_pas.table</h3>
+<a id="kma_pas_table"></a>
+
+### kma_pas.table
 
 
 ---
-<h3 id="kma_pas_table_unique">unique</h3>
+<a id="kma_pas_table_unique"></a>
+
+### unique
 
 ```python
 def unique(data: pd.Series, dropna: bool = True) -> pd.Series
@@ -27,7 +31,9 @@ Return unique elements from the Series.
 
 
 ---
-<h3 id="kma_pas_table_table">table</h3>
+<a id="kma_pas_table_table"></a>
+
+### table
 
 ```python
 def table(data: pd.Series, *additional:
@@ -73,7 +79,9 @@ table(diam['cut'], diam['color'])
 
 
 ---
-<h3 id="kma_pas_table_prop_table">prop_table</h3>
+<a id="kma_pas_table_prop_table"></a>
+
+### prop_table
 
 ```python
 def prop_table(
@@ -137,7 +145,9 @@ prop_table(tab, margin=2)  # Each column sums to 1.0
 
 
 ---
-<h3 id="kma_pas_table_addmargins">addmargins</h3>
+<a id="kma_pas_table_addmargins"></a>
+
+### addmargins
 
 ```python
 def addmargins(data: pd.DataFrame, margins_name: str = "Sum") -> pd.DataFrame
@@ -176,7 +186,9 @@ addmargins(prop_tab)  # Margins will sum to 1.0
 
 
 ---
-<h3 id="kma_pas_table_cbind">cbind</h3>
+<a id="kma_pas_table_cbind"></a>
+
+### cbind
 
 ```python
 def cbind(data: List[Tuple[str, pd.Series]]) -> pd.DataFrame
@@ -186,7 +198,9 @@ Combine Series as columns (like R's cbind()).
 
 
 ---
-<h3 id="kma_pas_table_droplevels">droplevels</h3>
+<a id="kma_pas_table_droplevels"></a>
+
+### droplevels
 
 ```python
 def droplevels(data: pd.Series, categories: List[str]) -> pd.Series
@@ -196,7 +210,9 @@ Drop selected levels from a categorical Series. If not selected drop unused leve
 
 
 ---
-<h3 id="kma_pas_table_crosstab">crosstab</h3>
+<a id="kma_pas_table_crosstab"></a>
+
+### crosstab
 
 ```python
 def crosstab(index: Union[pd.Series, list, np.ndarray],
@@ -232,7 +248,9 @@ crosstab(x, y)    -> Contingency table (Rows=x, Cols=y)
 
 
 ---
-<h3 id="kma_pas_table_pivot">pivot</h3>
+<a id="kma_pas_table_pivot"></a>
+
+### pivot
 
 ```python
 def pivot(data: pd.Series,
@@ -285,7 +303,9 @@ pivot(heights, gender)
 
 
 ---
-<h3 id="kma_pas_table_tapply">tapply</h3>
+<a id="kma_pas_table_tapply"></a>
+
+### tapply
 
 ```python
 def tapply(data: pd.Series, index: pd.Series, func: Union[Callable, str],

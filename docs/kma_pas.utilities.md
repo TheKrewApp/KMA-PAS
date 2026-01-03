@@ -14,11 +14,15 @@
 
 
 ---
-<h3 id="kma_pas_utilities">kma_pas.utilities</h3>
+<a id="kma_pas_utilities"></a>
+
+### kma_pas.utilities
 
 
 ---
-<h3 id="kma_pas_utilities_hist">hist</h3>
+<a id="kma_pas_utilities_hist"></a>
+
+### hist
 
 ```python
 def hist(data: pd.Series,
@@ -64,7 +68,9 @@ Generate histogram data - mimics R's hist() function.
 
 
 ---
-<h3 id="kma_pas_utilities_factor">factor</h3>
+<a id="kma_pas_utilities_factor"></a>
+
+### factor
 
 ```python
 def factor(data: Union[pd.Series, list, np.ndarray],
@@ -116,7 +122,9 @@ factor(data, levels=['A', 'B', 'C', 'D'])  # D not in data but in levels
 
 
 ---
-<h3 id="kma_pas_utilities_sort">sort</h3>
+<a id="kma_pas_utilities_sort"></a>
+
+### sort
 
 ```python
 def sort(data: pd.Series, ascending: bool = True) -> pd.Series
@@ -126,7 +134,9 @@ Sort the Series.
 
 
 ---
-<h3 id="kma_pas_utilities_poly_data">poly_data</h3>
+<a id="kma_pas_utilities_poly_data"></a>
+
+### poly_data
 
 ```python
 def poly_data(labels: pd.Series, values: pd.Series) -> pd.DataFrame
@@ -146,7 +156,9 @@ Generate frequency polygon data.
 
 
 ---
-<h3 id="kma_pas_utilities_density">density</h3>
+<a id="kma_pas_utilities_density"></a>
+
+### density
 
 ```python
 def density(
@@ -212,7 +224,9 @@ plot_line(ax, y, x=x)
 
 
 ---
-<h3 id="kma_pas_utilities_nrow">nrow</h3>
+<a id="kma_pas_utilities_nrow"></a>
+
+### nrow
 
 ```python
 def nrow(data: pd.DataFrame) -> int
@@ -246,7 +260,9 @@ nrow(diamonds)
 
 
 ---
-<h3 id="kma_pas_utilities_sample">sample</h3>
+<a id="kma_pas_utilities_sample"></a>
+
+### sample
 
 ```python
 def sample(
@@ -314,7 +330,9 @@ sample(10, 5)
 
 
 ---
-<h3 id="kma_pas_utilities_ifelse">ifelse</h3>
+<a id="kma_pas_utilities_ifelse"></a>
+
+### ifelse
 
 ```python
 def ifelse(condition, yes, no)
@@ -376,7 +394,9 @@ ifelse(x > 3, x * 2, x)
 
 
 ---
-<h3 id="kma_pas_utilities_seq">seq</h3>
+<a id="kma_pas_utilities_seq"></a>
+
+### seq
 
 ```python
 def seq(start, stop, by=1, length_out=None)
@@ -429,7 +449,9 @@ seq(1, 100, length.out=50)
 
 
 ---
-<h3 id="kma_pas_utilities_clt_examp">clt_examp</h3>
+<a id="kma_pas_utilities_clt_examp"></a>
+
+### clt_examp
 
 ```python
 def clt_examp(n: int = 1,

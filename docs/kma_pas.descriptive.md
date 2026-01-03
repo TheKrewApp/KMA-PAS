@@ -31,11 +31,15 @@
 
 
 ---
-<h3 id="kma_pas_descriptive">kma_pas.descriptive</h3>
+<a id="kma_pas_descriptive"></a>
+
+### kma_pas.descriptive
 
 
 ---
-<h3 id="kma_pas_descriptive_min">min</h3>
+<a id="kma_pas_descriptive_min"></a>
+
+### min
 
 ```python
 def min(data: pd.Series) -> float
@@ -45,7 +49,9 @@ Return the minimum value from the Series.
 
 
 ---
-<h3 id="kma_pas_descriptive_max">max</h3>
+<a id="kma_pas_descriptive_max"></a>
+
+### max
 
 ```python
 def max(data: pd.Series) -> float
@@ -55,7 +61,9 @@ Return the maximum value from the Series.
 
 
 ---
-<h3 id="kma_pas_descriptive_quantile">quantile</h3>
+<a id="kma_pas_descriptive_quantile"></a>
+
+### quantile
 
 ```python
 def quantile(
@@ -88,7 +96,9 @@ Uses R's default type=7 quantile calculation (linear interpolation).
 
 
 ---
-<h3 id="kma_pas_descriptive_median">median</h3>
+<a id="kma_pas_descriptive_median"></a>
+
+### median
 
 ```python
 def median(data: pd.Series) -> float
@@ -98,7 +108,9 @@ Return the median value from the Series.
 
 
 ---
-<h3 id="kma_pas_descriptive_fivenum">fivenum</h3>
+<a id="kma_pas_descriptive_fivenum"></a>
+
+### fivenum
 
 ```python
 def fivenum(data: pd.Series) -> pd.Series
@@ -108,7 +120,9 @@ Return Tukey's five-number summary: min, Q1, median, Q3, max.
 
 
 ---
-<h3 id="kma_pas_descriptive_mean">mean</h3>
+<a id="kma_pas_descriptive_mean"></a>
+
+### mean
 
 ```python
 def mean(data: pd.Series, trim: float = 0.0) -> float
@@ -152,7 +166,9 @@ mean(data, trim=0.1)  # Trim 10% from each end
 
 
 ---
-<h3 id="kma_pas_descriptive_var">var</h3>
+<a id="kma_pas_descriptive_var"></a>
+
+### var
 
 ```python
 def var(data: pd.Series) -> float
@@ -162,7 +178,9 @@ Return the variance of the Series.
 
 
 ---
-<h3 id="kma_pas_descriptive_sd">sd</h3>
+<a id="kma_pas_descriptive_sd"></a>
+
+### sd
 
 ```python
 def sd(data: pd.Series) -> float
@@ -172,7 +190,9 @@ Return the standard deviation of the Series.
 
 
 ---
-<h3 id="kma_pas_descriptive_IQR">IQR</h3>
+<a id="kma_pas_descriptive_IQR"></a>
+
+### IQR
 
 ```python
 def IQR(data: pd.Series) -> float
@@ -182,7 +202,9 @@ Return the interquartile range (IQR) of the Series.
 
 
 ---
-<h3 id="kma_pas_descriptive_MAD">MAD</h3>
+<a id="kma_pas_descriptive_MAD"></a>
+
+### MAD
 
 ```python
 def MAD(data: pd.Series, constant: float = 1.4826) -> float
@@ -203,7 +225,9 @@ Return the median absolute deviation (MAD) of the Series.
 
 
 ---
-<h3 id="kma_pas_descriptive_coef_var">coef_var</h3>
+<a id="kma_pas_descriptive_coef_var"></a>
+
+### coef_var
 
 ```python
 def coef_var(data: pd.Series) -> float
@@ -213,7 +237,9 @@ Return the coefficient of variation (CV) of the Series.
 
 
 ---
-<h3 id="kma_pas_descriptive_summary">summary</h3>
+<a id="kma_pas_descriptive_summary"></a>
+
+### summary
 
 ```python
 def summary(data: pd.Series) -> pd.Series
@@ -223,7 +249,9 @@ Return a summary of statistics for the Series.
 
 
 ---
-<h3 id="kma_pas_descriptive_scale">scale</h3>
+<a id="kma_pas_descriptive_scale"></a>
+
+### scale
 
 ```python
 def scale(data: pd.Series) -> Tuple[pd.Series, float, float]
@@ -233,7 +261,9 @@ Return a standardized Series (z-scores).
 
 
 ---
-<h3 id="kma_pas_descriptive_skew">skew</h3>
+<a id="kma_pas_descriptive_skew"></a>
+
+### skew
 
 ```python
 def skew(data: pd.Series, method: int = 3) -> float
@@ -251,7 +281,9 @@ Return the skewness of the Series (DescTools::Skew formula).
 
 
 ---
-<h3 id="kma_pas_descriptive_kurt">kurt</h3>
+<a id="kma_pas_descriptive_kurt"></a>
+
+### kurt
 
 ```python
 def kurt(data: pd.Series, method: int = 3) -> float
@@ -269,7 +301,9 @@ Return the excess kurtosis of the Series (DescTools::Kurt formula).
 
 
 ---
-<h3 id="kma_pas_descriptive_modus">modus</h3>
+<a id="kma_pas_descriptive_modus"></a>
+
+### modus
 
 ```python
 def modus(data: pd.Series) -> str | pd.Series
@@ -288,7 +322,9 @@ Return the mode(s) of the Series.
 
 
 ---
-<h3 id="kma_pas_descriptive_HuberM">HuberM</h3>
+<a id="kma_pas_descriptive_HuberM"></a>
+
+### HuberM
 
 ```python
 def HuberM(data: pd.Series,
@@ -309,7 +345,9 @@ Matches R's DescTools::HuberM or MASS::huber.
 
 
 ---
-<h3 id="kma_pas_descriptive_sum_location">sum_location</h3>
+<a id="kma_pas_descriptive_sum_location"></a>
+
+### sum_location
 
 ```python
 def sum_location(data: pd.Series) -> pd.Series
@@ -319,7 +357,9 @@ Summary for location statistic
 
 
 ---
-<h3 id="kma_pas_descriptive_sum_variability">sum_variability</h3>
+<a id="kma_pas_descriptive_sum_variability"></a>
+
+### sum_variability
 
 ```python
 def sum_variability(data: pd.Series) -> pd.Series
@@ -329,7 +369,9 @@ Summary for variability statistic
 
 
 ---
-<h3 id="kma_pas_descriptive_sum_shape">sum_shape</h3>
+<a id="kma_pas_descriptive_sum_shape"></a>
+
+### sum_shape
 
 ```python
 def sum_shape(data: pd.Series) -> pd.Series
@@ -339,7 +381,9 @@ Summary for shape statistic
 
 
 ---
-<h3 id="kma_pas_descriptive_cov">cov</h3>
+<a id="kma_pas_descriptive_cov"></a>
+
+### cov
 
 ```python
 def cov(x: pd.Series, y: pd.Series, use: str = "everything") -> float
@@ -380,7 +424,9 @@ cov(x, y, use="complete.obs")  # Removes NA pairs
 
 
 ---
-<h3 id="kma_pas_descriptive_cor">cor</h3>
+<a id="kma_pas_descriptive_cor"></a>
+
+### cor
 
 ```python
 def cor(x: pd.Series,
@@ -434,7 +480,9 @@ cor(x, y, use="complete.obs")
 
 
 ---
-<h3 id="kma_pas_descriptive_trimmed_mean">trimmed_mean</h3>
+<a id="kma_pas_descriptive_trimmed_mean"></a>
+
+### trimmed_mean
 
 ```python
 def trimmed_mean(data: pd.Series, trim: float = 0.0) -> float
@@ -463,7 +511,9 @@ trimmed_mean(s, trim=0.1)  # Removes lowest and highest 10%
 
 
 ---
-<h3 id="kma_pas_descriptive_bowley">bowley</h3>
+<a id="kma_pas_descriptive_bowley"></a>
+
+### bowley
 
 ```python
 def bowley(data: pd.Series, alpha: float = 0.25) -> float
@@ -503,7 +553,9 @@ bowley(s, alpha=0.125)  # Use octiles instead of quartiles
 
 
 ---
-<h3 id="kma_pas_descriptive_moors">moors</h3>
+<a id="kma_pas_descriptive_moors"></a>
+
+### moors
 
 ```python
 def moors(data: pd.Series) -> float
@@ -544,7 +596,9 @@ moors(s)
 
 
 ---
-<h3 id="kma_pas_descriptive_outliers">outliers</h3>
+<a id="kma_pas_descriptive_outliers"></a>
+
+### outliers
 
 ```python
 def outliers(
@@ -605,7 +659,9 @@ x = outliers(data, "VAL", threshold=(10, 60))
 
 
 ---
-<h3 id="kma_pas_descriptive_descdist">descdist</h3>
+<a id="kma_pas_descriptive_descdist"></a>
+
+### descdist
 
 ```python
 def descdist(data: pd.Series,

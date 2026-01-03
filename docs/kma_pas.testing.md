@@ -13,7 +13,9 @@
 
 
 ---
-<h3 id="kma_pas_testing">kma_pas.testing</h3>
+<a id="kma_pas_testing"></a>
+
+### kma_pas.testing
 
 Statistical hypothesis testing functions (like R's test functions).
 
@@ -30,7 +32,9 @@ Functions for testing statistical hypotheses:
 
 
 ---
-<h3 id="kma_pas_testing_shapiro_test">shapiro_test</h3>
+<a id="kma_pas_testing_shapiro_test"></a>
+
+### shapiro_test
 
 ```python
 def shapiro_test(data: pd.Series) -> Tuple[float, float]
@@ -79,7 +83,9 @@ print("Data could be normally distributed")
 
 
 ---
-<h3 id="kma_pas_testing_t_test">t_test</h3>
+<a id="kma_pas_testing_t_test"></a>
+
+### t_test
 
 ```python
 def t_test(x: pd.Series,
@@ -148,7 +154,9 @@ result = t_test(before, after, paired=True)
 
 
 ---
-<h3 id="kma_pas_testing_var_test">var_test</h3>
+<a id="kma_pas_testing_var_test"></a>
+
+### var_test
 
 ```python
 def var_test(x: pd.Series,
@@ -201,7 +209,9 @@ print("Equal variances (use var.equal=TRUE)")
 
 
 ---
-<h3 id="kma_pas_testing_ks_test">ks_test</h3>
+<a id="kma_pas_testing_ks_test"></a>
+
+### ks_test
 
 ```python
 def ks_test(x: pd.Series,
@@ -250,7 +260,9 @@ stat, p = ks_test(sample1, sample2)
 
 
 ---
-<h3 id="kma_pas_testing_lillie_test">lillie_test</h3>
+<a id="kma_pas_testing_lillie_test"></a>
+
+### lillie_test
 
 ```python
 def lillie_test(data: pd.Series) -> Tuple[float, float]
@@ -298,7 +310,9 @@ print("Data is normally distributed")
 
 
 ---
-<h3 id="kma_pas_testing_anderson_test">anderson_test</h3>
+<a id="kma_pas_testing_anderson_test"></a>
+
+### anderson_test
 
 ```python
 def anderson_test(data: pd.Series,
@@ -363,7 +377,9 @@ print("Data is normally distributed (at 5% level)")
 
 
 ---
-<h3 id="kma_pas_testing_chi2_test">chi2_test</h3>
+<a id="kma_pas_testing_chi2_test"></a>
+
+### chi2_test
 
 ```python
 def chi2_test(table: pd.DataFrame) -> dict
@@ -398,7 +414,9 @@ result = chi2_test(t)
 
 
 ---
-<h3 id="kma_pas_testing_cramers_v">cramers_v</h3>
+<a id="kma_pas_testing_cramers_v"></a>
+
+### cramers_v
 
 ```python
 def cramers_v(table: pd.DataFrame) -> float
@@ -435,7 +453,9 @@ print(f"Cramér's V = {v:.4f}")
 
 
 ---
-<h3 id="kma_pas_testing_wilcox_test">wilcox_test</h3>
+<a id="kma_pas_testing_wilcox_test"></a>
+
+### wilcox_test
 
 ```python
 def wilcox_test(x: pd.Series,

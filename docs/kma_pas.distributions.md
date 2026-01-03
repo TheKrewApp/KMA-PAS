@@ -49,11 +49,15 @@
 
 
 ---
-<h3 id="kma_pas_distributions">kma_pas.distributions</h3>
+<a id="kma_pas_distributions"></a>
+
+### kma_pas.distributions
 
 
 ---
-<h3 id="kma_pas_distributions_DensityFunction">DensityFunction</h3>
+<a id="kma_pas_distributions_DensityFunction"></a>
+
+### DensityFunction
 
 ```python
 class DensityFunction(Protocol)
@@ -65,7 +69,9 @@ All d* functions take x value(s) and distribution-specific parameters.
 
 
 ---
-<h3 id="kma_pas_distributions_CumulativeFunction">CumulativeFunction</h3>
+<a id="kma_pas_distributions_CumulativeFunction"></a>
+
+### CumulativeFunction
 
 ```python
 class CumulativeFunction(Protocol)
@@ -78,7 +84,9 @@ and lower_tail parameter.
 
 
 ---
-<h3 id="kma_pas_distributions_QuantileFunction">QuantileFunction</h3>
+<a id="kma_pas_distributions_QuantileFunction"></a>
+
+### QuantileFunction
 
 ```python
 class QuantileFunction(Protocol)
@@ -91,7 +99,9 @@ and lower_tail parameter.
 
 
 ---
-<h3 id="kma_pas_distributions_RandomFunction">RandomFunction</h3>
+<a id="kma_pas_distributions_RandomFunction"></a>
+
+### RandomFunction
 
 ```python
 class RandomFunction(Protocol)
@@ -103,7 +113,9 @@ All r* functions take n (number of samples) and distribution-specific parameters
 
 
 ---
-<h3 id="kma_pas_distributions_dnorm">dnorm</h3>
+<a id="kma_pas_distributions_dnorm"></a>
+
+### dnorm
 
 ```python
 def dnorm(x: Union[float, np.ndarray, pd.Series],
@@ -156,7 +168,9 @@ plot_line(ax, y, x=x)
 
 
 ---
-<h3 id="kma_pas_distributions_pnorm">pnorm</h3>
+<a id="kma_pas_distributions_pnorm"></a>
+
+### pnorm
 
 ```python
 def pnorm(q: Union[float, np.ndarray, pd.Series],
@@ -202,7 +216,9 @@ pnorm(1.96, lower_tail=False)  # P(X > 1.96) = 0.025
 
 
 ---
-<h3 id="kma_pas_distributions_qnorm">qnorm</h3>
+<a id="kma_pas_distributions_qnorm"></a>
+
+### qnorm
 
 ```python
 def qnorm(p: Union[float, np.ndarray, pd.Series],
@@ -250,7 +266,9 @@ qnorm([0.025, 0.5, 0.975])
 
 
 ---
-<h3 id="kma_pas_distributions_rnorm">rnorm</h3>
+<a id="kma_pas_distributions_rnorm"></a>
+
+### rnorm
 
 ```python
 def rnorm(n: int, mean: float = 0, sd: float = 1) -> np.ndarray
@@ -289,7 +307,9 @@ rnorm(100, mean=5, sd=2)
 
 
 ---
-<h3 id="kma_pas_distributions_dunif">dunif</h3>
+<a id="kma_pas_distributions_dunif"></a>
+
+### dunif
 
 ```python
 def dunif(x: Union[float, np.ndarray, pd.Series],
@@ -312,7 +332,9 @@ Calculate uniform distribution density (like R's dunif()).
 
 
 ---
-<h3 id="kma_pas_distributions_punif">punif</h3>
+<a id="kma_pas_distributions_punif"></a>
+
+### punif
 
 ```python
 def punif(q: Union[float, np.ndarray, pd.Series],
@@ -337,7 +359,9 @@ Calculate uniform distribution cumulative probability (like R's punif()).
 
 
 ---
-<h3 id="kma_pas_distributions_runif">runif</h3>
+<a id="kma_pas_distributions_runif"></a>
+
+### runif
 
 ```python
 def runif(n: int, min: float = 0, max: float = 1) -> np.ndarray
@@ -358,7 +382,9 @@ Generate random uniform variates (like R's runif()).
 
 
 ---
-<h3 id="kma_pas_distributions_dbinom">dbinom</h3>
+<a id="kma_pas_distributions_dbinom"></a>
+
+### dbinom
 
 ```python
 def dbinom(x: Union[int, np.ndarray, pd.Series], size: int,
@@ -396,7 +422,9 @@ dbinom(np.arange(0, 6), 10, 0.5)
 
 
 ---
-<h3 id="kma_pas_distributions_pbinom">pbinom</h3>
+<a id="kma_pas_distributions_pbinom"></a>
+
+### pbinom
 
 ```python
 def pbinom(q: Union[int, np.ndarray, pd.Series],
@@ -437,7 +465,9 @@ pbinom(3, 10, 0.5, lower_tail=False)
 
 
 ---
-<h3 id="kma_pas_distributions_qbinom">qbinom</h3>
+<a id="kma_pas_distributions_qbinom"></a>
+
+### qbinom
 
 ```python
 def qbinom(p: Union[float, np.ndarray, pd.Series],
@@ -470,7 +500,9 @@ qbinom(0.5, 10, 0.5)
 
 
 ---
-<h3 id="kma_pas_distributions_rbinom">rbinom</h3>
+<a id="kma_pas_distributions_rbinom"></a>
+
+### rbinom
 
 ```python
 def rbinom(n: int, size: int, prob: float) -> np.ndarray
@@ -499,7 +531,9 @@ rbinom(100, 10, 0.5)
 
 
 ---
-<h3 id="kma_pas_distributions_dpois">dpois</h3>
+<a id="kma_pas_distributions_dpois"></a>
+
+### dpois
 
 ```python
 def dpois(x: Union[int, np.ndarray, pd.Series],
@@ -536,7 +570,9 @@ dpois(np.arange(0, 16), 5)
 
 
 ---
-<h3 id="kma_pas_distributions_ppois">ppois</h3>
+<a id="kma_pas_distributions_ppois"></a>
+
+### ppois
 
 ```python
 def ppois(q: Union[int, np.ndarray, pd.Series],
@@ -575,7 +611,9 @@ ppois(np.arange(0, 16), 5)
 
 
 ---
-<h3 id="kma_pas_distributions_qpois">qpois</h3>
+<a id="kma_pas_distributions_qpois"></a>
+
+### qpois
 
 ```python
 def qpois(p: Union[float, np.ndarray, pd.Series],
@@ -598,7 +636,9 @@ Calculate Poisson distribution quantiles (like R's qpois()).
 
 
 ---
-<h3 id="kma_pas_distributions_rpois">rpois</h3>
+<a id="kma_pas_distributions_rpois"></a>
+
+### rpois
 
 ```python
 def rpois(n: int, lambda_: float) -> np.ndarray
@@ -626,7 +666,9 @@ rpois(100, 5)
 
 
 ---
-<h3 id="kma_pas_distributions_dgeom">dgeom</h3>
+<a id="kma_pas_distributions_dgeom"></a>
+
+### dgeom
 
 ```python
 def dgeom(x: Union[int, np.ndarray, pd.Series],
@@ -665,7 +707,9 @@ dgeom(np.arange(0, 21), 1/6)
 
 
 ---
-<h3 id="kma_pas_distributions_pgeom">pgeom</h3>
+<a id="kma_pas_distributions_pgeom"></a>
+
+### pgeom
 
 ```python
 def pgeom(q: Union[int, np.ndarray, pd.Series],
@@ -704,7 +748,9 @@ pgeom(np.arange(0, 21), 1/6)
 
 
 ---
-<h3 id="kma_pas_distributions_qgeom">qgeom</h3>
+<a id="kma_pas_distributions_qgeom"></a>
+
+### qgeom
 
 ```python
 def qgeom(p: Union[float, np.ndarray, pd.Series],
@@ -727,7 +773,9 @@ Calculate geometric distribution quantiles (like R's qgeom()).
 
 
 ---
-<h3 id="kma_pas_distributions_rgeom">rgeom</h3>
+<a id="kma_pas_distributions_rgeom"></a>
+
+### rgeom
 
 ```python
 def rgeom(n: int, prob: float) -> np.ndarray
@@ -755,7 +803,9 @@ rgeom(100, 1/6)
 
 
 ---
-<h3 id="kma_pas_distributions_dhyper">dhyper</h3>
+<a id="kma_pas_distributions_dhyper"></a>
+
+### dhyper
 
 ```python
 def dhyper(x: Union[int, np.ndarray, pd.Series], m: int, n: int,
@@ -792,7 +842,9 @@ dhyper(np.arange(0, 12), 10, 15, 18)
 
 
 ---
-<h3 id="kma_pas_distributions_phyper">phyper</h3>
+<a id="kma_pas_distributions_phyper"></a>
+
+### phyper
 
 ```python
 def phyper(q: Union[int, np.ndarray, pd.Series],
@@ -831,7 +883,9 @@ phyper(i, 10, 15, 18)
 
 
 ---
-<h3 id="kma_pas_distributions_qhyper">qhyper</h3>
+<a id="kma_pas_distributions_qhyper"></a>
+
+### qhyper
 
 ```python
 def qhyper(p: Union[float, np.ndarray, pd.Series],
@@ -858,7 +912,9 @@ Calculate hypergeometric distribution quantiles (like R's qhyper()).
 
 
 ---
-<h3 id="kma_pas_distributions_rhyper">rhyper</h3>
+<a id="kma_pas_distributions_rhyper"></a>
+
+### rhyper
 
 ```python
 def rhyper(nn: int, m: int, n: int, k: int) -> np.ndarray
@@ -888,7 +944,9 @@ rhyper(100, 10, 15, 18)
 
 
 ---
-<h3 id="kma_pas_distributions_dlnorm">dlnorm</h3>
+<a id="kma_pas_distributions_dlnorm"></a>
+
+### dlnorm
 
 ```python
 def dlnorm(x: Union[float, np.ndarray, pd.Series],
@@ -932,7 +990,9 @@ dlnorm(1, mean=0, sd=1)
 
 
 ---
-<h3 id="kma_pas_distributions_plnorm">plnorm</h3>
+<a id="kma_pas_distributions_plnorm"></a>
+
+### plnorm
 
 ```python
 def plnorm(q: Union[float, np.ndarray, pd.Series],
@@ -970,7 +1030,9 @@ plnorm(1, mean=0, sd=1)  # Should be 0.5 (median)
 
 
 ---
-<h3 id="kma_pas_distributions_qlnorm">qlnorm</h3>
+<a id="kma_pas_distributions_qlnorm"></a>
+
+### qlnorm
 
 ```python
 def qlnorm(p: Union[float, np.ndarray, pd.Series],
@@ -1011,7 +1073,9 @@ qlnorm(0.25, mean=0, sd=1)
 
 
 ---
-<h3 id="kma_pas_distributions_dexp">dexp</h3>
+<a id="kma_pas_distributions_dexp"></a>
+
+### dexp
 
 ```python
 def dexp(x: Union[float, np.ndarray, pd.Series],
@@ -1052,7 +1116,9 @@ dexp(1, rate=2)
 
 
 ---
-<h3 id="kma_pas_distributions_pexp">pexp</h3>
+<a id="kma_pas_distributions_pexp"></a>
+
+### pexp
 
 ```python
 def pexp(q: Union[float, np.ndarray, pd.Series],
@@ -1096,7 +1162,9 @@ pexp(2, rate=0.5, lower_tail=False)
 
 
 ---
-<h3 id="kma_pas_distributions_qexp">qexp</h3>
+<a id="kma_pas_distributions_qexp"></a>
+
+### qexp
 
 ```python
 def qexp(p: Union[float, np.ndarray, pd.Series],
@@ -1135,7 +1203,9 @@ qexp(0.9, rate=0.5)
 
 
 ---
-<h3 id="kma_pas_distributions_dlogis">dlogis</h3>
+<a id="kma_pas_distributions_dlogis"></a>
+
+### dlogis
 
 ```python
 def dlogis(x: Union[float, np.ndarray, pd.Series],
@@ -1176,7 +1246,9 @@ plot_line(ax, y, x=x)
 
 
 ---
-<h3 id="kma_pas_distributions_plogis">plogis</h3>
+<a id="kma_pas_distributions_plogis"></a>
+
+### plogis
 
 ```python
 def plogis(q: Union[float, np.ndarray, pd.Series],
@@ -1214,7 +1286,9 @@ plogis(0)  # Returns 0.5
 
 
 ---
-<h3 id="kma_pas_distributions_qlogis">qlogis</h3>
+<a id="kma_pas_distributions_qlogis"></a>
+
+### qlogis
 
 ```python
 def qlogis(p: Union[float, np.ndarray, pd.Series],
@@ -1252,7 +1326,9 @@ qlogis(0.5)  # Returns 0.0
 
 
 ---
-<h3 id="kma_pas_distributions_dbeta">dbeta</h3>
+<a id="kma_pas_distributions_dbeta"></a>
+
+### dbeta
 
 ```python
 def dbeta(x: Union[float, np.ndarray, pd.Series], shape1: float,
@@ -1295,7 +1371,9 @@ plot_line(ax, y, x=x)
 
 
 ---
-<h3 id="kma_pas_distributions_pbeta">pbeta</h3>
+<a id="kma_pas_distributions_pbeta"></a>
+
+### pbeta
 
 ```python
 def pbeta(q: Union[float, np.ndarray, pd.Series],
@@ -1333,7 +1411,9 @@ pbeta(0.5, shape1=2, shape2=5)
 
 
 ---
-<h3 id="kma_pas_distributions_qbeta">qbeta</h3>
+<a id="kma_pas_distributions_qbeta"></a>
+
+### qbeta
 
 ```python
 def qbeta(p: Union[float, np.ndarray, pd.Series],
@@ -1371,7 +1451,9 @@ qbeta(0.5, shape1=2, shape2=5)
 
 
 ---
-<h3 id="kma_pas_distributions_dgamma">dgamma</h3>
+<a id="kma_pas_distributions_dgamma"></a>
+
+### dgamma
 
 ```python
 def dgamma(x: Union[float, np.ndarray, pd.Series],
@@ -1421,7 +1503,9 @@ y = dgamma(x, shape=3, scale=1/1.5)
 
 
 ---
-<h3 id="kma_pas_distributions_pgamma">pgamma</h3>
+<a id="kma_pas_distributions_pgamma"></a>
+
+### pgamma
 
 ```python
 def pgamma(q: Union[float, np.ndarray, pd.Series],
@@ -1461,7 +1545,9 @@ pgamma(2, shape=3, rate=1.5)
 
 
 ---
-<h3 id="kma_pas_distributions_qgamma">qgamma</h3>
+<a id="kma_pas_distributions_qgamma"></a>
+
+### qgamma
 
 ```python
 def qgamma(p: Union[float, np.ndarray, pd.Series],
@@ -1501,7 +1587,9 @@ qgamma(0.5, shape=3, rate=1.5)
 
 
 ---
-<h3 id="kma_pas_distributions_rgamma">rgamma</h3>
+<a id="kma_pas_distributions_rgamma"></a>
+
+### rgamma
 
 ```python
 def rgamma(n: int,
@@ -1536,7 +1624,9 @@ rgamma(100, shape=2, rate=0.5)
 
 
 ---
-<h3 id="kma_pas_distributions_rbeta">rbeta</h3>
+<a id="kma_pas_distributions_rbeta"></a>
+
+### rbeta
 
 ```python
 def rbeta(n: int, shape1: float, shape2: float) -> np.ndarray
@@ -1567,7 +1657,9 @@ rbeta(100, shape1=2, shape2=5)
 
 
 ---
-<h3 id="kma_pas_distributions_rexp">rexp</h3>
+<a id="kma_pas_distributions_rexp"></a>
+
+### rexp
 
 ```python
 def rexp(n: int, rate: float = 1) -> np.ndarray
