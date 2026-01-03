@@ -15,11 +15,11 @@
 
 <a id="kma_pas.math"></a>
 
-# kma\_pas.math
+# kma_pas.math
 
 <a id="kma_pas.math.log"></a>
 
-#### log
+#### kma_pas.math.log
 
 ```python
 def log(data: pd.Series | list | np.ndarray,
@@ -62,7 +62,7 @@ Apply logarithm transformation to data.
 
 <a id="kma_pas.math.log10"></a>
 
-#### log10
+#### kma_pas.math.log10
 
 ```python
 def log10(data: pd.Series | list | np.ndarray) -> pd.Series
@@ -89,7 +89,7 @@ Apply base-10 logarithm transformation to data.
 
 <a id="kma_pas.math.log2"></a>
 
-#### log2
+#### kma_pas.math.log2
 
 ```python
 def log2(data: pd.Series | list | np.ndarray) -> pd.Series
@@ -116,7 +116,7 @@ Apply base-2 logarithm transformation to data.
 
 <a id="kma_pas.math.sqrt"></a>
 
-#### sqrt
+#### kma_pas.math.sqrt
 
 ```python
 def sqrt(data: pd.Series | list | np.ndarray) -> pd.Series
@@ -148,7 +148,7 @@ Apply square root transformation to data.
 
 <a id="kma_pas.math.pow"></a>
 
-#### pow
+#### kma_pas.math.pow
 
 ```python
 def pow(data: pd.Series | list | np.ndarray, exponent: float) -> pd.Series
@@ -178,7 +178,7 @@ Raise data to a power (exponentiation).
 
 <a id="kma_pas.math.exp"></a>
 
-#### exp
+#### kma_pas.math.exp
 
 ```python
 def exp(data: pd.Series | list | np.ndarray) -> pd.Series
@@ -205,7 +205,7 @@ Apply exponential function (e^x) to data.
 
 <a id="kma_pas.math.abs"></a>
 
-#### abs
+#### kma_pas.math.abs
 
 ```python
 def abs(data: pd.Series | list | np.ndarray) -> pd.Series
@@ -232,7 +232,7 @@ Apply absolute value transformation to data.
 
 <a id="kma_pas.math.round"></a>
 
-#### round
+#### kma_pas.math.round
 
 ```python
 def round(data: pd.Series | list | np.ndarray, decimals: int = 0) -> pd.Series
@@ -261,7 +261,7 @@ Round data to specified number of decimal places.
 
 <a id="kma_pas.math.floor"></a>
 
-#### floor
+#### kma_pas.math.floor
 
 ```python
 def floor(data: pd.Series | list | np.ndarray) -> pd.Series
@@ -288,7 +288,7 @@ Round down to nearest integer (floor function).
 
 <a id="kma_pas.math.ceil"></a>
 
-#### ceil
+#### kma_pas.math.ceil
 
 ```python
 def ceil(data: pd.Series | list | np.ndarray) -> pd.Series
@@ -315,7 +315,7 @@ Round up to nearest integer (ceiling function).
 
 <a id="kma_pas.math.reciprocal"></a>
 
-#### reciprocal
+#### kma_pas.math.reciprocal
 
 ```python
 def reciprocal(data: pd.Series | list | np.ndarray) -> pd.Series

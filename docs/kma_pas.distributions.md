@@ -49,11 +49,11 @@
 
 <a id="kma_pas.distributions"></a>
 
-# kma\_pas.distributions
+# kma_pas.distributions
 
 <a id="kma_pas.distributions.DensityFunction"></a>
 
-## DensityFunction
+## kma_pas.distributions.DensityFunction
 
 ```python
 class DensityFunction(Protocol)
@@ -65,7 +65,7 @@ All d* functions take x value(s) and distribution-specific parameters.
 
 <a id="kma_pas.distributions.CumulativeFunction"></a>
 
-## CumulativeFunction
+## kma_pas.distributions.CumulativeFunction
 
 ```python
 class CumulativeFunction(Protocol)
@@ -78,7 +78,7 @@ and lower_tail parameter.
 
 <a id="kma_pas.distributions.QuantileFunction"></a>
 
-## QuantileFunction
+## kma_pas.distributions.QuantileFunction
 
 ```python
 class QuantileFunction(Protocol)
@@ -91,7 +91,7 @@ and lower_tail parameter.
 
 <a id="kma_pas.distributions.RandomFunction"></a>
 
-## RandomFunction
+## kma_pas.distributions.RandomFunction
 
 ```python
 class RandomFunction(Protocol)
@@ -103,7 +103,7 @@ All r* functions take n (number of samples) and distribution-specific parameters
 
 <a id="kma_pas.distributions.dnorm"></a>
 
-#### dnorm
+#### kma_pas.distributions.dnorm
 
 ```python
 def dnorm(x: Union[float, np.ndarray, pd.Series],
@@ -156,7 +156,7 @@ Returns the probability density function (PDF) value at x for a normal distribut
 
 <a id="kma_pas.distributions.pnorm"></a>
 
-#### pnorm
+#### kma_pas.distributions.pnorm
 
 ```python
 def pnorm(q: Union[float, np.ndarray, pd.Series],
@@ -202,7 +202,7 @@ Returns P(X <= q) for a normal distribution.
 
 <a id="kma_pas.distributions.qnorm"></a>
 
-#### qnorm
+#### kma_pas.distributions.qnorm
 
 ```python
 def qnorm(p: Union[float, np.ndarray, pd.Series],
@@ -250,7 +250,7 @@ Returns the value x such that P(X <= x) = p for a normal distribution.
 
 <a id="kma_pas.distributions.rnorm"></a>
 
-#### rnorm
+#### kma_pas.distributions.rnorm
 
 ```python
 def rnorm(n: int, mean: float = 0, sd: float = 1) -> np.ndarray
@@ -289,7 +289,7 @@ Generate random normal variates (like R's rnorm()).
 
 <a id="kma_pas.distributions.dunif"></a>
 
-#### dunif
+#### kma_pas.distributions.dunif
 
 ```python
 def dunif(x: Union[float, np.ndarray, pd.Series],
@@ -312,7 +312,7 @@ Calculate uniform distribution density (like R's dunif()).
 
 <a id="kma_pas.distributions.punif"></a>
 
-#### punif
+#### kma_pas.distributions.punif
 
 ```python
 def punif(q: Union[float, np.ndarray, pd.Series],
@@ -337,7 +337,7 @@ Calculate uniform distribution cumulative probability (like R's punif()).
 
 <a id="kma_pas.distributions.runif"></a>
 
-#### runif
+#### kma_pas.distributions.runif
 
 ```python
 def runif(n: int, min: float = 0, max: float = 1) -> np.ndarray
@@ -358,7 +358,7 @@ Generate random uniform variates (like R's runif()).
 
 <a id="kma_pas.distributions.dbinom"></a>
 
-#### dbinom
+#### kma_pas.distributions.dbinom
 
 ```python
 def dbinom(x: Union[int, np.ndarray, pd.Series], size: int,
@@ -396,7 +396,7 @@ Calculate binomial distribution probability mass function (like R's dbinom()).
 
 <a id="kma_pas.distributions.pbinom"></a>
 
-#### pbinom
+#### kma_pas.distributions.pbinom
 
 ```python
 def pbinom(q: Union[int, np.ndarray, pd.Series],
@@ -437,7 +437,7 @@ Calculate binomial distribution cumulative probability (like R's pbinom()).
 
 <a id="kma_pas.distributions.qbinom"></a>
 
-#### qbinom
+#### kma_pas.distributions.qbinom
 
 ```python
 def qbinom(p: Union[float, np.ndarray, pd.Series],
@@ -470,7 +470,7 @@ Calculate binomial distribution quantiles (like R's qbinom()).
 
 <a id="kma_pas.distributions.rbinom"></a>
 
-#### rbinom
+#### kma_pas.distributions.rbinom
 
 ```python
 def rbinom(n: int, size: int, prob: float) -> np.ndarray
@@ -499,7 +499,7 @@ Generate random binomial variates (like R's rbinom()).
 
 <a id="kma_pas.distributions.dpois"></a>
 
-#### dpois
+#### kma_pas.distributions.dpois
 
 ```python
 def dpois(x: Union[int, np.ndarray, pd.Series],
@@ -536,7 +536,7 @@ Calculate Poisson distribution probability mass function (like R's dpois()).
 
 <a id="kma_pas.distributions.ppois"></a>
 
-#### ppois
+#### kma_pas.distributions.ppois
 
 ```python
 def ppois(q: Union[int, np.ndarray, pd.Series],
@@ -575,7 +575,7 @@ Calculate Poisson distribution cumulative probability (like R's ppois()).
 
 <a id="kma_pas.distributions.qpois"></a>
 
-#### qpois
+#### kma_pas.distributions.qpois
 
 ```python
 def qpois(p: Union[float, np.ndarray, pd.Series],
@@ -598,7 +598,7 @@ Calculate Poisson distribution quantiles (like R's qpois()).
 
 <a id="kma_pas.distributions.rpois"></a>
 
-#### rpois
+#### kma_pas.distributions.rpois
 
 ```python
 def rpois(n: int, lambda_: float) -> np.ndarray
@@ -626,7 +626,7 @@ Generate random Poisson variates (like R's rpois()).
 
 <a id="kma_pas.distributions.dgeom"></a>
 
-#### dgeom
+#### kma_pas.distributions.dgeom
 
 ```python
 def dgeom(x: Union[int, np.ndarray, pd.Series],
@@ -665,7 +665,7 @@ Number of failures before first success.
 
 <a id="kma_pas.distributions.pgeom"></a>
 
-#### pgeom
+#### kma_pas.distributions.pgeom
 
 ```python
 def pgeom(q: Union[int, np.ndarray, pd.Series],
@@ -704,7 +704,7 @@ Calculate geometric distribution cumulative probability (like R's pgeom()).
 
 <a id="kma_pas.distributions.qgeom"></a>
 
-#### qgeom
+#### kma_pas.distributions.qgeom
 
 ```python
 def qgeom(p: Union[float, np.ndarray, pd.Series],
@@ -727,7 +727,7 @@ Calculate geometric distribution quantiles (like R's qgeom()).
 
 <a id="kma_pas.distributions.rgeom"></a>
 
-#### rgeom
+#### kma_pas.distributions.rgeom
 
 ```python
 def rgeom(n: int, prob: float) -> np.ndarray
@@ -755,7 +755,7 @@ Generate random geometric variates (like R's rgeom()).
 
 <a id="kma_pas.distributions.dhyper"></a>
 
-#### dhyper
+#### kma_pas.distributions.dhyper
 
 ```python
 def dhyper(x: Union[int, np.ndarray, pd.Series], m: int, n: int,
@@ -792,7 +792,7 @@ Sampling without replacement from finite population.
 
 <a id="kma_pas.distributions.phyper"></a>
 
-#### phyper
+#### kma_pas.distributions.phyper
 
 ```python
 def phyper(q: Union[int, np.ndarray, pd.Series],
@@ -831,7 +831,7 @@ Calculate hypergeometric distribution cumulative probability (like R's phyper())
 
 <a id="kma_pas.distributions.qhyper"></a>
 
-#### qhyper
+#### kma_pas.distributions.qhyper
 
 ```python
 def qhyper(p: Union[float, np.ndarray, pd.Series],
@@ -858,7 +858,7 @@ Calculate hypergeometric distribution quantiles (like R's qhyper()).
 
 <a id="kma_pas.distributions.rhyper"></a>
 
-#### rhyper
+#### kma_pas.distributions.rhyper
 
 ```python
 def rhyper(nn: int, m: int, n: int, k: int) -> np.ndarray
@@ -888,7 +888,7 @@ Generate random hypergeometric variates (like R's rhyper()).
 
 <a id="kma_pas.distributions.dlnorm"></a>
 
-#### dlnorm
+#### kma_pas.distributions.dlnorm
 
 ```python
 def dlnorm(x: Union[float, np.ndarray, pd.Series],
@@ -932,7 +932,7 @@ A variable X has lognormal distribution if ln(X) ~ N(mean, sd^2).
 
 <a id="kma_pas.distributions.plnorm"></a>
 
-#### plnorm
+#### kma_pas.distributions.plnorm
 
 ```python
 def plnorm(q: Union[float, np.ndarray, pd.Series],
@@ -970,7 +970,7 @@ Returns P(X <= q) for a lognormal distribution.
 
 <a id="kma_pas.distributions.qlnorm"></a>
 
-#### qlnorm
+#### kma_pas.distributions.qlnorm
 
 ```python
 def qlnorm(p: Union[float, np.ndarray, pd.Series],
@@ -1011,7 +1011,7 @@ Returns the value x such that P(X <= x) = p for a lognormal distribution.
 
 <a id="kma_pas.distributions.dexp"></a>
 
-#### dexp
+#### kma_pas.distributions.dexp
 
 ```python
 def dexp(x: Union[float, np.ndarray, pd.Series],
@@ -1052,7 +1052,7 @@ Returns the probability density function (PDF) value at x for an exponential dis
 
 <a id="kma_pas.distributions.pexp"></a>
 
-#### pexp
+#### kma_pas.distributions.pexp
 
 ```python
 def pexp(q: Union[float, np.ndarray, pd.Series],
@@ -1096,7 +1096,7 @@ Returns P(X <= q) for an exponential distribution.
 
 <a id="kma_pas.distributions.qexp"></a>
 
-#### qexp
+#### kma_pas.distributions.qexp
 
 ```python
 def qexp(p: Union[float, np.ndarray, pd.Series],
@@ -1135,7 +1135,7 @@ Returns the value x such that P(X <= x) = p for an exponential distribution.
 
 <a id="kma_pas.distributions.dlogis"></a>
 
-#### dlogis
+#### kma_pas.distributions.dlogis
 
 ```python
 def dlogis(x: Union[float, np.ndarray, pd.Series],
@@ -1176,7 +1176,7 @@ Returns the probability density function (PDF) value at x for a logistic distrib
 
 <a id="kma_pas.distributions.plogis"></a>
 
-#### plogis
+#### kma_pas.distributions.plogis
 
 ```python
 def plogis(q: Union[float, np.ndarray, pd.Series],
@@ -1214,7 +1214,7 @@ Returns P(X <= q) for a logistic distribution.
 
 <a id="kma_pas.distributions.qlogis"></a>
 
-#### qlogis
+#### kma_pas.distributions.qlogis
 
 ```python
 def qlogis(p: Union[float, np.ndarray, pd.Series],
@@ -1252,7 +1252,7 @@ Returns the value x such that P(X <= x) = p for a logistic distribution.
 
 <a id="kma_pas.distributions.dbeta"></a>
 
-#### dbeta
+#### kma_pas.distributions.dbeta
 
 ```python
 def dbeta(x: Union[float, np.ndarray, pd.Series], shape1: float,
@@ -1295,7 +1295,7 @@ Returns the probability density function (PDF) value at x for a beta distributio
 
 <a id="kma_pas.distributions.pbeta"></a>
 
-#### pbeta
+#### kma_pas.distributions.pbeta
 
 ```python
 def pbeta(q: Union[float, np.ndarray, pd.Series],
@@ -1333,7 +1333,7 @@ Returns P(X <= q) for a beta distribution.
 
 <a id="kma_pas.distributions.qbeta"></a>
 
-#### qbeta
+#### kma_pas.distributions.qbeta
 
 ```python
 def qbeta(p: Union[float, np.ndarray, pd.Series],
@@ -1371,7 +1371,7 @@ Returns the value x such that P(X <= x) = p for a beta distribution.
 
 <a id="kma_pas.distributions.dgamma"></a>
 
-#### dgamma
+#### kma_pas.distributions.dgamma
 
 ```python
 def dgamma(x: Union[float, np.ndarray, pd.Series],
@@ -1421,7 +1421,7 @@ Returns the probability density function (PDF) value at x for a gamma distributi
 
 <a id="kma_pas.distributions.pgamma"></a>
 
-#### pgamma
+#### kma_pas.distributions.pgamma
 
 ```python
 def pgamma(q: Union[float, np.ndarray, pd.Series],
@@ -1461,7 +1461,7 @@ Returns P(X <= q) for a gamma distribution.
 
 <a id="kma_pas.distributions.qgamma"></a>
 
-#### qgamma
+#### kma_pas.distributions.qgamma
 
 ```python
 def qgamma(p: Union[float, np.ndarray, pd.Series],
@@ -1501,7 +1501,7 @@ Returns the value x such that P(X <= x) = p for a gamma distribution.
 
 <a id="kma_pas.distributions.rgamma"></a>
 
-#### rgamma
+#### kma_pas.distributions.rgamma
 
 ```python
 def rgamma(n: int,
@@ -1536,7 +1536,7 @@ Generate random gamma variates (like R's rgamma()).
 
 <a id="kma_pas.distributions.rbeta"></a>
 
-#### rbeta
+#### kma_pas.distributions.rbeta
 
 ```python
 def rbeta(n: int, shape1: float, shape2: float) -> np.ndarray
@@ -1567,7 +1567,7 @@ Generate random beta variates (like R's rbeta()).
 
 <a id="kma_pas.distributions.rexp"></a>
 
-#### rexp
+#### kma_pas.distributions.rexp
 
 ```python
 def rexp(n: int, rate: float = 1) -> np.ndarray

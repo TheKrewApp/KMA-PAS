@@ -13,11 +13,11 @@
 
 <a id="kma_pas.table"></a>
 
-# kma\_pas.table
+# kma_pas.table
 
 <a id="kma_pas.table.unique"></a>
 
-#### unique
+#### kma_pas.table.unique
 
 ```python
 def unique(data: pd.Series, dropna: bool = True) -> pd.Series
@@ -27,7 +27,7 @@ Return unique elements from the Series.
 
 <a id="kma_pas.table.table"></a>
 
-#### table
+#### kma_pas.table.table
 
 ```python
 def table(data: pd.Series, *additional:
@@ -73,7 +73,7 @@ Create a frequency table (like R's table()).
 
 <a id="kma_pas.table.prop_table"></a>
 
-#### prop\_table
+#### kma_pas.table.prop_table
 
 ```python
 def prop_table(
@@ -137,7 +137,7 @@ Create a proportion table (like R's prop.table()).
 
 <a id="kma_pas.table.addmargins"></a>
 
-#### addmargins
+#### kma_pas.table.addmargins
 
 ```python
 def addmargins(data: pd.DataFrame, margins_name: str = "Sum") -> pd.DataFrame
@@ -176,7 +176,7 @@ Add row and column totals to a table (like R's addmargins()).
 
 <a id="kma_pas.table.cbind"></a>
 
-#### cbind
+#### kma_pas.table.cbind
 
 ```python
 def cbind(data: List[Tuple[str, pd.Series]]) -> pd.DataFrame
@@ -186,7 +186,7 @@ Combine Series as columns (like R's cbind()).
 
 <a id="kma_pas.table.droplevels"></a>
 
-#### droplevels
+#### kma_pas.table.droplevels
 
 ```python
 def droplevels(data: pd.Series, categories: List[str]) -> pd.Series
@@ -196,7 +196,7 @@ Drop selected levels from a categorical Series. If not selected drop unused leve
 
 <a id="kma_pas.table.crosstab"></a>
 
-#### crosstab
+#### kma_pas.table.crosstab
 
 ```python
 def crosstab(index: Union[pd.Series, list, np.ndarray],
@@ -232,7 +232,7 @@ crosstab(x, y)    -> Contingency table (Rows=x, Cols=y)
 
 <a id="kma_pas.table.pivot"></a>
 
-#### pivot
+#### kma_pas.table.pivot
 
 ```python
 def pivot(data: pd.Series,
@@ -285,7 +285,7 @@ plot_bar(ax, df.columns, df)
 
 <a id="kma_pas.table.tapply"></a>
 
-#### tapply
+#### kma_pas.table.tapply
 
 ```python
 def tapply(data: pd.Series, index: pd.Series, func: Union[Callable, str],

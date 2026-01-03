@@ -14,11 +14,11 @@
 
 <a id="kma_pas.utilities"></a>
 
-# kma\_pas.utilities
+# kma_pas.utilities
 
 <a id="kma_pas.utilities.hist"></a>
 
-#### hist
+#### kma_pas.utilities.hist
 
 ```python
 def hist(data: pd.Series,
@@ -64,7 +64,7 @@ Generate histogram data - mimics R's hist() function.
 
 <a id="kma_pas.utilities.factor"></a>
 
-#### factor
+#### kma_pas.utilities.factor
 
 ```python
 def factor(data: Union[pd.Series, list, np.ndarray],
@@ -116,7 +116,7 @@ Mimics R's factor() function - converts data to categorical.
 
 <a id="kma_pas.utilities.sort"></a>
 
-#### sort
+#### kma_pas.utilities.sort
 
 ```python
 def sort(data: pd.Series, ascending: bool = True) -> pd.Series
@@ -126,7 +126,7 @@ Sort the Series.
 
 <a id="kma_pas.utilities.poly_data"></a>
 
-#### poly\_data
+#### kma_pas.utilities.poly_data
 
 ```python
 def poly_data(labels: pd.Series, values: pd.Series) -> pd.DataFrame
@@ -146,7 +146,7 @@ Generate frequency polygon data.
 
 <a id="kma_pas.utilities.density"></a>
 
-#### density
+#### kma_pas.utilities.density
 
 ```python
 def density(
@@ -212,7 +212,7 @@ estimate of the probability density function.
 
 <a id="kma_pas.utilities.nrow"></a>
 
-#### nrow
+#### kma_pas.utilities.nrow
 
 ```python
 def nrow(data: pd.DataFrame) -> int
@@ -246,7 +246,7 @@ Get number of rows in a DataFrame - mimics R's nrow() function.
 
 <a id="kma_pas.utilities.sample"></a>
 
-#### sample
+#### kma_pas.utilities.sample
 
 ```python
 def sample(
@@ -314,7 +314,7 @@ Samples random rows from a DataFrame/Series or random integers from a range.
 
 <a id="kma_pas.utilities.ifelse"></a>
 
-#### ifelse
+#### kma_pas.utilities.ifelse
 
 ```python
 def ifelse(condition, yes, no)
@@ -376,7 +376,7 @@ Vectorized conditional: returns 'yes' where condition is True, 'no' otherwise.
 
 <a id="kma_pas.utilities.seq"></a>
 
-#### seq
+#### kma_pas.utilities.seq
 
 ```python
 def seq(start, stop, by=1, length_out=None)
@@ -429,7 +429,7 @@ Generate regular sequences (like R's seq()).
 
 <a id="kma_pas.utilities.clt_examp"></a>
 
-#### clt\_examp
+#### kma_pas.utilities.clt_examp
 
 ```python
 def clt_examp(n: int = 1,

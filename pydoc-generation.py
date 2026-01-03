@@ -1,8 +1,33 @@
 import subprocess
+import re
 
 # CONSTANTS
 FILE_NAME_TEMPLATE = "docs/kma_pas."
 FILE_EXTENSION = ".md"
+
+
+def fix_headers(filepath: str):
+    """Replace short headers with full module path headers.
+
+    Changes: <a id="kma_pas.module.func"></a>\n\n#### func
+    To:      <a id="kma_pas.module.func"></a>\n\n#### kma_pas.module.func
+    """
+    with open(filepath, "r") as f:
+        content = f.read()
+
+    # Pattern: <a id="full.path"></a> followed by #### short_name
+    pattern = r'<a id="(kma_pas\.[^"]+)"></a>\n\n(#{1,6}) ([^\n]+)'
+
+    def replacer(match):
+        full_path = match.group(1)
+        hashes = match.group(2)
+        # Replace header with full path
+        return f'<a id="{full_path}"></a>\n\n{hashes} {full_path}'
+
+    new_content = re.sub(pattern, replacer, content)
+
+    with open(filepath, "w") as f:
+        f.write(new_content)
 
 
 modules = {
@@ -45,7 +70,10 @@ renderer:
     result = subprocess.run(["poetry", "run", "pydoc-markdown", config_file])
 
     if result.returncode == 0:
-        print(f"✓ Generated {FILE_NAME_TEMPLATE}{name}{FILE_EXTENSION}")
+        # Post-process to fix headers
+        output_file = f"{FILE_NAME_TEMPLATE}{name}{FILE_EXTENSION}"
+        fix_headers(output_file)
+        print(f"✓ Generated {output_file}")
     else:
         print(f"✗ Failed to generate {FILE_NAME_TEMPLATE}{name}{FILE_EXTENSION}")
 

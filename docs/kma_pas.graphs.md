@@ -19,11 +19,11 @@
 
 <a id="kma_pas.graphs"></a>
 
-# kma\_pas.graphs
+# kma_pas.graphs
 
 <a id="kma_pas.graphs.setup_plots"></a>
 
-#### setup\_plots
+#### kma_pas.graphs.setup_plots
 
 ```python
 def setup_plots(nrows: int = 1,
@@ -78,7 +78,7 @@ Setup the plotting environment and create figure with subplots.
 
 <a id="kma_pas.graphs.show_plots"></a>
 
-#### show\_plots
+#### kma_pas.graphs.show_plots
 
 ```python
 def show_plots()
@@ -104,7 +104,7 @@ Blocks execution until the plot window is closed.
 
 <a id="kma_pas.graphs.plot_bar"></a>
 
-#### plot\_bar
+#### kma_pas.graphs.plot_bar
 
 ```python
 def plot_bar(ax: Axes,
@@ -169,7 +169,7 @@ Create a bar graph with single or grouped/stacked bars.
 
 <a id="kma_pas.graphs.plot_pie"></a>
 
-#### plot\_pie
+#### kma_pas.graphs.plot_pie
 
 ```python
 def plot_pie(ax: Axes,
@@ -217,7 +217,7 @@ Create a pie chart showing proportions of categorical data.
 
 <a id="kma_pas.graphs.plot_hist"></a>
 
-#### plot\_hist
+#### kma_pas.graphs.plot_hist
 
 ```python
 def plot_hist(ax: Axes,
@@ -286,7 +286,7 @@ Create a histogram showing the distribution of continuous data.
 
 <a id="kma_pas.graphs.plot_line"></a>
 
-#### plot\_line
+#### kma_pas.graphs.plot_line
 
 ```python
 def plot_line(ax: Axes,
@@ -348,7 +348,7 @@ Create a line graph connecting data points.
 
 <a id="kma_pas.graphs.plot_scatter"></a>
 
-#### plot\_scatter
+#### kma_pas.graphs.plot_scatter
 
 ```python
 def plot_scatter(ax: Axes,
@@ -405,7 +405,7 @@ Create a scatter plot showing the relationship between two variables.
 
 <a id="kma_pas.graphs.plot_box"></a>
 
-#### plot\_box
+#### kma_pas.graphs.plot_box
 
 ```python
 def plot_box(ax: Axes,
@@ -466,7 +466,7 @@ Create a box plot (box-and-whisker diagram) for visualizing data distribution.
 
 <a id="kma_pas.graphs.plot_distribution"></a>
 
-#### plot\_distribution
+#### kma_pas.graphs.plot_distribution
 
 ```python
 def plot_distribution(ax: Axes,
@@ -516,7 +516,7 @@ Create a distribution plot (density histogram) showing probability density.
 
 <a id="kma_pas.graphs.plot_poly"></a>
 
-#### plot\_poly
+#### kma_pas.graphs.plot_poly
 
 ```python
 def plot_poly(ax: Axes,
@@ -572,7 +572,7 @@ Create a frequency polygon showing frequency distribution with connected lines.
 
 <a id="kma_pas.graphs.plot_qq"></a>
 
-#### plot\_qq
+#### kma_pas.graphs.plot_qq
 
 ```python
 def plot_qq(ax: Axes,
@@ -640,7 +640,7 @@ the points will approximately lie on a straight line.
 
 <a id="kma_pas.graphs.plot_pmf"></a>
 
-#### plot\_pmf
+#### kma_pas.graphs.plot_pmf
 
 ```python
 def plot_pmf(ax: Axes,
@@ -694,7 +694,7 @@ Perfect for visualizing binomial, Poisson, geometric distributions, etc.
 
 <a id="kma_pas.graphs.plot_cdf"></a>
 
-#### plot\_cdf
+#### kma_pas.graphs.plot_cdf
 
 ```python
 def plot_cdf(ax: Axes,
@@ -753,7 +753,7 @@ with optional vertical dotted lines connecting the steps.
 
 <a id="kma_pas.graphs.plot_heatmap"></a>
 
-#### plot\_heatmap
+#### kma_pas.graphs.plot_heatmap
 
 ```python
 def plot_heatmap(ax: Axes,
@@ -828,7 +828,7 @@ Useful for correlation matrices, contingency tables, and frequency tables.
 
 <a id="kma_pas.graphs.plot_cullen_frey"></a>
 
-#### plot\_cullen\_frey
+#### kma_pas.graphs.plot_cullen_frey
 
 ```python
 def plot_cullen_frey(ax: Axes,

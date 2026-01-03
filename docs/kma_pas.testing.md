@@ -13,7 +13,7 @@
 
 <a id="kma_pas.testing"></a>
 
-# kma\_pas.testing
+# kma_pas.testing
 
 Statistical hypothesis testing functions (like R's test functions).
 
@@ -30,7 +30,7 @@ Functions for testing statistical hypotheses:
 
 <a id="kma_pas.testing.shapiro_test"></a>
 
-#### shapiro\_test
+#### kma_pas.testing.shapiro_test
 
 ```python
 def shapiro_test(data: pd.Series) -> Tuple[float, float]
@@ -79,7 +79,7 @@ from a normal distribution.
 
 <a id="kma_pas.testing.t_test"></a>
 
-#### t\_test
+#### kma_pas.testing.t_test
 
 ```python
 def t_test(x: pd.Series,
@@ -148,7 +148,7 @@ Performs one-sample, two-sample, or paired t-test depending on parameters.
 
 <a id="kma_pas.testing.var_test"></a>
 
-#### var\_test
+#### kma_pas.testing.var_test
 
 ```python
 def var_test(x: pd.Series,
@@ -201,7 +201,7 @@ Tests the null hypothesis that the ratio of variances equals 'ratio'.
 
 <a id="kma_pas.testing.ks_test"></a>
 
-#### ks\_test
+#### kma_pas.testing.ks_test
 
 ```python
 def ks_test(x: pd.Series,
@@ -250,7 +250,7 @@ two samples come from the same distribution.
 
 <a id="kma_pas.testing.lillie_test"></a>
 
-#### lillie\_test
+#### kma_pas.testing.lillie_test
 
 ```python
 def lillie_test(data: pd.Series) -> Tuple[float, float]
@@ -298,7 +298,7 @@ making it more appropriate for testing normality.
 
 <a id="kma_pas.testing.anderson_test"></a>
 
-#### anderson\_test
+#### kma_pas.testing.anderson_test
 
 ```python
 def anderson_test(data: pd.Series,
@@ -363,7 +363,7 @@ that gives more weight to the tails of the distribution.
 
 <a id="kma_pas.testing.chi2_test"></a>
 
-#### chi2\_test
+#### kma_pas.testing.chi2_test
 
 ```python
 def chi2_test(table: pd.DataFrame) -> dict
@@ -398,7 +398,7 @@ Tests whether two categorical variables are independent.
 
 <a id="kma_pas.testing.cramers_v"></a>
 
-#### cramers\_v
+#### kma_pas.testing.cramers_v
 
 ```python
 def cramers_v(table: pd.DataFrame) -> float
@@ -435,7 +435,7 @@ of association between two categorical variables.
 
 <a id="kma_pas.testing.wilcox_test"></a>
 
-#### wilcox\_test
+#### kma_pas.testing.wilcox_test
 
 ```python
 def wilcox_test(x: pd.Series,
