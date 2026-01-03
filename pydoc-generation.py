@@ -32,7 +32,7 @@ def fix_headers(filepath: str):
         clean_title = title.replace("\\", "")
 
         # Vrátíme HTML h3
-        return f'\n---\n<h3 id="{clean_id}">{clean_title}</h3>'
+        return f"\n---\n### {clean_title}"
 
     content = re.sub(pattern_main, replacer_main, content)
 

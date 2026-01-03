@@ -13,7 +13,7 @@
 
 
 ---
-<h3 id="testing">kma_pas.testing</h3>
+### kma_pas.testing
 
 Statistical hypothesis testing functions (like R's test functions).
 
@@ -30,7 +30,7 @@ Functions for testing statistical hypotheses:
 
 
 ---
-<h3 id="shapiro_test">shapiro_test</h3>
+### shapiro_test
 
 ```python
 def shapiro_test(data: pd.Series) -> Tuple[float, float]
@@ -79,7 +79,7 @@ print("Data could be normally distributed")
 
 
 ---
-<h3 id="t_test">t_test</h3>
+### t_test
 
 ```python
 def t_test(x: pd.Series,
@@ -148,7 +148,7 @@ result = t_test(before, after, paired=True)
 
 
 ---
-<h3 id="var_test">var_test</h3>
+### var_test
 
 ```python
 def var_test(x: pd.Series,
@@ -201,7 +201,7 @@ print("Equal variances (use var.equal=TRUE)")
 
 
 ---
-<h3 id="ks_test">ks_test</h3>
+### ks_test
 
 ```python
 def ks_test(x: pd.Series,
@@ -250,7 +250,7 @@ stat, p = ks_test(sample1, sample2)
 
 
 ---
-<h3 id="lillie_test">lillie_test</h3>
+### lillie_test
 
 ```python
 def lillie_test(data: pd.Series) -> Tuple[float, float]
@@ -298,7 +298,7 @@ print("Data is normally distributed")
 
 
 ---
-<h3 id="anderson_test">anderson_test</h3>
+### anderson_test
 
 ```python
 def anderson_test(data: pd.Series,
@@ -363,7 +363,7 @@ print("Data is normally distributed (at 5% level)")
 
 
 ---
-<h3 id="chi2_test">chi2_test</h3>
+### chi2_test
 
 ```python
 def chi2_test(table: pd.DataFrame) -> dict
@@ -398,7 +398,7 @@ result = chi2_test(t)
 
 
 ---
-<h3 id="cramers_v">cramers_v</h3>
+### cramers_v
 
 ```python
 def cramers_v(table: pd.DataFrame) -> float
@@ -435,7 +435,7 @@ print(f"Cramér's V = {v:.4f}")
 
 
 ---
-<h3 id="wilcox_test">wilcox_test</h3>
+### wilcox_test
 
 ```python
 def wilcox_test(x: pd.Series,

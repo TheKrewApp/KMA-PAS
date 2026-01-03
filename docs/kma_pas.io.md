@@ -10,11 +10,11 @@
 
 
 ---
-<h3 id="io">kma_pas.io</h3>
+### kma_pas.io
 
 
 ---
-<h3 id="load_rdata">load_rdata</h3>
+### load_rdata
 
 ```python
 def load_rdata(filepath: str) -> Dict[str, pd.DataFrame]
@@ -24,7 +24,7 @@ Loads RData and returns a dict of DataFrames.
 
 
 ---
-<h3 id="load_json">load_json</h3>
+### load_json
 
 ```python
 def load_json(filepath: str) -> pd.DataFrame
@@ -34,7 +34,7 @@ Loads JSON file into a DataFrame.
 
 
 ---
-<h3 id="load_csv">load_csv</h3>
+### load_csv
 
 ```python
 def load_csv(filepath: str) -> pd.DataFrame
@@ -44,7 +44,7 @@ Loads CSV file into a DataFrame.
 
 
 ---
-<h3 id="save_rdata">save_rdata</h3>
+### save_rdata
 
 ```python
 def save_rdata(data: Dict[str, pd.DataFrame], filepath: str)
@@ -54,7 +54,7 @@ Saves dict of DataFrames to RData file.
 
 
 ---
-<h3 id="save_json">save_json</h3>
+### save_json
 
 ```python
 def save_json(data: Any, filepath: str)
@@ -64,7 +64,7 @@ Saves dict to JSON, handling Numpy types automatically.
 
 
 ---
-<h3 id="save_csv">save_csv</h3>
+### save_csv
 
 ```python
 def save_csv(data: pd.DataFrame, filepath: str)

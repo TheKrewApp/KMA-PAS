@@ -14,11 +14,11 @@
 
 
 ---
-<h3 id="utilities">kma_pas.utilities</h3>
+### kma_pas.utilities
 
 
 ---
-<h3 id="hist">hist</h3>
+### hist
 
 ```python
 def hist(data: pd.Series,
@@ -64,7 +64,7 @@ Generate histogram data - mimics R's hist() function.
 
 
 ---
-<h3 id="factor">factor</h3>
+### factor
 
 ```python
 def factor(data: Union[pd.Series, list, np.ndarray],
@@ -116,7 +116,7 @@ factor(data, levels=['A', 'B', 'C', 'D'])  # D not in data but in levels
 
 
 ---
-<h3 id="sort">sort</h3>
+### sort
 
 ```python
 def sort(data: pd.Series, ascending: bool = True) -> pd.Series
@@ -126,7 +126,7 @@ Sort the Series.
 
 
 ---
-<h3 id="poly_data">poly_data</h3>
+### poly_data
 
 ```python
 def poly_data(labels: pd.Series, values: pd.Series) -> pd.DataFrame
@@ -146,7 +146,7 @@ Generate frequency polygon data.
 
 
 ---
-<h3 id="density">density</h3>
+### density
 
 ```python
 def density(
@@ -212,7 +212,7 @@ plot_line(ax, y, x=x)
 
 
 ---
-<h3 id="nrow">nrow</h3>
+### nrow
 
 ```python
 def nrow(data: pd.DataFrame) -> int
@@ -246,7 +246,7 @@ nrow(diamonds)
 
 
 ---
-<h3 id="sample">sample</h3>
+### sample
 
 ```python
 def sample(
@@ -314,7 +314,7 @@ sample(10, 5)
 
 
 ---
-<h3 id="ifelse">ifelse</h3>
+### ifelse
 
 ```python
 def ifelse(condition, yes, no)
@@ -376,7 +376,7 @@ ifelse(x > 3, x * 2, x)
 
 
 ---
-<h3 id="seq">seq</h3>
+### seq
 
 ```python
 def seq(start, stop, by=1, length_out=None)
@@ -429,7 +429,7 @@ seq(1, 100, length.out=50)
 
 
 ---
-<h3 id="clt_examp">clt_examp</h3>
+### clt_examp
 
 ```python
 def clt_examp(n: int = 1,

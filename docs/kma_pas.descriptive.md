@@ -31,11 +31,11 @@
 
 
 ---
-<h3 id="descriptive">kma_pas.descriptive</h3>
+### kma_pas.descriptive
 
 
 ---
-<h3 id="min">min</h3>
+### min
 
 ```python
 def min(data: pd.Series) -> float
@@ -45,7 +45,7 @@ Return the minimum value from the Series.
 
 
 ---
-<h3 id="max">max</h3>
+### max
 
 ```python
 def max(data: pd.Series) -> float
@@ -55,7 +55,7 @@ Return the maximum value from the Series.
 
 
 ---
-<h3 id="quantile">quantile</h3>
+### quantile
 
 ```python
 def quantile(
@@ -88,7 +88,7 @@ Uses R's default type=7 quantile calculation (linear interpolation).
 
 
 ---
-<h3 id="median">median</h3>
+### median
 
 ```python
 def median(data: pd.Series) -> float
@@ -98,7 +98,7 @@ Return the median value from the Series.
 
 
 ---
-<h3 id="fivenum">fivenum</h3>
+### fivenum
 
 ```python
 def fivenum(data: pd.Series) -> pd.Series
@@ -108,7 +108,7 @@ Return Tukey's five-number summary: min, Q1, median, Q3, max.
 
 
 ---
-<h3 id="mean">mean</h3>
+### mean
 
 ```python
 def mean(data: pd.Series, trim: float = 0.0) -> float
@@ -152,7 +152,7 @@ mean(data, trim=0.1)  # Trim 10% from each end
 
 
 ---
-<h3 id="var">var</h3>
+### var
 
 ```python
 def var(data: pd.Series) -> float
@@ -162,7 +162,7 @@ Return the variance of the Series.
 
 
 ---
-<h3 id="sd">sd</h3>
+### sd
 
 ```python
 def sd(data: pd.Series) -> float
@@ -172,7 +172,7 @@ Return the standard deviation of the Series.
 
 
 ---
-<h3 id="IQR">IQR</h3>
+### IQR
 
 ```python
 def IQR(data: pd.Series) -> float
@@ -182,7 +182,7 @@ Return the interquartile range (IQR) of the Series.
 
 
 ---
-<h3 id="MAD">MAD</h3>
+### MAD
 
 ```python
 def MAD(data: pd.Series, constant: float = 1.4826) -> float
@@ -203,7 +203,7 @@ Return the median absolute deviation (MAD) of the Series.
 
 
 ---
-<h3 id="coef_var">coef_var</h3>
+### coef_var
 
 ```python
 def coef_var(data: pd.Series) -> float
@@ -213,7 +213,7 @@ Return the coefficient of variation (CV) of the Series.
 
 
 ---
-<h3 id="summary">summary</h3>
+### summary
 
 ```python
 def summary(data: pd.Series) -> pd.Series
@@ -223,7 +223,7 @@ Return a summary of statistics for the Series.
 
 
 ---
-<h3 id="scale">scale</h3>
+### scale
 
 ```python
 def scale(data: pd.Series) -> Tuple[pd.Series, float, float]
@@ -233,7 +233,7 @@ Return a standardized Series (z-scores).
 
 
 ---
-<h3 id="skew">skew</h3>
+### skew
 
 ```python
 def skew(data: pd.Series, method: int = 3) -> float
@@ -251,7 +251,7 @@ Return the skewness of the Series (DescTools::Skew formula).
 
 
 ---
-<h3 id="kurt">kurt</h3>
+### kurt
 
 ```python
 def kurt(data: pd.Series, method: int = 3) -> float
@@ -269,7 +269,7 @@ Return the excess kurtosis of the Series (DescTools::Kurt formula).
 
 
 ---
-<h3 id="modus">modus</h3>
+### modus
 
 ```python
 def modus(data: pd.Series) -> str | pd.Series
@@ -288,7 +288,7 @@ Return the mode(s) of the Series.
 
 
 ---
-<h3 id="HuberM">HuberM</h3>
+### HuberM
 
 ```python
 def HuberM(data: pd.Series,
@@ -309,7 +309,7 @@ Matches R's DescTools::HuberM or MASS::huber.
 
 
 ---
-<h3 id="sum_location">sum_location</h3>
+### sum_location
 
 ```python
 def sum_location(data: pd.Series) -> pd.Series
@@ -319,7 +319,7 @@ Summary for location statistic
 
 
 ---
-<h3 id="sum_variability">sum_variability</h3>
+### sum_variability
 
 ```python
 def sum_variability(data: pd.Series) -> pd.Series
@@ -329,7 +329,7 @@ Summary for variability statistic
 
 
 ---
-<h3 id="sum_shape">sum_shape</h3>
+### sum_shape
 
 ```python
 def sum_shape(data: pd.Series) -> pd.Series
@@ -339,7 +339,7 @@ Summary for shape statistic
 
 
 ---
-<h3 id="cov">cov</h3>
+### cov
 
 ```python
 def cov(x: pd.Series, y: pd.Series, use: str = "everything") -> float
@@ -380,7 +380,7 @@ cov(x, y, use="complete.obs")  # Removes NA pairs
 
 
 ---
-<h3 id="cor">cor</h3>
+### cor
 
 ```python
 def cor(x: pd.Series,
@@ -434,7 +434,7 @@ cor(x, y, use="complete.obs")
 
 
 ---
-<h3 id="trimmed_mean">trimmed_mean</h3>
+### trimmed_mean
 
 ```python
 def trimmed_mean(data: pd.Series, trim: float = 0.0) -> float
@@ -463,7 +463,7 @@ trimmed_mean(s, trim=0.1)  # Removes lowest and highest 10%
 
 
 ---
-<h3 id="bowley">bowley</h3>
+### bowley
 
 ```python
 def bowley(data: pd.Series, alpha: float = 0.25) -> float
@@ -503,7 +503,7 @@ bowley(s, alpha=0.125)  # Use octiles instead of quartiles
 
 
 ---
-<h3 id="moors">moors</h3>
+### moors
 
 ```python
 def moors(data: pd.Series) -> float
@@ -544,7 +544,7 @@ moors(s)
 
 
 ---
-<h3 id="outliers">outliers</h3>
+### outliers
 
 ```python
 def outliers(
@@ -605,7 +605,7 @@ x = outliers(data, "VAL", threshold=(10, 60))
 
 
 ---
-<h3 id="descdist">descdist</h3>
+### descdist
 
 ```python
 def descdist(data: pd.Series,

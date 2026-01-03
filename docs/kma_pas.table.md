@@ -13,11 +13,11 @@
 
 
 ---
-<h3 id="table">kma_pas.table</h3>
+### kma_pas.table
 
 
 ---
-<h3 id="unique">unique</h3>
+### unique
 
 ```python
 def unique(data: pd.Series, dropna: bool = True) -> pd.Series
@@ -27,7 +27,7 @@ Return unique elements from the Series.
 
 
 ---
-<h3 id="table">table</h3>
+### table
 
 ```python
 def table(data: pd.Series, *additional:
@@ -73,7 +73,7 @@ table(diam['cut'], diam['color'])
 
 
 ---
-<h3 id="prop_table">prop_table</h3>
+### prop_table
 
 ```python
 def prop_table(
@@ -137,7 +137,7 @@ prop_table(tab, margin=2)  # Each column sums to 1.0
 
 
 ---
-<h3 id="addmargins">addmargins</h3>
+### addmargins
 
 ```python
 def addmargins(data: pd.DataFrame, margins_name: str = "Sum") -> pd.DataFrame
@@ -176,7 +176,7 @@ addmargins(prop_tab)  # Margins will sum to 1.0
 
 
 ---
-<h3 id="cbind">cbind</h3>
+### cbind
 
 ```python
 def cbind(data: List[Tuple[str, pd.Series]]) -> pd.DataFrame
@@ -186,7 +186,7 @@ Combine Series as columns (like R's cbind()).
 
 
 ---
-<h3 id="droplevels">droplevels</h3>
+### droplevels
 
 ```python
 def droplevels(data: pd.Series, categories: List[str]) -> pd.Series
@@ -196,7 +196,7 @@ Drop selected levels from a categorical Series. If not selected drop unused leve
 
 
 ---
-<h3 id="crosstab">crosstab</h3>
+### crosstab
 
 ```python
 def crosstab(index: Union[pd.Series, list, np.ndarray],
@@ -232,7 +232,7 @@ crosstab(x, y)    -> Contingency table (Rows=x, Cols=y)
 
 
 ---
-<h3 id="pivot">pivot</h3>
+### pivot
 
 ```python
 def pivot(data: pd.Series,
@@ -285,7 +285,7 @@ pivot(heights, gender)
 
 
 ---
-<h3 id="tapply">tapply</h3>
+### tapply
 
 ```python
 def tapply(data: pd.Series, index: pd.Series, func: Union[Callable, str],
