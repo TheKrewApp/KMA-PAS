@@ -52,6 +52,22 @@ def fix_headers(filepath: str):
 
     content = re.sub(pattern_code, dedent_block, content)
 
+    # --- KROK 4: Oprava odkazů v TOC ---
+    # Hledáme vzor: (#kma_pas.něco.něco)
+    # Regex vysvětlení:
+    # \(        -> doslovná otevírací závorka (začátek odkazu)
+    # #kma_pas\. -> musí začínat #kma_pas. (escapovaná tečka)
+    # [^)]+     -> cokoliv, co není zavírací závorka
+    # \)        -> doslovná zavírací závorka
+    pattern_toc = r"\(#kma_pas\.[^)]+\)"
+
+    def fix_toc_link(match):
+        # Vezmeme celý match např. "(#kma_pas.mod.func)"
+        # a jednoduše nahradíme tečky za podtržítka.
+        return match.group(0).replace(".", "_")
+
+    content = re.sub(pattern_toc, fix_toc_link, content)
+
     with open(filepath, "w") as f:
         f.write(content)
 

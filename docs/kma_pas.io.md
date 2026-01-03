@@ -1,12 +1,12 @@
 # Table of Contents
 
-* [kma\_pas.io](#kma_pas.io)
-  * [load\_rdata](#kma_pas.io.load_rdata)
-  * [load\_json](#kma_pas.io.load_json)
-  * [load\_csv](#kma_pas.io.load_csv)
-  * [save\_rdata](#kma_pas.io.save_rdata)
-  * [save\_json](#kma_pas.io.save_json)
-  * [save\_csv](#kma_pas.io.save_csv)
+* [kma\_pas.io](#kma_pas_io)
+  * [load\_rdata](#kma_pas_io_load_rdata)
+  * [load\_json](#kma_pas_io_load_json)
+  * [load\_csv](#kma_pas_io_load_csv)
+  * [save\_rdata](#kma_pas_io_save_rdata)
+  * [save\_json](#kma_pas_io_save_json)
+  * [save\_csv](#kma_pas_io_save_csv)
 
 
 ---

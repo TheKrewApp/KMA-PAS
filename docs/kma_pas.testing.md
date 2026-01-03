@@ -1,15 +1,15 @@
 # Table of Contents
 
-* [kma\_pas.testing](#kma_pas.testing)
-  * [shapiro\_test](#kma_pas.testing.shapiro_test)
-  * [t\_test](#kma_pas.testing.t_test)
-  * [var\_test](#kma_pas.testing.var_test)
-  * [ks\_test](#kma_pas.testing.ks_test)
-  * [lillie\_test](#kma_pas.testing.lillie_test)
-  * [anderson\_test](#kma_pas.testing.anderson_test)
-  * [chi2\_test](#kma_pas.testing.chi2_test)
-  * [cramers\_v](#kma_pas.testing.cramers_v)
-  * [wilcox\_test](#kma_pas.testing.wilcox_test)
+* [kma\_pas.testing](#kma_pas_testing)
+  * [shapiro\_test](#kma_pas_testing_shapiro_test)
+  * [t\_test](#kma_pas_testing_t_test)
+  * [var\_test](#kma_pas_testing_var_test)
+  * [ks\_test](#kma_pas_testing_ks_test)
+  * [lillie\_test](#kma_pas_testing_lillie_test)
+  * [anderson\_test](#kma_pas_testing_anderson_test)
+  * [chi2\_test](#kma_pas_testing_chi2_test)
+  * [cramers\_v](#kma_pas_testing_cramers_v)
+  * [wilcox\_test](#kma_pas_testing_wilcox_test)
 
 
 ---

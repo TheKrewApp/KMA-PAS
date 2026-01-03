@@ -1,17 +1,17 @@
 # Table of Contents
 
-* [kma\_pas.math](#kma_pas.math)
-  * [log](#kma_pas.math.log)
-  * [log10](#kma_pas.math.log10)
-  * [log2](#kma_pas.math.log2)
-  * [sqrt](#kma_pas.math.sqrt)
-  * [pow](#kma_pas.math.pow)
-  * [exp](#kma_pas.math.exp)
-  * [abs](#kma_pas.math.abs)
-  * [round](#kma_pas.math.round)
-  * [floor](#kma_pas.math.floor)
-  * [ceil](#kma_pas.math.ceil)
-  * [reciprocal](#kma_pas.math.reciprocal)
+* [kma\_pas.math](#kma_pas_math)
+  * [log](#kma_pas_math_log)
+  * [log10](#kma_pas_math_log10)
+  * [log2](#kma_pas_math_log2)
+  * [sqrt](#kma_pas_math_sqrt)
+  * [pow](#kma_pas_math_pow)
+  * [exp](#kma_pas_math_exp)
+  * [abs](#kma_pas_math_abs)
+  * [round](#kma_pas_math_round)
+  * [floor](#kma_pas_math_floor)
+  * [ceil](#kma_pas_math_ceil)
+  * [reciprocal](#kma_pas_math_reciprocal)
 
 
 ---

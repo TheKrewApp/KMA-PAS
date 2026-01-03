@@ -1,12 +1,12 @@
 # Table of Contents
 
-* [kma\_pas.frequency](#kma_pas.frequency)
-  * [freq\_abs](#kma_pas.frequency.freq_abs)
-  * [freq\_rel](#kma_pas.frequency.freq_rel)
-  * [freq\_cum\_abs](#kma_pas.frequency.freq_cum_abs)
-  * [freq\_cum\_rel](#kma_pas.frequency.freq_cum_rel)
-  * [freq\_dist](#kma_pas.frequency.freq_dist)
-  * [freq\_dist\_grouped](#kma_pas.frequency.freq_dist_grouped)
+* [kma\_pas.frequency](#kma_pas_frequency)
+  * [freq\_abs](#kma_pas_frequency_freq_abs)
+  * [freq\_rel](#kma_pas_frequency_freq_rel)
+  * [freq\_cum\_abs](#kma_pas_frequency_freq_cum_abs)
+  * [freq\_cum\_rel](#kma_pas_frequency_freq_cum_rel)
+  * [freq\_dist](#kma_pas_frequency_freq_dist)
+  * [freq\_dist\_grouped](#kma_pas_frequency_freq_dist_grouped)
 
 
 ---

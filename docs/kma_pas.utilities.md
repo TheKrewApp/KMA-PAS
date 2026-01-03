@@ -1,16 +1,16 @@
 # Table of Contents
 
-* [kma\_pas.utilities](#kma_pas.utilities)
-  * [hist](#kma_pas.utilities.hist)
-  * [factor](#kma_pas.utilities.factor)
-  * [sort](#kma_pas.utilities.sort)
-  * [poly\_data](#kma_pas.utilities.poly_data)
-  * [density](#kma_pas.utilities.density)
-  * [nrow](#kma_pas.utilities.nrow)
-  * [sample](#kma_pas.utilities.sample)
-  * [ifelse](#kma_pas.utilities.ifelse)
-  * [seq](#kma_pas.utilities.seq)
-  * [clt\_examp](#kma_pas.utilities.clt_examp)
+* [kma\_pas.utilities](#kma_pas_utilities)
+  * [hist](#kma_pas_utilities_hist)
+  * [factor](#kma_pas_utilities_factor)
+  * [sort](#kma_pas_utilities_sort)
+  * [poly\_data](#kma_pas_utilities_poly_data)
+  * [density](#kma_pas_utilities_density)
+  * [nrow](#kma_pas_utilities_nrow)
+  * [sample](#kma_pas_utilities_sample)
+  * [ifelse](#kma_pas_utilities_ifelse)
+  * [seq](#kma_pas_utilities_seq)
+  * [clt\_examp](#kma_pas_utilities_clt_examp)
 
 
 ---

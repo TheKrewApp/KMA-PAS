@@ -1,15 +1,15 @@
 # Table of Contents
 
-* [kma\_pas.table](#kma_pas.table)
-  * [unique](#kma_pas.table.unique)
-  * [table](#kma_pas.table.table)
-  * [prop\_table](#kma_pas.table.prop_table)
-  * [addmargins](#kma_pas.table.addmargins)
-  * [cbind](#kma_pas.table.cbind)
-  * [droplevels](#kma_pas.table.droplevels)
-  * [crosstab](#kma_pas.table.crosstab)
-  * [pivot](#kma_pas.table.pivot)
-  * [tapply](#kma_pas.table.tapply)
+* [kma\_pas.table](#kma_pas_table)
+  * [unique](#kma_pas_table_unique)
+  * [table](#kma_pas_table_table)
+  * [prop\_table](#kma_pas_table_prop_table)
+  * [addmargins](#kma_pas_table_addmargins)
+  * [cbind](#kma_pas_table_cbind)
+  * [droplevels](#kma_pas_table_droplevels)
+  * [crosstab](#kma_pas_table_crosstab)
+  * [pivot](#kma_pas_table_pivot)
+  * [tapply](#kma_pas_table_tapply)
 
 
 ---
