@@ -15,15 +15,11 @@
 
 
 ---
-<a id="kma_pas_math"></a>
-
-### kma\_pas.math
+<h3 id="kma_pas_math">kma\_pas.math</h3>
 
 
 ---
-<a id="kma_pas_math_log"></a>
-
-### log
+<h3 id="kma_pas_math_log">log</h3>
 
 ```python
 def log(data: pd.Series | list | np.ndarray,
@@ -32,7 +28,7 @@ def log(data: pd.Series | list | np.ndarray,
 
 Apply logarithm transformation to data.
 
-#### Arguments:
+<h4>Arguments:</h4>
 
 - `data` _pd.Series | list | np.ndarray_ - Input data to transform
 - `base` _float | "e" | "natural", optional_ - Logarithm base. Default: "e"
@@ -42,18 +38,18 @@ Apply logarithm transformation to data.
   - Any positive number: Custom base
   
 
-#### Returns:
+<h4>Returns:</h4>
 
 - `pd.Series` - Transformed data with logarithm applied
   
 
-#### Notes:
+<h4>Notes:</h4>
 
   - Returns NaN for negative values and zero
   - Removes NA values before transformation
   
 
-#### Example:
+<h4>Example:</h4>
 
 ```python
 data = pd.Series([1, 10, 100, 1000])
@@ -66,9 +62,7 @@ log(data)  # Natural log (base e)
 
 
 ---
-<a id="kma_pas_math_log10"></a>
-
-### log10
+<h3 id="kma_pas_math_log10">log10</h3>
 
 ```python
 def log10(data: pd.Series | list | np.ndarray) -> pd.Series
@@ -76,17 +70,17 @@ def log10(data: pd.Series | list | np.ndarray) -> pd.Series
 
 Apply base-10 logarithm transformation to data.
 
-#### Arguments:
+<h4>Arguments:</h4>
 
 - `data` _pd.Series | list | np.ndarray_ - Input data to transform
   
 
-#### Returns:
+<h4>Returns:</h4>
 
 - `pd.Series` - Transformed data with log10 applied
   
 
-#### Example:
+<h4>Example:</h4>
 
 ```python
 data = pd.Series([1, 10, 100, 1000])
@@ -95,9 +89,7 @@ log10(data)  # Returns [0, 1, 2, 3]
 
 
 ---
-<a id="kma_pas_math_log2"></a>
-
-### log2
+<h3 id="kma_pas_math_log2">log2</h3>
 
 ```python
 def log2(data: pd.Series | list | np.ndarray) -> pd.Series
@@ -105,17 +97,17 @@ def log2(data: pd.Series | list | np.ndarray) -> pd.Series
 
 Apply base-2 logarithm transformation to data.
 
-#### Arguments:
+<h4>Arguments:</h4>
 
 - `data` _pd.Series | list | np.ndarray_ - Input data to transform
   
 
-#### Returns:
+<h4>Returns:</h4>
 
 - `pd.Series` - Transformed data with log2 applied
   
 
-#### Example:
+<h4>Example:</h4>
 
 ```python
 data = pd.Series([1, 2, 4, 8, 16])
@@ -124,9 +116,7 @@ log2(data)  # Returns [0, 1, 2, 3, 4]
 
 
 ---
-<a id="kma_pas_math_sqrt"></a>
-
-### sqrt
+<h3 id="kma_pas_math_sqrt">sqrt</h3>
 
 ```python
 def sqrt(data: pd.Series | list | np.ndarray) -> pd.Series
@@ -134,22 +124,22 @@ def sqrt(data: pd.Series | list | np.ndarray) -> pd.Series
 
 Apply square root transformation to data.
 
-#### Arguments:
+<h4>Arguments:</h4>
 
 - `data` _pd.Series | list | np.ndarray_ - Input data to transform
   
 
-#### Returns:
+<h4>Returns:</h4>
 
 - `pd.Series` - Transformed data with square root applied
   
 
-#### Notes:
+<h4>Notes:</h4>
 
   Returns NaN for negative values
   
 
-#### Example:
+<h4>Example:</h4>
 
 ```python
 data = pd.Series([1, 4, 9, 16, 25])
@@ -158,9 +148,7 @@ sqrt(data)  # Returns [1, 2, 3, 4, 5]
 
 
 ---
-<a id="kma_pas_math_pow"></a>
-
-### pow
+<h3 id="kma_pas_math_pow">pow</h3>
 
 ```python
 def pow(data: pd.Series | list | np.ndarray, exponent: float) -> pd.Series
@@ -168,18 +156,18 @@ def pow(data: pd.Series | list | np.ndarray, exponent: float) -> pd.Series
 
 Raise data to a power (exponentiation).
 
-#### Arguments:
+<h4>Arguments:</h4>
 
 - `data` _pd.Series | list | np.ndarray_ - Input data (base values)
 - `exponent` _float_ - Power to raise data to
   
 
-#### Returns:
+<h4>Returns:</h4>
 
 - `pd.Series` - Transformed data raised to the specified power
   
 
-#### Example:
+<h4>Example:</h4>
 
 ```python
 data = pd.Series([1, 2, 3, 4, 5])
@@ -190,9 +178,7 @@ pow(data, 3)  # Returns [1, 8, 27, 64, 125] (cubes)
 
 
 ---
-<a id="kma_pas_math_exp"></a>
-
-### exp
+<h3 id="kma_pas_math_exp">exp</h3>
 
 ```python
 def exp(data: pd.Series | list | np.ndarray) -> pd.Series
@@ -200,17 +186,17 @@ def exp(data: pd.Series | list | np.ndarray) -> pd.Series
 
 Apply exponential function (e^x) to data.
 
-#### Arguments:
+<h4>Arguments:</h4>
 
 - `data` _pd.Series | list | np.ndarray_ - Input data (exponents)
   
 
-#### Returns:
+<h4>Returns:</h4>
 
 - `pd.Series` - Transformed data with e^x applied
   
 
-#### Example:
+<h4>Example:</h4>
 
 ```python
 data = pd.Series([0, 1, 2, 3])
@@ -219,9 +205,7 @@ exp(data)  # Returns [1, 2.718, 7.389, 20.086]
 
 
 ---
-<a id="kma_pas_math_abs"></a>
-
-### abs
+<h3 id="kma_pas_math_abs">abs</h3>
 
 ```python
 def abs(data: pd.Series | list | np.ndarray) -> pd.Series
@@ -229,17 +213,17 @@ def abs(data: pd.Series | list | np.ndarray) -> pd.Series
 
 Apply absolute value transformation to data.
 
-#### Arguments:
+<h4>Arguments:</h4>
 
 - `data` _pd.Series | list | np.ndarray_ - Input data to transform
   
 
-#### Returns:
+<h4>Returns:</h4>
 
 - `pd.Series` - Transformed data with absolute values
   
 
-#### Example:
+<h4>Example:</h4>
 
 ```python
 data = pd.Series([-5, -3, 0, 3, 5])
@@ -248,9 +232,7 @@ abs(data)  # Returns [5, 3, 0, 3, 5]
 
 
 ---
-<a id="kma_pas_math_round"></a>
-
-### round
+<h3 id="kma_pas_math_round">round</h3>
 
 ```python
 def round(data: pd.Series | list | np.ndarray, decimals: int = 0) -> pd.Series
@@ -258,18 +240,18 @@ def round(data: pd.Series | list | np.ndarray, decimals: int = 0) -> pd.Series
 
 Round data to specified number of decimal places.
 
-#### Arguments:
+<h4>Arguments:</h4>
 
 - `data` _pd.Series | list | np.ndarray_ - Input data to round
 - `decimals` _int, optional_ - Number of decimal places. Default: 0
   
 
-#### Returns:
+<h4>Returns:</h4>
 
 - `pd.Series` - Rounded data
   
 
-#### Example:
+<h4>Example:</h4>
 
 ```python
 data = pd.Series([1.234, 5.678, 9.012])
@@ -279,9 +261,7 @@ round(data)  # Returns [1, 6, 9]
 
 
 ---
-<a id="kma_pas_math_floor"></a>
-
-### floor
+<h3 id="kma_pas_math_floor">floor</h3>
 
 ```python
 def floor(data: pd.Series | list | np.ndarray) -> pd.Series
@@ -289,17 +269,17 @@ def floor(data: pd.Series | list | np.ndarray) -> pd.Series
 
 Round down to nearest integer (floor function).
 
-#### Arguments:
+<h4>Arguments:</h4>
 
 - `data` _pd.Series | list | np.ndarray_ - Input data to floor
   
 
-#### Returns:
+<h4>Returns:</h4>
 
 - `pd.Series` - Data rounded down to nearest integer
   
 
-#### Example:
+<h4>Example:</h4>
 
 ```python
 data = pd.Series([1.2, 2.7, -1.5, -2.8])
@@ -308,9 +288,7 @@ floor(data)  # Returns [1, 2, -2, -3]
 
 
 ---
-<a id="kma_pas_math_ceil"></a>
-
-### ceil
+<h3 id="kma_pas_math_ceil">ceil</h3>
 
 ```python
 def ceil(data: pd.Series | list | np.ndarray) -> pd.Series
@@ -318,17 +296,17 @@ def ceil(data: pd.Series | list | np.ndarray) -> pd.Series
 
 Round up to nearest integer (ceiling function).
 
-#### Arguments:
+<h4>Arguments:</h4>
 
 - `data` _pd.Series | list | np.ndarray_ - Input data to ceil
   
 
-#### Returns:
+<h4>Returns:</h4>
 
 - `pd.Series` - Data rounded up to nearest integer
   
 
-#### Example:
+<h4>Example:</h4>
 
 ```python
 data = pd.Series([1.2, 2.7, -1.5, -2.8])
@@ -337,9 +315,7 @@ ceil(data)  # Returns [2, 3, -1, -2]
 
 
 ---
-<a id="kma_pas_math_reciprocal"></a>
-
-### reciprocal
+<h3 id="kma_pas_math_reciprocal">reciprocal</h3>
 
 ```python
 def reciprocal(data: pd.Series | list | np.ndarray) -> pd.Series
@@ -347,22 +323,22 @@ def reciprocal(data: pd.Series | list | np.ndarray) -> pd.Series
 
 Calculate reciprocal (1/x) of data.
 
-#### Arguments:
+<h4>Arguments:</h4>
 
 - `data` _pd.Series | list | np.ndarray_ - Input data
   
 
-#### Returns:
+<h4>Returns:</h4>
 
 - `pd.Series` - Reciprocal values (1/x)
   
 
-#### Notes:
+<h4>Notes:</h4>
 
   Returns infinity for zero values
   
 
-#### Example:
+<h4>Example:</h4>
 
 ```python
 data = pd.Series([1, 2, 4, 5, 10])

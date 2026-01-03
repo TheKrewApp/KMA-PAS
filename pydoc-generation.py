@@ -7,63 +7,54 @@ FILE_EXTENSION = ".md"
 
 
 def fix_headers(filepath: str):
-    """Clean up markdown headers, formatting and code blocks.
+    """Convert docs to HTML-based Markdown for better GitLab compatibility.
 
-    1. Adds horizontal rule and fixes main header/ID:
-       <a id="kma_pas.mod.func"></a> ... #### func -> --- <a id="kma_pas_mod_func"></a> ... ### func
-    2. Converts bold sections to H4:
-       **Arguments**: -> #### Arguments:
-    3. Removes indentation from code blocks in Examples to fix highlighting.
+    1. Main headers: Converts <a id="..."></a>...#### func -> <h3 id="clean_id">func</h3>
+    2. Sub-headers: Converts **Arguments**: -> <h4>Arguments:</h4>
+    3. Code blocks: Removes indentation for correct highlighting.
+    4. TOC links: Fixes dots to underscores in links (#kma_pas.mod) -> (#kma_pas_mod)
     """
     with open(filepath, "r") as f:
         content = f.read()
 
-    # --- KROK 1: Hlavní nadpis, ID a oddělovač ---
+    # --- KROK 1: Hlavní nadpis na HTML <h3 id="..."> ---
+    # Hledáme původní kotvu a markdown nadpis
     pattern_main = r'<a id="(kma_pas\.[^"]+)"></a>\n\n(#{1,6}) ([^\n]+)'
 
     def replacer_main(match):
         raw_path = match.group(1)  # kma_pas.module.func
-        # hashes = match.group(2)  # Ignorujeme původní level
         title = match.group(3)  # func
 
+        # ID pro HTML tag (bez teček)
         clean_id = raw_path.replace(".", "_")
 
-        # Přidáme na začátek \n---\n pro oddělovací čáru
-        # Pevně nastavíme ### (H3) podle požadavku
-        return f'\n---\n<a id="{clean_id}"></a>\n\n### {title}'
+        # Vracíme čisté HTML.
+        # GitLab Markdown engine HTML tagy respektuje a ID se tak určitě propíše.
+        # Přidáme <hr> (---) pro oddělení, pokud chceš.
+        return f'\n---\n<h3 id="{clean_id}">{title}</h3>'
 
     content = re.sub(pattern_main, replacer_main, content)
 
-    # --- KROK 2: Podnadpisy (Arguments, Returns, Example, Notes) ---
-    # Měníme **Něco**: na #### Něco:
+    # --- KROK 2: Podnadpisy na HTML <h4> ---
+    # Měníme **Arguments**: na <h4>Arguments:</h4>
     pattern_sub = r"\*\*(Arguments|Returns|Example|Notes)\*\*:"
-    content = re.sub(pattern_sub, r"#### \1:", content)
+    content = re.sub(pattern_sub, r"<h4>\1:</h4>", content)
 
-    # --- KROK 3: Oprava odsazení kódových bloků ---
-    # Najde bloky začínající 4 mezerami a ```python a končící 4 mezerami ```
-    # Použijeme flagy (?ms): m=multiline (pro ^), s=dotall (tečka bere i odřádkování)
+    # --- KROK 3: Oprava odsazení kódových bloků (Stále potřeba) ---
     pattern_code = r"(?ms)^(    ```python.*?^    ```)"
 
     def dedent_block(match):
         block = match.group(1)
-        # V celém bloku nahradíme 4 mezery na začátku řádku ničím
-        # (?m) zapne multiline režim jen pro tuto náhradu
         return re.sub(r"(?m)^    ", "", block)
 
     content = re.sub(pattern_code, dedent_block, content)
 
     # --- KROK 4: Oprava odkazů v TOC ---
-    # Hledáme vzor: (#kma_pas.něco.něco)
-    # Regex vysvětlení:
-    # \(        -> doslovná otevírací závorka (začátek odkazu)
-    # #kma_pas\. -> musí začínat #kma_pas. (escapovaná tečka)
-    # [^)]+     -> cokoliv, co není zavírací závorka
-    # \)        -> doslovná zavírací závorka
+    # Musíme zajistit, aby odkazy v obsahu směřovaly na nová ID s podtržítky.
     pattern_toc = r"\(#kma_pas\.[^)]+\)"
 
     def fix_toc_link(match):
-        # Vezmeme celý match např. "(#kma_pas.mod.func)"
-        # a jednoduše nahradíme tečky za podtržítka.
+        # (#kma_pas.mod.func) -> (#kma_pas_mod_func)
         return match.group(0).replace(".", "_")
 
     content = re.sub(pattern_toc, fix_toc_link, content)

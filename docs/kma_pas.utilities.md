@@ -14,15 +14,11 @@
 
 
 ---
-<a id="kma_pas_utilities"></a>
-
-### kma\_pas.utilities
+<h3 id="kma_pas_utilities">kma\_pas.utilities</h3>
 
 
 ---
-<a id="kma_pas_utilities_hist"></a>
-
-### hist
+<h3 id="kma_pas_utilities_hist">hist</h3>
 
 ```python
 def hist(data: pd.Series,
@@ -34,7 +30,7 @@ def hist(data: pd.Series,
 
 Generate histogram data - mimics R's hist() function.
 
-#### Arguments:
+<h4>Arguments:</h4>
 
 - `data` - Input data series
 - `breaks` - Number of bins or method name (default "Sturges" like R)
@@ -51,7 +47,7 @@ Generate histogram data - mimics R's hist() function.
 - `right` - If True, bins are right-closed (a, b] like R. If False, left-closed [a, b)
   
 
-#### Returns:
+<h4>Returns:</h4>
 
   pd.DataFrame with columns:
   - breaks: All bin edges (length n+1, where n is number of bins)
@@ -60,7 +56,7 @@ Generate histogram data - mimics R's hist() function.
   - density: Density values per bin (length n, last value is NaN)
   
 
-#### Notes:
+<h4>Notes:</h4>
 
   Due to "pretty" rounding, the actual number of bins may differ slightly
   from the requested/calculated number to maintain nice round bin edges.
@@ -68,9 +64,7 @@ Generate histogram data - mimics R's hist() function.
 
 
 ---
-<a id="kma_pas_utilities_factor"></a>
-
-### factor
+<h3 id="kma_pas_utilities_factor">factor</h3>
 
 ```python
 def factor(data: Union[pd.Series, list, np.ndarray],
@@ -81,7 +75,7 @@ def factor(data: Union[pd.Series, list, np.ndarray],
 
 Mimics R's factor() function - converts data to categorical.
 
-#### Arguments:
+<h4>Arguments:</h4>
 
 - `data` _pd.Series | list | np.ndarray_ - The input data
 - `labels` _List[str], optional_ - New human-readable labels.
@@ -91,12 +85,12 @@ Mimics R's factor() function - converts data to categorical.
 - `ordered` _bool, optional_ - Whether the categorical is ordinal. Default: False
   
 
-#### Returns:
+<h4>Returns:</h4>
 
 - `pd.Series` - A Series with 'category' dtype
   
 
-#### Example:
+<h4>Example:</h4>
 
 ```python
 # With labels (remapping)
@@ -122,9 +116,7 @@ factor(data, levels=['A', 'B', 'C', 'D'])  # D not in data but in levels
 
 
 ---
-<a id="kma_pas_utilities_sort"></a>
-
-### sort
+<h3 id="kma_pas_utilities_sort">sort</h3>
 
 ```python
 def sort(data: pd.Series, ascending: bool = True) -> pd.Series
@@ -134,9 +126,7 @@ Sort the Series.
 
 
 ---
-<a id="kma_pas_utilities_poly_data"></a>
-
-### poly\_data
+<h3 id="kma_pas_utilities_poly_data">poly\_data</h3>
 
 ```python
 def poly_data(labels: pd.Series, values: pd.Series) -> pd.DataFrame
@@ -144,21 +134,19 @@ def poly_data(labels: pd.Series, values: pd.Series) -> pd.DataFrame
 
 Generate frequency polygon data.
 
-#### Arguments:
+<h4>Arguments:</h4>
 
 - `labels` - Series of x values (bin centers)
 - `values` - Series of y values (frequencies)
   
 
-#### Returns:
+<h4>Returns:</h4>
 
 - `pd.DataFrame` - DataFrame with 'x' and 'y' columns for frequency polygon.
 
 
 ---
-<a id="kma_pas_utilities_density"></a>
-
-### density
+<h3 id="kma_pas_utilities_density">density</h3>
 
 ```python
 def density(
@@ -175,7 +163,7 @@ Kernel Density Estimation (KDE) - mimics R's density() function.
 Computes kernel density estimate for continuous data, providing a smooth
 estimate of the probability density function.
 
-#### Arguments:
+<h4>Arguments:</h4>
 
 - `data` _pd.Series_ - Input data series
 - `bw` _str | float, optional_ - Bandwidth selection method or numeric value. Default: "nrd0"
@@ -192,14 +180,14 @@ estimate of the probability density function.
   - numeric: Scales density by (n * scale) for overlay on frequency histograms
   
 
-#### Returns:
+<h4>Returns:</h4>
 
   Tuple[np.ndarray, np.ndarray]: (x, y) coordinates where:
   - x: Array of points where density is estimated
   - y: Array of estimated density values
   
 
-#### Example:
+<h4>Example:</h4>
 
 ```python
 # For density histogram (plot_hist with density=True)
@@ -217,16 +205,14 @@ plot_line(ax, y, x=x)
 ```
   
 
-#### Notes:
+<h4>Notes:</h4>
 
   Changed in version: scale default changed from 2 to None for better
   compatibility with density histograms. Use scale=2 for frequency histograms.
 
 
 ---
-<a id="kma_pas_utilities_nrow"></a>
-
-### nrow
+<h3 id="kma_pas_utilities_nrow">nrow</h3>
 
 ```python
 def nrow(data: pd.DataFrame) -> int
@@ -234,17 +220,17 @@ def nrow(data: pd.DataFrame) -> int
 
 Get number of rows in a DataFrame - mimics R's nrow() function.
 
-#### Arguments:
+<h4>Arguments:</h4>
 
 - `data` _pd.DataFrame_ - Input DataFrame
   
 
-#### Returns:
+<h4>Returns:</h4>
 
 - `int` - Number of rows in the DataFrame
   
 
-#### Example:
+<h4>Example:</h4>
 
 ```python
 df = pd.DataFrame({'a': [1, 2, 3], 'b': [4, 5, 6]})
@@ -260,9 +246,7 @@ nrow(diamonds)
 
 
 ---
-<a id="kma_pas_utilities_sample"></a>
-
-### sample
+<h3 id="kma_pas_utilities_sample">sample</h3>
 
 ```python
 def sample(
@@ -276,7 +260,7 @@ Random sampling - mimics R's sample() function.
 
 Samples random rows from a DataFrame/Series or random integers from a range.
 
-#### Arguments:
+<h4>Arguments:</h4>
 
   data (pd.DataFrame | pd.Series | int):
   - DataFrame or Series: Sample rows from this data
@@ -290,7 +274,7 @@ Samples random rows from a DataFrame/Series or random integers from a range.
   Use same value to get same results. Default: None
   
 
-#### Returns:
+<h4>Returns:</h4>
 
   pd.DataFrame | pd.Series: Sampled data with reset index (0-indexed)
   
@@ -323,16 +307,14 @@ sample(10, 5)
 ```
   
 
-#### Notes:
+<h4>Notes:</h4>
 
   When sampling from DataFrame, returns a new DataFrame with original column structure
   but with index reset to 0, 1, 2, ...
 
 
 ---
-<a id="kma_pas_utilities_ifelse"></a>
-
-### ifelse
+<h3 id="kma_pas_utilities_ifelse">ifelse</h3>
 
 ```python
 def ifelse(condition, yes, no)
@@ -342,19 +324,19 @@ Conditional element selection (like R's ifelse()).
 
 Vectorized conditional: returns 'yes' where condition is True, 'no' otherwise.
 
-#### Arguments:
+<h4>Arguments:</h4>
 
 - `condition` _pd.Series | np.ndarray | list_ - Boolean condition(s)
 - `yes` - Value(s) to return when condition is True
 - `no` - Value(s) to return when condition is False
   
 
-#### Returns:
+<h4>Returns:</h4>
 
   pd.Series | np.ndarray: Selected values based on condition
   
 
-#### Example:
+<h4>Example:</h4>
 
 ```python
 x = pd.Series([1, 2, 3, 4, 5])
@@ -387,16 +369,14 @@ ifelse(x > 3, x * 2, x)
 ```
   
 
-#### Notes:
+<h4>Notes:</h4>
 
   This mimics R's ifelse() function for vectorized conditionals.
   For DataFrame operations, consider using df.where() or np.where().
 
 
 ---
-<a id="kma_pas_utilities_seq"></a>
-
-### seq
+<h3 id="kma_pas_utilities_seq">seq</h3>
 
 ```python
 def seq(start, stop, by=1, length_out=None)
@@ -404,7 +384,7 @@ def seq(start, stop, by=1, length_out=None)
 
 Generate regular sequences (like R's seq()).
 
-#### Arguments:
+<h4>Arguments:</h4>
 
 - `start` _float_ - Starting value of the sequence
 - `stop` _float_ - End value of the sequence (inclusive)
@@ -413,12 +393,12 @@ Generate regular sequences (like R's seq()).
   If provided, 'by' is ignored. Default: None
   
 
-#### Returns:
+<h4>Returns:</h4>
 
 - `np.ndarray` - Regular sequence from start to stop
   
 
-#### Example:
+<h4>Example:</h4>
 
 ```python
 seq(1, 10)
@@ -442,16 +422,14 @@ seq(1, 100, length.out=50)
 ```
   
 
-#### Notes:
+<h4>Notes:</h4>
 
   Unlike Python's range(), the endpoint (stop) is included.
   This matches R's seq() behavior.
 
 
 ---
-<a id="kma_pas_utilities_clt_examp"></a>
-
-### clt\_examp
+<h3 id="kma_pas_utilities_clt_examp">clt\_examp</h3>
 
 ```python
 def clt_examp(n: int = 1,
@@ -469,7 +447,7 @@ Takes samples of size n from 4 different distributions and plots
 histograms of the means along with a normal curve. Shows how the
 distribution of sample means approaches normal as n increases.
 
-#### Arguments:
+<h4>Arguments:</h4>
 
 - `n` _int_ - Size of individual samples (default: 1)
 - `reps` _int_ - Number of samples to take from each distribution (default: 10000)
@@ -484,7 +462,7 @@ distribution of sample means approaches normal as n increases.
 - `(default` - {"shape1": 0.35, "shape2": 0.25})
   
 
-#### Example:
+<h4>Example:</h4>
 
 ```python
 clt_examp(1)   # Shows original distributions

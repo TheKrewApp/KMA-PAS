@@ -13,15 +13,11 @@
 
 
 ---
-<a id="kma_pas_table"></a>
-
-### kma\_pas.table
+<h3 id="kma_pas_table">kma\_pas.table</h3>
 
 
 ---
-<a id="kma_pas_table_unique"></a>
-
-### unique
+<h3 id="kma_pas_table_unique">unique</h3>
 
 ```python
 def unique(data: pd.Series, dropna: bool = True) -> pd.Series
@@ -31,9 +27,7 @@ Return unique elements from the Series.
 
 
 ---
-<a id="kma_pas_table_table"></a>
-
-### table
+<h3 id="kma_pas_table_table">table</h3>
 
 ```python
 def table(data: pd.Series, *additional:
@@ -42,19 +36,19 @@ def table(data: pd.Series, *additional:
 
 Create a frequency table (like R's table()).
 
-#### Arguments:
+<h4>Arguments:</h4>
 
 - `data` _pd.Series_ - First variable for the table
 - `*additional` _pd.Series_ - Additional variables for contingency tables
   
 
-#### Returns:
+<h4>Returns:</h4>
 
 - `pd.Series` - If only one variable provided (frequency table)
 - `pd.DataFrame` - If multiple variables provided (contingency table)
   
 
-#### Example:
+<h4>Example:</h4>
 
 ```python
 # Single variable frequency table
@@ -79,9 +73,7 @@ table(diam['cut'], diam['color'])
 
 
 ---
-<a id="kma_pas_table_prop_table"></a>
-
-### prop\_table
+<h3 id="kma_pas_table_prop_table">prop\_table</h3>
 
 ```python
 def prop_table(
@@ -93,7 +85,7 @@ def prop_table(
 
 Create a proportion table (like R's prop.table()).
 
-#### Arguments:
+<h4>Arguments:</h4>
 
 - `data` _pd.Series | pd.DataFrame_ - Input data or contingency table
   - Series: Frequency counts for single variable
@@ -106,12 +98,12 @@ Create a proportion table (like R's prop.table()).
 - `decimal` _int, optional_ - Round to n decimal places. Default: None
   
 
-#### Returns:
+<h4>Returns:</h4>
 
   pd.Series | pd.DataFrame: Proportion table matching input type
   
 
-#### Example:
+<h4>Example:</h4>
 
 ```python
 # Single variable
@@ -138,16 +130,14 @@ prop_table(tab, margin=2)  # Each column sums to 1.0
 ```
   
 
-#### Notes:
+<h4>Notes:</h4>
 
   In R: prop.table(tab, 1) = row proportions, prop.table(tab, 2) = col proportions
   In Python: margin=1 = rows, margin=2 = columns (same as R!)
 
 
 ---
-<a id="kma_pas_table_addmargins"></a>
-
-### addmargins
+<h3 id="kma_pas_table_addmargins">addmargins</h3>
 
 ```python
 def addmargins(data: pd.DataFrame, margins_name: str = "Sum") -> pd.DataFrame
@@ -155,18 +145,18 @@ def addmargins(data: pd.DataFrame, margins_name: str = "Sum") -> pd.DataFrame
 
 Add row and column totals to a table (like R's addmargins()).
 
-#### Arguments:
+<h4>Arguments:</h4>
 
 - `data` _pd.DataFrame_ - Input table (frequencies or proportions)
 - `margins_name` _str, optional_ - Name for the margin row/column. Default: "Sum"
   
 
-#### Returns:
+<h4>Returns:</h4>
 
 - `pd.DataFrame` - Table with row and column totals added
   
 
-#### Example:
+<h4>Example:</h4>
 
 ```python
 tab = table(cut, color)
@@ -186,9 +176,7 @@ addmargins(prop_tab)  # Margins will sum to 1.0
 
 
 ---
-<a id="kma_pas_table_cbind"></a>
-
-### cbind
+<h3 id="kma_pas_table_cbind">cbind</h3>
 
 ```python
 def cbind(data: List[Tuple[str, pd.Series]]) -> pd.DataFrame
@@ -198,9 +186,7 @@ Combine Series as columns (like R's cbind()).
 
 
 ---
-<a id="kma_pas_table_droplevels"></a>
-
-### droplevels
+<h3 id="kma_pas_table_droplevels">droplevels</h3>
 
 ```python
 def droplevels(data: pd.Series, categories: List[str]) -> pd.Series
@@ -210,9 +196,7 @@ Drop selected levels from a categorical Series. If not selected drop unused leve
 
 
 ---
-<a id="kma_pas_table_crosstab"></a>
-
-### crosstab
+<h3 id="kma_pas_table_crosstab">crosstab</h3>
 
 ```python
 def crosstab(index: Union[pd.Series, list, np.ndarray],
@@ -230,7 +214,7 @@ Usage:
 crosstab(x)       -> Frequency counts of x
 crosstab(x, y)    -> Contingency table (Rows=x, Cols=y)
 
-#### Arguments:
+<h4>Arguments:</h4>
 
 - `index` - Data for rows (equivalent to table(row, ...)).
 - `columns` - Data for columns (equivalent to table(..., col)).
@@ -242,15 +226,13 @@ crosstab(x, y)    -> Contingency table (Rows=x, Cols=y)
 - `**kwargs` - Additional arguments passed to pd.crosstab.
   
 
-#### Returns:
+<h4>Returns:</h4>
 
 - `pd.DataFrame` - The resulting table.
 
 
 ---
-<a id="kma_pas_table_pivot"></a>
-
-### pivot
+<h3 id="kma_pas_table_pivot">pivot</h3>
 
 ```python
 def pivot(data: pd.Series,
@@ -272,19 +254,19 @@ plot_histogram(ax, df)
 df = pivot(sales, region)
 plot_bar(ax, df.columns, df)
 
-#### Arguments:
+<h4>Arguments:</h4>
 
 - `data` - Continuous data values (e.g., heights, salaries, scores)
 - `groups` - Categorical grouping variable (e.g., gender, region)
 - `dropna` - Drop NA values before pivoting (Default: True)
   
 
-#### Returns:
+<h4>Returns:</h4>
 
 - `pd.DataFrame` - Wide-format DataFrame with groups as columns
   
 
-#### Notes:
+<h4>Notes:</h4>
 
   Groups may have different lengths - shorter groups are padded with NaN.
   
@@ -303,9 +285,7 @@ pivot(heights, gender)
 
 
 ---
-<a id="kma_pas_table_tapply"></a>
-
-### tapply
+<h3 id="kma_pas_table_tapply">tapply</h3>
 
 ```python
 def tapply(data: pd.Series, index: pd.Series, func: Union[Callable, str],
@@ -319,7 +299,7 @@ tapply(cena, puvod, summary)      -> Summary statistics by puvod
 tapply(values, groups, np.mean)   -> Mean values by groups
 tapply(values, groups, 'sum')     -> Sum values by groups
 
-#### Arguments:
+<h4>Arguments:</h4>
 
 - `data` - The data to apply the function to (numeric values)
 - `index` - Grouping variable (categorical/factor)
@@ -329,7 +309,7 @@ tapply(values, groups, 'sum')     -> Sum values by groups
 - `**kwargs` - Additional arguments passed to the function
   
 
-#### Returns:
+<h4>Returns:</h4>
 
   pd.Series or pd.DataFrame: Results indexed by unique values of index
   

@@ -19,15 +19,11 @@
 
 
 ---
-<a id="kma_pas_graphs"></a>
-
-### kma\_pas.graphs
+<h3 id="kma_pas_graphs">kma\_pas.graphs</h3>
 
 
 ---
-<a id="kma_pas_graphs_setup_plots"></a>
-
-### setup\_plots
+<h3 id="kma_pas_graphs_setup_plots">setup\_plots</h3>
 
 ```python
 def setup_plots(nrows: int = 1,
@@ -40,7 +36,7 @@ def setup_plots(nrows: int = 1,
 
 Setup the plotting environment and create figure with subplots.
 
-#### Arguments:
+<h4>Arguments:</h4>
 
 - `nrows` _int, optional_ - Number of subplot rows. Default: 1
 - `ncols` _int, optional_ - Number of subplot columns. Default: 1
@@ -50,7 +46,7 @@ Setup the plotting environment and create figure with subplots.
 - `gap` _float, optional_ - Gap between subplots in millimeters. Default: 10
   
 
-#### Returns:
+<h4>Returns:</h4>
 
   Tuple[Figure, Axes]:
   - Figure: Matplotlib figure object
@@ -60,7 +56,7 @@ Setup the plotting environment and create figure with subplots.
   - 2D array of Axes if nrows>1 and ncols>1
   
 
-#### Example:
+<h4>Example:</h4>
 
 ```python
 # Single plot
@@ -82,9 +78,7 @@ fig, axes = setup_plots(nrows=4, ncols=2, gap=15, experimental=True)
 
 
 ---
-<a id="kma_pas_graphs_show_plots"></a>
-
-### show\_plots
+<h3 id="kma_pas_graphs_show_plots">show\_plots</h3>
 
 ```python
 def show_plots()
@@ -95,12 +89,12 @@ Display all created plots in a window.
 Call this function after creating all plots to display them.
 Blocks execution until the plot window is closed.
 
-#### Returns:
+<h4>Returns:</h4>
 
   None
   
 
-#### Example:
+<h4>Example:</h4>
 
 ```python
 fig, ax = setup_plots()
@@ -110,9 +104,7 @@ show_plots()  # Opens plot window
 
 
 ---
-<a id="kma_pas_graphs_plot_bar"></a>
-
-### plot\_bar
+<h3 id="kma_pas_graphs_plot_bar">plot\_bar</h3>
 
 ```python
 def plot_bar(ax: Axes,
@@ -132,7 +124,7 @@ def plot_bar(ax: Axes,
 
 Create a bar graph with single or grouped/stacked bars.
 
-#### Arguments:
+<h4>Arguments:</h4>
 
 - `ax` _Axes_ - Matplotlib axes object to draw the plot on
   values (pd.Series | pd.DataFrame | Sequence):
@@ -155,12 +147,12 @@ Create a bar graph with single or grouped/stacked bars.
 - `horizontal` _bool, optional_ - If True, creates horizontal bars. Default: False
   
 
-#### Returns:
+<h4>Returns:</h4>
 
 - `None` - Modifies the axes object in place
   
 
-#### Example:
+<h4>Example:</h4>
 
 ```python
 fig, ax = plt.subplots()
@@ -177,9 +169,7 @@ plot_bar(ax, df, title="Quarterly Sales")
 
 
 ---
-<a id="kma_pas_graphs_plot_pie"></a>
-
-### plot\_pie
+<h3 id="kma_pas_graphs_plot_pie">plot\_pie</h3>
 
 ```python
 def plot_pie(ax: Axes,
@@ -194,7 +184,7 @@ def plot_pie(ax: Axes,
 
 Create a pie chart showing proportions of categorical data.
 
-#### Arguments:
+<h4>Arguments:</h4>
 
 - `ax` _Axes_ - Matplotlib axes object to draw the plot on
 - `values` _pd.Series | Sequence_ - Values for each pie slice (will be converted to percentages)
@@ -211,12 +201,12 @@ Create a pie chart showing proportions of categorical data.
 - `precision` _int, optional_ - Decimal places for percentage values. Default: 1
   
 
-#### Returns:
+<h4>Returns:</h4>
 
 - `None` - Modifies the axes object in place
   
 
-#### Example:
+<h4>Example:</h4>
 
 ```python
 fig, ax = plt.subplots()
@@ -227,9 +217,7 @@ plot_pie(ax, values, labels=labels, title="Market Share", show_values=True)
 
 
 ---
-<a id="kma_pas_graphs_plot_hist"></a>
-
-### plot\_hist
+<h3 id="kma_pas_graphs_plot_hist">plot\_hist</h3>
 
 ```python
 def plot_hist(ax: Axes,
@@ -248,7 +236,7 @@ def plot_hist(ax: Axes,
 
 Create a histogram showing the distribution of continuous data.
 
-#### Arguments:
+<h4>Arguments:</h4>
 
 - `ax` _Axes_ - Matplotlib axes object to draw the plot on
 - `values` _pd.Series | pd.DataFrame | Sequence_ - Raw data values to bin into histogram.
@@ -275,12 +263,12 @@ Create a histogram showing the distribution of continuous data.
   Area under histogram = 1. Default: False
   
 
-#### Returns:
+<h4>Returns:</h4>
 
 - `None` - Modifies the axes object in place
   
 
-#### Example:
+<h4>Example:</h4>
 
 ```python
 fig, ax = plt.subplots()
@@ -298,9 +286,7 @@ plot_line(ax, y, x=x, color='red')
 
 
 ---
-<a id="kma_pas_graphs_plot_line"></a>
-
-### plot\_line
+<h3 id="kma_pas_graphs_plot_line">plot\_line</h3>
 
 ```python
 def plot_line(ax: Axes,
@@ -317,7 +303,7 @@ def plot_line(ax: Axes,
 
 Create a line graph connecting data points.
 
-#### Arguments:
+<h4>Arguments:</h4>
 
 - `ax` _Axes_ - Matplotlib axes object to draw the plot on
   values (pd.Series | pd.DataFrame | Sequence):
@@ -334,12 +320,12 @@ Create a line graph connecting data points.
 - `fill_alpha` _float, optional_ - Transparency of fill (0.0-1.0). Default: 0.3
   
 
-#### Returns:
+<h4>Returns:</h4>
 
 - `None` - Modifies the axes object in place. Preserves existing labels if not explicitly provided.
   
 
-#### Example:
+<h4>Example:</h4>
 
 ```python
 fig, ax = plt.subplots()
@@ -362,9 +348,7 @@ plot_line(ax, y, x=x, fill="blue")
 
 
 ---
-<a id="kma_pas_graphs_plot_scatter"></a>
-
-### plot\_scatter
+<h3 id="kma_pas_graphs_plot_scatter">plot\_scatter</h3>
 
 ```python
 def plot_scatter(ax: Axes,
@@ -381,7 +365,7 @@ def plot_scatter(ax: Axes,
 
 Create a scatter plot showing the relationship between two variables.
 
-#### Arguments:
+<h4>Arguments:</h4>
 
 - `ax` _Axes_ - Matplotlib axes object to draw the plot on
   values (pd.Series | pd.DataFrame | Sequence):
@@ -398,12 +382,12 @@ Create a scatter plot showing the relationship between two variables.
 - `alpha` _float, optional_ - Transparency of points (0.0-1.0). Lower values make overlapping points visible. Default: 0.6
   
 
-#### Returns:
+<h4>Returns:</h4>
 
 - `None` - Modifies the axes object in place. Preserves existing labels if not explicitly provided.
   
 
-#### Example:
+<h4>Example:</h4>
 
 ```python
 # Simple scatter
@@ -421,9 +405,7 @@ plot_scatter(ax, t)  # Plots depth vs table with size = frequency
 
 
 ---
-<a id="kma_pas_graphs_plot_box"></a>
-
-### plot\_box
+<h3 id="kma_pas_graphs_plot_box">plot\_box</h3>
 
 ```python
 def plot_box(ax: Axes,
@@ -440,7 +422,7 @@ def plot_box(ax: Axes,
 
 Create a box plot (box-and-whisker diagram) for visualizing data distribution.
 
-#### Arguments:
+<h4>Arguments:</h4>
 
 - `ax` _Axes_ - Matplotlib axes object to draw the plot on
   values (pd.Series | pd.DataFrame | Sequence):
@@ -463,12 +445,12 @@ Create a box plot (box-and-whisker diagram) for visualizing data distribution.
   on the plot. Default: False
   
 
-#### Returns:
+<h4>Returns:</h4>
 
 - `None` - Modifies the axes object in place
   
 
-#### Example:
+<h4>Example:</h4>
 
 ```python
 fig, ax = plt.subplots()
@@ -484,9 +466,7 @@ plot_box(ax, df, title="Group Comparison", show_desc=True)
 
 
 ---
-<a id="kma_pas_graphs_plot_distribution"></a>
-
-### plot\_distribution
+<h3 id="kma_pas_graphs_plot_distribution">plot\_distribution</h3>
 
 ```python
 def plot_distribution(ax: Axes,
@@ -502,7 +482,7 @@ def plot_distribution(ax: Axes,
 
 Create a distribution plot (density histogram) showing probability density.
 
-#### Arguments:
+<h4>Arguments:</h4>
 
 - `ax` _Axes_ - Matplotlib axes object to draw the plot on
 - `values` _pd.Series | pd.DataFrame | Sequence_ - Data values for the distribution.
@@ -515,18 +495,18 @@ Create a distribution plot (density histogram) showing probability density.
 - `edgecolor` _str, optional_ - Color of bin edges. Default: "black"
   
 
-#### Returns:
+<h4>Returns:</h4>
 
 - `None` - Modifies the axes object in place. Preserves existing labels if not explicitly provided.
   
 
-#### Notes:
+<h4>Notes:</h4>
 
   Unlike plot_hist which shows frequencies, this shows density (probabilities).
   The area under the curve integrates to 1.0.
   
 
-#### Example:
+<h4>Example:</h4>
 
 ```python
 fig, ax = plt.subplots()
@@ -536,9 +516,7 @@ plot_distribution(ax, data, title="Normal Distribution", bins=30)
 
 
 ---
-<a id="kma_pas_graphs_plot_poly"></a>
-
-### plot\_poly
+<h3 id="kma_pas_graphs_plot_poly">plot\_poly</h3>
 
 ```python
 def plot_poly(ax: Axes,
@@ -554,7 +532,7 @@ def plot_poly(ax: Axes,
 
 Create a frequency polygon showing frequency distribution with connected lines.
 
-#### Arguments:
+<h4>Arguments:</h4>
 
 - `ax` _Axes_ - Matplotlib axes object to draw the plot on
 - `values` _pd.Series | pd.DataFrame | Sequence_ - Frequency values for each category.
@@ -572,18 +550,18 @@ Create a frequency polygon showing frequency distribution with connected lines.
 - `Default` - " " (no marker)
   
 
-#### Returns:
+<h4>Returns:</h4>
 
 - `None` - Modifies the axes object in place
   
 
-#### Notes:
+<h4>Notes:</h4>
 
   Missing values (None/NaN) in the data create gaps in the line but maintain
   their position on the x-axis for proper category spacing.
   
 
-#### Example:
+<h4>Example:</h4>
 
 ```python
 fig, ax = plt.subplots()
@@ -594,9 +572,7 @@ plot_poly(ax, values, labels=labels, title="Frequency Distribution", marker='o')
 
 
 ---
-<a id="kma_pas_graphs_plot_qq"></a>
-
-### plot\_qq
+<h3 id="kma_pas_graphs_plot_qq">plot\_qq</h3>
 
 ```python
 def plot_qq(ax: Axes,
@@ -617,7 +593,7 @@ A Q-Q plot compares the quantiles of the sample data against the quantiles
 of a theoretical normal distribution. If the data is normally distributed,
 the points will approximately lie on a straight line.
 
-#### Arguments:
+<h4>Arguments:</h4>
 
 - `ax` _Axes_ - Matplotlib axes object to draw the plot on
 - `values` _pd.Series | Sequence_ - Input data to test for normality
@@ -631,12 +607,12 @@ the points will approximately lie on a straight line.
 - `band_alpha` _float, optional_ - Transparency of confidence bands. Default: 0.2
   
 
-#### Returns:
+<h4>Returns:</h4>
 
 - `None` - Modifies the axes object in place
   
 
-#### Example:
+<h4>Example:</h4>
 
 ```python
 fig, ax = plt.subplots()
@@ -664,9 +640,7 @@ plt.show()
 
 
 ---
-<a id="kma_pas_graphs_plot_pmf"></a>
-
-### plot\_pmf
+<h3 id="kma_pas_graphs_plot_pmf">plot\_pmf</h3>
 
 ```python
 def plot_pmf(ax: Axes,
@@ -684,7 +658,7 @@ Plot probability mass function for discrete distributions (like R's plot with ty
 Creates a stem plot with points showing the probability mass at each value.
 Perfect for visualizing binomial, Poisson, geometric distributions, etc.
 
-#### Arguments:
+<h4>Arguments:</h4>
 
 - `ax` _Axes_ - Matplotlib axes object to draw the plot on
 - `x` _np.ndarray | List[int] | pd.Series_ - x-values (discrete values)
@@ -696,12 +670,12 @@ Perfect for visualizing binomial, Poisson, geometric distributions, etc.
 - `marker_size` _int, optional_ - Size of markers at each point. Default: 8
   
 
-#### Returns:
+<h4>Returns:</h4>
 
 - `None` - Modifies the axes object in place
   
 
-#### Example:
+<h4>Example:</h4>
 
 ```python
 from kma_pas import dbinom, plot_pmf, setup_plots, show_plots
@@ -720,9 +694,7 @@ show_plots()
 
 
 ---
-<a id="kma_pas_graphs_plot_cdf"></a>
-
-### plot\_cdf
+<h3 id="kma_pas_graphs_plot_cdf">plot\_cdf</h3>
 
 ```python
 def plot_cdf(ax: Axes,
@@ -741,7 +713,7 @@ Plot cumulative distribution function for discrete distributions (like R's step 
 Creates a step plot showing the cumulative probability at each value,
 with optional vertical dotted lines connecting the steps.
 
-#### Arguments:
+<h4>Arguments:</h4>
 
 - `ax` _Axes_ - Matplotlib axes object to draw the plot on
 - `x` _np.ndarray | List[int] | pd.Series_ - x-values (discrete values)
@@ -754,12 +726,12 @@ with optional vertical dotted lines connecting the steps.
 - `show_steps` _bool, optional_ - If True, shows vertical dotted lines at jumps. Default: True
   
 
-#### Returns:
+<h4>Returns:</h4>
 
 - `None` - Modifies the axes object in place
   
 
-#### Example:
+<h4>Example:</h4>
 
 ```python
 from kma_pas import pbinom, plot_cdf, setup_plots, show_plots
@@ -781,9 +753,7 @@ show_plots()
 
 
 ---
-<a id="kma_pas_graphs_plot_heatmap"></a>
-
-### plot\_heatmap
+<h3 id="kma_pas_graphs_plot_heatmap">plot\_heatmap</h3>
 
 ```python
 def plot_heatmap(ax: Axes,
@@ -808,7 +778,7 @@ Create a heatmap visualization of matrix data.
 Displays a 2D matrix as colored cells, with optional value annotations.
 Useful for correlation matrices, contingency tables, and frequency tables.
 
-#### Arguments:
+<h4>Arguments:</h4>
 
 - `ax` _Axes_ - Matplotlib axes object to draw the plot on
 - `values` _pd.DataFrame | np.ndarray_ - 2D data to visualize.
@@ -830,12 +800,12 @@ Useful for correlation matrices, contingency tables, and frequency tables.
 - `vmax` _float, optional_ - Maximum value for color scale. Default: None (auto)
   
 
-#### Returns:
+<h4>Returns:</h4>
 
 - `None` - Modifies the axes object in place
   
 
-#### Example:
+<h4>Example:</h4>
 
 ```python
 # Correlation matrix
@@ -858,9 +828,7 @@ show_plots()
 
 
 ---
-<a id="kma_pas_graphs_plot_cullen_frey"></a>
-
-### plot\_cullen\_frey
+<h3 id="kma_pas_graphs_plot_cullen_frey">plot\_cullen\_frey</h3>
 
 ```python
 def plot_cullen_frey(ax: Axes,
@@ -881,7 +849,7 @@ Create a Cullen-Frey skewness-kurtosis plot for distribution identification.
 The Cullen-Frey graph plots squared skewness vs kurtosis to help identify
 which theoretical distribution best fits empirical data.
 
-#### Arguments:
+<h4>Arguments:</h4>
 
 - `ax` - Matplotlib axes object
 - `skewness` - Sample skewness

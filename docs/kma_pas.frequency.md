@@ -10,15 +10,11 @@
 
 
 ---
-<a id="kma_pas_frequency"></a>
-
-### kma\_pas.frequency
+<h3 id="kma_pas_frequency">kma\_pas.frequency</h3>
 
 
 ---
-<a id="kma_pas_frequency_freq_abs"></a>
-
-### freq\_abs
+<h3 id="kma_pas_frequency_freq_abs">freq\_abs</h3>
 
 ```python
 def freq_abs(data: pd.Series) -> pd.Series
@@ -28,9 +24,7 @@ Calculate absolute frequency of elements in the list.
 
 
 ---
-<a id="kma_pas_frequency_freq_rel"></a>
-
-### freq\_rel
+<h3 id="kma_pas_frequency_freq_rel">freq\_rel</h3>
 
 ```python
 def freq_rel(data: pd.Series,
@@ -42,9 +36,7 @@ Calculate relative frequency of elements in the list.
 
 
 ---
-<a id="kma_pas_frequency_freq_cum_abs"></a>
-
-### freq\_cum\_abs
+<h3 id="kma_pas_frequency_freq_cum_abs">freq\_cum\_abs</h3>
 
 ```python
 def freq_cum_abs(data: pd.Series) -> pd.Series
@@ -54,9 +46,7 @@ Calculate cumulative absolute frequency of elements in the list.
 
 
 ---
-<a id="kma_pas_frequency_freq_cum_rel"></a>
-
-### freq\_cum\_rel
+<h3 id="kma_pas_frequency_freq_cum_rel">freq\_cum\_rel</h3>
 
 ```python
 def freq_cum_rel(data: pd.Series,
@@ -68,9 +58,7 @@ Calculate cumulative relative frequency of elements in the list.
 
 
 ---
-<a id="kma_pas_frequency_freq_dist"></a>
-
-### freq\_dist
+<h3 id="kma_pas_frequency_freq_dist">freq\_dist</h3>
 
 ```python
 def freq_dist(data: pd.Series,
@@ -83,9 +71,7 @@ Generate a frequency distribution table.
 
 
 ---
-<a id="kma_pas_frequency_freq_dist_grouped"></a>
-
-### freq\_dist\_grouped
+<h3 id="kma_pas_frequency_freq_dist_grouped">freq\_dist\_grouped</h3>
 
 ```python
 def freq_dist_grouped(data: pd.Series,
