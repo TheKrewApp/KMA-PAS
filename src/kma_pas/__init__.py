@@ -34,6 +34,7 @@ from .distributions import (
     pnorm,
     qnorm,
     rnorm,
+    qt,
     dunif,
     punif,
     runif,
