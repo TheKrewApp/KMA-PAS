@@ -934,43 +934,108 @@ def plot_dist(
     title: str = "Distribution Q-Q Plot",
     color: str | List[str] = "black",
     linecolor: str = "red",
-    alpha: float= 0.3,
+    alpha: float = 0.6,
+    show_bands: bool = True,
+    band_alpha: float = 0.2,
 ):
-    """Create a distribution plot (density histogram) showing probability density.
+    """Create a Q-Q plot comparing sample quantiles against theoretical distribution quantiles.
 
     Args:
         ax (Axes): Matplotlib axes object to draw the plot on
-        values (pd.Series | pd.DataFrame | Sequence): Data values for the distribution.
-            If DataFrame, uses first column only
-        xlabel (str, optional): Label for the x-axis. If empty, preserves existing label. Default: "Values"
-        ylabel (str, optional): Label for the y-axis. If empty, preserves existing label. Default: "Density"
-        color (str | List[str], optional): Color for the histogram. Default: "blue"
-        bins (int, optional): Number of bins for the histogram. Default: 10
-        title (str, optional): Title of the plot. If empty, preserves existing title. Default: "Distribution Plot"
-        edgecolor (str, optional): Color of bin edges. Default: "black"
+        values (pd.Series | pd.DataFrame | Sequence): Sample data values
+        qdist (pd.Series | pd.DataFrame | Sequence): Theoretical quantiles from a distribution
+            (e.g., from qnorm, qlnorm, qgamma, etc.)
+        xlabel (str, optional): Label for the x-axis. Default: "Theoretical Quantiles"
+        ylabel (str, optional): Label for the y-axis. Default: "Sample Quantiles"
+        title (str, optional): Title of the plot. Default: "Distribution Q-Q Plot"
+        color (str, optional): Color for the scatter points. Default: "black"
+        linecolor (str, optional): Color for the reference line and bands. Default: "red"
+        alpha (float, optional): Transparency for scatter points. Default: 0.6
+        show_bands (bool, optional): If True, shows 95% confidence bands. Default: True
+        band_alpha (float, optional): Transparency of confidence bands. Default: 0.2
 
     Returns:
-        None: Modifies the axes object in place. Preserves existing labels if not explicitly provided.
+        None: Modifies the axes object in place.
 
     Note:
-        Unlike plot_hist which shows frequencies, this shows density (probabilities).
-        The area under the curve integrates to 1.0.
+        If the data follows the theoretical distribution, points will fall along the
+        diagonal reference line (y = x) and within the confidence bands.
 
     Example:
         ```python
+        from kma_pas import qnorm, fit_dist
+
+        # Get fitted parameters
+        res = fit_dist(data)
+        params = res[res["dist_name"] == "norm"]["params"].iloc[0]
+
+        # Calculate theoretical quantiles
+        n = len(data)
+        p = (np.arange(1, n + 1) - 0.5) / n
+        theo = qnorm(p, **params)
+
+        # Create Q-Q plot
         fig, ax = plt.subplots()
-        data = pd.Series(np.random.randn(1000))
-        plot_distribution(ax, data, title="Normal Distribution", bins=30)
+        plot_dist(ax, data, theo, title="Normal Q-Q Plot")
         ```
     """
+    from scipy.stats import norm
+
     clean_data = clean_series(values)
     sdata = np.sort(clean_data)
+    qdist_arr = np.array(qdist)
+    n = len(sdata)
 
+    # Calculate min/max across both axes
+    min_val = min(qdist_arr.min(), sdata.min())
+    max_val = max(qdist_arr.max(), sdata.max())
 
-    min_val = min(min(sdata), min(sdata))
-    max_val = max(max(sdata), max(sdata))
+    # Add 5% buffer zone on each side
+    range_val = max_val - min_val
+    buffer = range_val * 0.15
+    max_val -= buffer
 
-    plot_scatter(ax=ax, x=qdist, values=sdata, color=color, alpha=alpha)
+    # Plot confidence bands
+    if show_bands:
+        # Calculate positions (probabilities) for each point
+        # Using Blom's approximation: (i - 3/8) / (n + 1/4)
+        positions = (np.arange(1, n + 1) - 0.375) / (n + 0.25)
+
+        # Standard error approximation for Q-Q plot
+        # SE ≈ sqrt(p(1-p)/n) / φ(Φ^(-1)(p))
+        z_scores = norm.ppf(positions)
+        se = np.sqrt(positions * (1 - positions) / n) / norm.pdf(z_scores)
+
+        # Scale by standard deviation of data
+        se_scaled = se * sdata.std()
+
+        # Extrapolate SE to the full range using linear extrapolation
+        # This continues the natural widening curve at the tails
+
+        # Left edge extrapolation (SE grows as we go further left)
+        slope_left = (se_scaled[1] - se_scaled[0]) / (qdist_arr[1] - qdist_arr[0])
+        se_min = se_scaled[0] + slope_left * (min_val - qdist_arr[0])
+
+        # Right edge extrapolation (SE grows as we go further right)
+        slope_right = (se_scaled[-1] - se_scaled[-2]) / (qdist_arr[-1] - qdist_arr[-2])
+        se_max = se_scaled[-1] + slope_right * (max_val - qdist_arr[-1])
+
+        # Create extended arrays
+        x_band = np.concatenate([[min_val], qdist_arr, [max_val]])
+        se_extended = np.concatenate([[se_min], se_scaled, [se_max]])
+
+        # 95% confidence bands around the diagonal (y = x)
+        upper_band = x_band + 1.96 * se_extended
+        lower_band = x_band - 1.96 * se_extended
+
+        # Plot the bands
+        ax.fill_between(x_band, lower_band, upper_band,
+                        color=linecolor, alpha=band_alpha, zorder=1)
+
+    # Plot scatter points
+    plot_scatter(ax=ax, x=qdist_arr, values=sdata, color=color, alpha=alpha)
+
+    # Plot reference line (y = x)
     plot_line(ax=ax, x=[min_val, max_val], values=[min_val, max_val], color=linecolor)  
 
     if title:

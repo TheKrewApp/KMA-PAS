@@ -5,6 +5,7 @@
 ## Quick Links
 
 - [📖 API Reference](#api-reference)
+- [⚙️ Test interpretations](testing_docs.md)
 
 ## API Reference
 
@@ -76,6 +77,7 @@
 | [`moors`](kma_pas.descriptive.md#moors)                     | Get Moors' kurtosis coefficient (octile-based)                          |
 | [`outliers`](kma_pas.descriptive.md#outliers)               | Detect outliers using IQR, STD, or threshold method                     |
 | [`descdist`](kma_pas.descriptive.md#descdist)               | Describe distribution characteristics                                   |
+| [`fit_dist`](kma_pas.descriptive.md#fit_dist)               | Fit data to specified distribution and estimate parameters              |
 
 ### 📋 [Table Functions](kma_pas.table.md) `STABLE`
 
@@ -93,23 +95,23 @@
 
 ### 📈 [Graphs](kma_pas.graphs.md) `STABLE`
 
-| Function                                                   | Description                                                |
-| ---------------------------------------------------------- | ---------------------------------------------------------- |
-| [`setup_plots`](kma_pas.graphs.md#setup_plots)             | Setup plotting environment with subplots                   |
-| [`show_plots`](kma_pas.graphs.md#show_plots)               | Display all created plots                                  |
-| [`plot_bar`](kma_pas.graphs.md#plot_bar)                   | Create a bar plot from a Series or DataFrame               |
-| [`plot_pie`](kma_pas.graphs.md#plot_pie)                   | Create a pie chart from a Series or DataFrame              |
-| [`plot_hist`](kma_pas.graphs.md#plot_hist)                 | Create a histogram from a Series or DataFrame              |
-| [`plot_line`](kma_pas.graphs.md#plot_line)                 | Create a line plot with optional fill                      |
-| [`plot_scatter`](kma_pas.graphs.md#plot_scatter)           | Create a scatter plot from two Series                      |
-| [`plot_box`](kma_pas.graphs.md#plot_box)                   | Create a box plot from a Series or DataFrame               |
-| [`plot_distribution`](kma_pas.graphs.md#plot_distribution) | Create a distribution plot (density histogram)             |
-| [`plot_poly`](kma_pas.graphs.md#plot_poly)                 | Create a frequency polygon from a Series                   |
-| [`plot_qq`](kma_pas.graphs.md#plot_qq)                     | Create a Q-Q plot for normality assessment                 |
-| [`plot_pmf`](kma_pas.graphs.md#plot_pmf)                   | Create a probability mass function plot (discrete)         |
-| [`plot_cdf`](kma_pas.graphs.md#plot_cdf)                   | Create a cumulative distribution function plot             |
-| [`plot_heatmap`](kma_pas.graphs.md#plot_heatmap)           | Create a heatmap from a DataFrame                          |
-| [`plot_cullen_frey`](kma_pas.graphs.md#plot_cullen_frey)   | Create a Cullen-Frey graph for distribution identification |
+| Function                                                 | Description                                                |
+| -------------------------------------------------------- | ---------------------------------------------------------- |
+| [`setup_plots`](kma_pas.graphs.md#setup_plots)           | Setup plotting environment with subplots                   |
+| [`show_plots`](kma_pas.graphs.md#show_plots)             | Display all created plots                                  |
+| [`plot_bar`](kma_pas.graphs.md#plot_bar)                 | Create a bar plot from a Series or DataFrame               |
+| [`plot_pie`](kma_pas.graphs.md#plot_pie)                 | Create a pie chart from a Series or DataFrame              |
+| [`plot_hist`](kma_pas.graphs.md#plot_hist)               | Create a histogram from a Series or DataFrame              |
+| [`plot_line`](kma_pas.graphs.md#plot_line)               | Create a line plot with optional fill                      |
+| [`plot_scatter`](kma_pas.graphs.md#plot_scatter)         | Create a scatter plot from two Series                      |
+| [`plot_box`](kma_pas.graphs.md#plot_box)                 | Create a box plot from a Series or DataFrame               |
+| [`plot_dist`](kma_pas.graphs.md#plot_dist)               | Create a Q-Q plot for distribution comparison              |
+| [`plot_poly`](kma_pas.graphs.md#plot_poly)               | Create a frequency polygon from a Series                   |
+| [`plot_qq`](kma_pas.graphs.md#plot_qq)                   | Create a Q-Q plot for normality assessment                 |
+| [`plot_pmf`](kma_pas.graphs.md#plot_pmf)                 | Create a probability mass function plot (discrete)         |
+| [`plot_cdf`](kma_pas.graphs.md#plot_cdf)                 | Create a cumulative distribution function plot             |
+| [`plot_heatmap`](kma_pas.graphs.md#plot_heatmap)         | Create a heatmap from a DataFrame                          |
+| [`plot_cullen_frey`](kma_pas.graphs.md#plot_cullen_frey) | Create a Cullen-Frey graph for distribution identification |
 
 ### ➗ [Mathematical Functions](kma_pas.math.md) `STABLE`
 
@@ -224,6 +226,15 @@
 | [`pgamma`](kma_pas.distributions.md#pgamma) | Gamma distribution CDF P(X ≤ q)                 |
 | [`qgamma`](kma_pas.distributions.md#qgamma) | Gamma distribution quantile function            |
 | [`rgamma`](kma_pas.distributions.md#rgamma) | Generate random samples from gamma distribution |
+
+#### Weibull Distribution
+
+| Function                                        | Description                                       |
+| ----------------------------------------------- | ------------------------------------------------- |
+| [`dweibull`](kma_pas.distributions.md#dweibull) | Weibull distribution density (PDF)                |
+| [`pweibull`](kma_pas.distributions.md#pweibull) | Weibull distribution CDF P(X ≤ q)                 |
+| [`qweibull`](kma_pas.distributions.md#qweibull) | Weibull distribution quantile function            |
+| [`rweibull`](kma_pas.distributions.md#rweibull) | Generate random samples from Weibull distribution |
 
 ### ⁉️ [Testing](kma_pas.testing.md) `STABLE`
 

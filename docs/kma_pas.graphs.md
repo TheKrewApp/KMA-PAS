@@ -9,7 +9,7 @@
   * [plot\_line](#plot_line)
   * [plot\_scatter](#plot_scatter)
   * [plot\_box](#plot_box)
-  * [plot\_distribution](#plot_distribution)
+  * [plot\_dist](#plot_dist)
   * [plot\_poly](#plot_poly)
   * [plot\_qq](#plot_qq)
   * [plot\_pmf](#plot_pmf)
@@ -466,52 +466,68 @@ plot_box(ax, df, title="Group Comparison", show_desc=True)
 
 
 ---
-### plot_distribution
+### plot_dist
 
 ```python
-def plot_distribution(ax: Axes,
-                      values: pd.Series | pd.DataFrame
-                      | Sequence[Union[int, float]],
-                      xlabel: str = "Values",
-                      ylabel: str = "Density",
-                      color: str | List[str] = "blue",
-                      bins: int = 10,
-                      title: str = "Distribution Plot",
-                      edgecolor: str = "black")
+def plot_dist(ax: Axes,
+              values: pd.Series | pd.DataFrame | Sequence[Union[int, float]],
+              qdist: pd.Series | pd.DataFrame | Sequence[Union[int, float]],
+              xlabel: str = "Theoretical Quantiles",
+              ylabel: str = "Sample Quantiles",
+              title: str = "Distribution Q-Q Plot",
+              color: str | List[str] = "black",
+              linecolor: str = "red",
+              alpha: float = 0.6,
+              show_bands: bool = True,
+              band_alpha: float = 0.2)
 ```
 
-Create a distribution plot (density histogram) showing probability density.
+Create a Q-Q plot comparing sample quantiles against theoretical distribution quantiles.
 
 <h4>Arguments:</h4>
 
 - `ax` _Axes_ - Matplotlib axes object to draw the plot on
-- `values` _pd.Series | pd.DataFrame | Sequence_ - Data values for the distribution.
-  If DataFrame, uses first column only
-- `xlabel` _str, optional_ - Label for the x-axis. If empty, preserves existing label. Default: "Values"
-- `ylabel` _str, optional_ - Label for the y-axis. If empty, preserves existing label. Default: "Density"
-- `color` _str | List[str], optional_ - Color for the histogram. Default: "blue"
-- `bins` _int, optional_ - Number of bins for the histogram. Default: 10
-- `title` _str, optional_ - Title of the plot. If empty, preserves existing title. Default: "Distribution Plot"
-- `edgecolor` _str, optional_ - Color of bin edges. Default: "black"
+- `values` _pd.Series | pd.DataFrame | Sequence_ - Sample data values
+- `qdist` _pd.Series | pd.DataFrame | Sequence_ - Theoretical quantiles from a distribution
+  (e.g., from qnorm, qlnorm, qgamma, etc.)
+- `xlabel` _str, optional_ - Label for the x-axis. Default: "Theoretical Quantiles"
+- `ylabel` _str, optional_ - Label for the y-axis. Default: "Sample Quantiles"
+- `title` _str, optional_ - Title of the plot. Default: "Distribution Q-Q Plot"
+- `color` _str, optional_ - Color for the scatter points. Default: "black"
+- `linecolor` _str, optional_ - Color for the reference line and bands. Default: "red"
+- `alpha` _float, optional_ - Transparency for scatter points. Default: 0.6
+- `show_bands` _bool, optional_ - If True, shows 95% confidence bands. Default: True
+- `band_alpha` _float, optional_ - Transparency of confidence bands. Default: 0.2
   
 
 <h4>Returns:</h4>
 
-- `None` - Modifies the axes object in place. Preserves existing labels if not explicitly provided.
+- `None` - Modifies the axes object in place.
   
 
 <h4>Notes:</h4>
 
-  Unlike plot_hist which shows frequencies, this shows density (probabilities).
-  The area under the curve integrates to 1.0.
+  If the data follows the theoretical distribution, points will fall along the
+  diagonal reference line (y = x) and within the confidence bands.
   
 
 <h4>Example:</h4>
 
 ```python
+from kma_pas import qnorm, fit_dist
+
+# Get fitted parameters
+res = fit_dist(data)
+params = res[res["dist_name"] == "norm"]["params"].iloc[0]
+
+# Calculate theoretical quantiles
+n = len(data)
+p = (np.arange(1, n + 1) - 0.5) / n
+theo = qnorm(p, **params)
+
+# Create Q-Q plot
 fig, ax = plt.subplots()
-data = pd.Series(np.random.randn(1000))
-plot_distribution(ax, data, title="Normal Distribution", bins=30)
+plot_dist(ax, data, theo, title="Normal Q-Q Plot")
 ```
 
 
@@ -577,33 +593,36 @@ plot_poly(ax, values, labels=labels, title="Frequency Distribution", marker='o')
 ```python
 def plot_qq(ax: Axes,
             values: pd.Series | Sequence[Union[int, float]],
+            dist: str = "norm",
             xlabel: str = "Theoretical Quantiles",
             ylabel: str = "Sample Quantiles",
             color: str = "#2c3e50",
-            title: str = "Q-Q Plot",
+            title: str | None = None,
             line_color: str = "#e74c3c",
             show_legend: bool = True,
             show_bands: bool = True,
             band_alpha: float = 0.2) -> None
 ```
 
-Create a Q-Q (Quantile-Quantile) plot to assess normality.
+Create a Q-Q (Quantile-Quantile) plot to assess distribution fit.
 
 A Q-Q plot compares the quantiles of the sample data against the quantiles
-of a theoretical normal distribution. If the data is normally distributed,
+of a theoretical distribution. If the data follows the distribution,
 the points will approximately lie on a straight line.
 
 <h4>Arguments:</h4>
 
 - `ax` _Axes_ - Matplotlib axes object to draw the plot on
-- `values` _pd.Series | Sequence_ - Input data to test for normality
-- `xlabel` _str, optional_ - Label for x-axis (theoretical quantiles). Default: "Theoretical Quantiles"
-- `ylabel` _str, optional_ - Label for y-axis (sample quantiles). Default: "Sample Quantiles"
+- `values` _pd.Series | Sequence_ - Input data to test
+- `dist` _str, optional_ - Distribution to compare against. Default: "norm"
+- `Available` - "norm", "lognorm", "gamma", "expon", "weibull", "logistic", "uniform"
+- `xlabel` _str, optional_ - Label for x-axis. Default: "Theoretical Quantiles"
+- `ylabel` _str, optional_ - Label for y-axis. Default: "Sample Quantiles"
 - `color` _str, optional_ - Color for data points. Default: `#2c3e50`
-- `title` _str, optional_ - Plot title. Default: "Q-Q Plot"
+- `title` _str, optional_ - Plot title. Default: auto-generated from dist name
 - `line_color` _str, optional_ - Color for reference line. Default: `#e74c3c`
-- `show_legend` _bool, optional_ - If True, shows legend with regression line equation. Default: True
-- `show_bands` _bool, optional_ - If True, shows confidence bands around the line (like R). Default: True
+- `show_legend` _bool, optional_ - If True, shows legend. Default: True
+- `show_bands` _bool, optional_ - If True, shows confidence bands (only for norm). Default: True
 - `band_alpha` _float, optional_ - Transparency of confidence bands. Default: 0.2
   
 
@@ -615,28 +634,22 @@ the points will approximately lie on a straight line.
 <h4>Example:</h4>
 
 ```python
-fig, ax = plt.subplots()
-import numpy as np
-# Normal data - points should lie on line
-normal_data = pd.Series(np.random.normal(0, 1, 100))
-plot_qq(ax, normal_data, title="Normal Data Q-Q Plot")
-plt.show()
-# Without confidence bands
-plot_qq(ax, normal_data, show_bands=False)
-plt.show()
-# Skewed data - points will deviate from line
-skewed_data = pd.Series(np.random.exponential(1, 100))
-plot_qq(ax, skewed_data, title="Skewed Data Q-Q Plot")
-plt.show()
+# Test normality
+plot_qq(ax, data, dist="norm", title="Q-Q Normal")
+
+# Test lognormality
+plot_qq(ax, data, dist="lognorm", title="Q-Q Lognormal")
+
+# Compare multiple distributions
+fig, axes = setup_plots(nrows=2, ncols=2)
+for ax, d in zip(axes.flat, ["norm", "lognorm", "gamma", "expon"]):
+    plot_qq(ax, data, dist=d)
 ```
   
   Interpretation:
-  - Points on the line: Data follows normal distribution
-  - Points within bands: Acceptable deviation from normality
-  - S-shaped curve: Heavy-tailed distribution
-  - Inverted S-curve: Light-tailed distribution
-  - Points above line at ends: Right-skewed
-  - Points below line at ends: Left-skewed
+  - Points on the line: Data follows the distribution
+  - Points within bands: Acceptable deviation (norm only)
+  - Systematic deviations: Data doesn't follow the distribution
 
 
 ---

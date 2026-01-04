@@ -46,6 +46,10 @@
   * [rgamma](#rgamma)
   * [rbeta](#rbeta)
   * [rexp](#rexp)
+  * [dweibull](#dweibull)
+  * [pweibull](#pweibull)
+  * [qweibull](#qweibull)
+  * [rweibull](#rweibull)
 
 
 ---
@@ -1594,4 +1598,165 @@ rexp(100, rate=0.5)  # mean = 2
   
   R equivalent:
   rexp(n, rate)
+
+
+---
+### dweibull
+
+```python
+def dweibull(x: Union[float, np.ndarray, pd.Series],
+             shape: float,
+             scale: float = 1) -> Union[float, np.ndarray]
+```
+
+Calculate Weibull distribution density (like R's dweibull()).
+
+Returns the probability density function (PDF) value at x for a Weibull distribution.
+
+<h4>Arguments:</h4>
+
+- `x` _float | np.ndarray | pd.Series_ - Value(s) at which to evaluate density (x >= 0)
+- `shape` _float_ - Shape parameter (k > 0)
+- `scale` _float, optional_ - Scale parameter (lambda > 0). Default: 1
+  
+
+<h4>Returns:</h4>
+
+  float | np.ndarray: Density value(s) at x
+  
+
+<h4>Example:</h4>
+
+```python
+# Density at x = 1
+dweibull(1, shape=2, scale=1)
+
+# For plotting
+x = seq(0, 5, length_out=200)
+y = dweibull(x, shape=2, scale=1)
+plot_line(ax, y, x=x)
+```
+  
+
+<h4>Notes:</h4>
+
+  - Mean: scale * Γ(1 + 1/shape)
+  - When shape=1, Weibull reduces to exponential distribution
+  - When shape=2, it's the Rayleigh distribution
+  
+  R equivalent:
+  dweibull(x, shape, scale)
+
+
+---
+### pweibull
+
+```python
+def pweibull(q: Union[float, np.ndarray, pd.Series],
+             shape: float,
+             scale: float = 1,
+             lower_tail: bool = True) -> Union[float, np.ndarray]
+```
+
+Calculate Weibull distribution cumulative probability (like R's pweibull()).
+
+Returns P(X <= q) for a Weibull distribution.
+
+<h4>Arguments:</h4>
+
+- `q` _float | np.ndarray | pd.Series_ - Quantile value(s)
+- `shape` _float_ - Shape parameter (k)
+- `scale` _float, optional_ - Scale parameter (lambda). Default: 1
+- `lower_tail` _bool, optional_ - If True, returns P(X <= q), else P(X > q). Default: True
+  
+
+<h4>Returns:</h4>
+
+  float | np.ndarray: Probability value(s)
+  
+
+<h4>Example:</h4>
+
+```python
+# P(X <= 1) for Weibull(shape=2, scale=1)
+pweibull(1, shape=2, scale=1)
+
+# P(X > 2)
+pweibull(2, shape=2, scale=1, lower_tail=False)
+```
+  
+  R equivalent:
+  pweibull(q, shape, scale, lower.tail=TRUE)
+
+
+---
+### qweibull
+
+```python
+def qweibull(p: Union[float, np.ndarray, pd.Series],
+             shape: float,
+             scale: float = 1,
+             lower_tail: bool = True) -> Union[float, np.ndarray]
+```
+
+Calculate Weibull distribution quantiles (like R's qweibull()).
+
+Returns the value x such that P(X <= x) = p for a Weibull distribution.
+
+<h4>Arguments:</h4>
+
+- `p` _float | np.ndarray | pd.Series_ - Probability value(s) between 0 and 1
+- `shape` _float_ - Shape parameter (k)
+- `scale` _float, optional_ - Scale parameter (lambda). Default: 1
+- `lower_tail` _bool, optional_ - If True, p = P(X <= x), else p = P(X > x). Default: True
+  
+
+<h4>Returns:</h4>
+
+  float | np.ndarray: Quantile value(s)
+  
+
+<h4>Example:</h4>
+
+```python
+# Median of Weibull(shape=2, scale=1)
+qweibull(0.5, shape=2, scale=1)
+
+# 90th percentile
+qweibull(0.9, shape=2, scale=1)
+```
+  
+  R equivalent:
+  qweibull(p, shape, scale, lower.tail=TRUE)
+
+
+---
+### rweibull
+
+```python
+def rweibull(n: int, shape: float, scale: float = 1) -> np.ndarray
+```
+
+Generate random Weibull variates (like R's rweibull()).
+
+<h4>Arguments:</h4>
+
+- `n` _int_ - Number of observations to generate
+- `shape` _float_ - Shape parameter (k)
+- `scale` _float, optional_ - Scale parameter (lambda). Default: 1
+  
+
+<h4>Returns:</h4>
+
+- `np.ndarray` - Array of n random values from Weibull distribution
+  
+
+<h4>Example:</h4>
+
+```python
+rweibull(100, shape=2, scale=1)
+```
+  
+  R equivalent:
+  rweibull(n, shape, scale)
 

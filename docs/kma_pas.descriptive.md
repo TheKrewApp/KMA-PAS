@@ -28,6 +28,7 @@
   * [moors](#moors)
   * [outliers](#outliers)
   * [descdist](#descdist)
+  * [fit\_dist](#fit_dist)
 
 
 ---
@@ -685,4 +686,61 @@ descdist(y, boot=100, obs_col="blue", boot_col="darkgreen")
 z = pd.Series(np.random.poisson(2, 100))
 descdist(z, discrete=True, boot=100)
 ```
+
+
+---
+### fit_dist
+
+```python
+def fit_dist(data: pd.Series,
+             distributions: list[str] | None = None,
+             sort_by: str = "AIC") -> pd.DataFrame
+```
+
+Fit multiple distributions to data and compare using AIC/BIC.
+
+Fits specified distributions to the data using Maximum Likelihood Estimation
+and returns a comparison table sorted by information criterion.
+
+<h4>Arguments:</h4>
+
+- `data` _pd.Series_ - Input data to fit distributions to
+- `distributions` _list[str], optional_ - List of distributions to fit.
+- `Default` - ["norm", "lognorm", "gamma", "expon", "weibull", "logistic"]
+- `Available` - "norm", "lognorm", "gamma", "expon", "weibull", "logistic", "beta", "uniform"
+- `sort_by` _str, optional_ - Sort results by "AIC" or "BIC". Default: "AIC"
+  
+
+<h4>Returns:</h4>
+
+- `pd.DataFrame` - Table with columns:
+  - distribution: Name of distribution
+  - AIC: Akaike Information Criterion (lower is better)
+  - BIC: Bayesian Information Criterion (lower is better)
+  - params: Fitted parameters as dict
+  
+
+<h4>Example:</h4>
+
+```python
+# Fit default distributions
+results = fit_dist(chol)
+print(results)
+
+# Fit specific distributions
+results = fit_dist(chol, distributions=["norm", "lognorm", "gamma"])
+
+# Sort by BIC instead of AIC
+results = fit_dist(chol, sort_by="BIC")
+```
+  
+
+<h4>Notes:</h4>
+
+  - Lower AIC/BIC values indicate better fit
+  - AIC penalizes model complexity less than BIC
+  - Use with plot_qq() to visually verify the best fit
+  
+  Reference:
+  Similar to R's fitdistrplus::fitdist()
 
