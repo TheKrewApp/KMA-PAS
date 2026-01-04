@@ -38,7 +38,7 @@ def shapiro_test(data: pd.Series) -> Tuple[float, float]:
                        If p >= 0.05, fail to reject (data could be normal)
 
     Example:
-        ```py
+        ```python
         data = pd.Series(np.random.normal(0, 1, 100))
         stat, p = shapiro_test(data)
         print(f"W = {stat:.4f}, p-value = {p:.4f}")
@@ -115,21 +115,21 @@ def t_test(
             - 'df': Degrees of freedom
 
     Example:
-        ```py
+        ```python
         # One-sample t-test: Is mean = 0?
         data = pd.Series([1.2, 2.3, 1.8, 2.1, 1.9])
         result = t_test(data, mu=0)
         print(f"t = {result['statistic']:.3f}, p = {result['p_value']:.3f}")
         ```
 
-        ```py
+        ```python
         # Two-sample t-test: Are means equal?
         group1 = pd.Series([23, 25, 27, 29, 31])
         group2 = pd.Series([18, 20, 22, 24, 26])
         result = t_test(group1, group2)
         ```
 
-        ```py
+        ```python
         # Paired t-test
         before = pd.Series([120, 135, 128, 142, 138])
         after = pd.Series([115, 130, 125, 138, 135])
@@ -255,7 +255,7 @@ def var_test(
             - 'df': Tuple of (df1, df2)
 
     Example:
-        ```py
+        ```python
         group1 = pd.Series([23, 25, 27, 29, 31, 24, 26])
         group2 = pd.Series([18, 20, 22, 24, 26, 19, 21, 23])
         result = var_test(group1, group2)
@@ -330,14 +330,14 @@ def ks_test(x: pd.Series, y: Union[pd.Series, str] = "norm") -> Tuple[float, flo
             - p_value: p-value for the test
 
     Example:
-        ```py
+        ```python
         # Test for normality
         data = pd.Series(np.random.normal(0, 1, 100))
         stat, p = ks_test(data, "norm")
         print(f"D = {stat:.4f}, p = {p:.4f}")
         ```
 
-        ```py
+        ```python
         # Compare two samples
         sample1 = pd.Series(np.random.normal(0, 1, 50))
         sample2 = pd.Series(np.random.normal(0.5, 1, 50))
@@ -395,7 +395,7 @@ def lillie_test(data: pd.Series) -> Tuple[float, float]:
                        If p < 0.05, reject H0 (data not normal)
 
     Example:
-        ```py
+        ```python
         data = pd.Series(np.random.normal(0, 1, 100))
         stat, p = lillie_test(data)
         print(f"Lilliefors: D = {stat:.4f}, p = {p:.4f}")
@@ -463,7 +463,7 @@ def anderson_test(
             - 'p_value': Approximate p-value (for normal distribution)
 
     Example:
-        ```py
+        ```python
         from kma_pas import anderson_test, mean, sd
         data = pd.Series(np.random.normal(5, 2, 100))
         # Test with estimated parameters (default)
@@ -612,7 +612,7 @@ def chi2_test(table: pd.DataFrame) -> dict:
             - expected: expected frequencies
 
     Example:
-        ```py
+        ```python
         t = table(clarity, color)
         result = chi2_test(t)
         # p < 0.05 → variables are related
@@ -657,7 +657,7 @@ def cramers_v(table: pd.DataFrame) -> float:
         - > 0.5: Strong (silný)
 
     Example:
-        ```py
+        ```python
         t = table(clarity, color)
         v = cramers_v(t)
         print(f"Cramér's V = {v:.4f}")
@@ -716,21 +716,21 @@ def wilcox_test(
             - 'method': Description of test performed
 
     Example:
-        ```py
+        ```python
         # One-sample Wilcoxon signed rank test
         data = pd.Series([12, 15, 18, 21, 24, 19, 16])
         result = wilcox_test(data, mu=20, alternative="less")
         print(f"W = {result['statistic']:.0f}, p = {result['p_value']:.4f}")
         ```
 
-        ```py
+        ```python
         # Two-sample Wilcoxon rank sum test (Mann-Whitney U)
         group1 = pd.Series([23, 25, 27, 29, 31])
         group2 = pd.Series([18, 20, 22, 24, 26])
         result = wilcox_test(group1, group2)
         ```
 
-        ```py
+        ```python
         # Paired Wilcoxon signed rank test
         before = pd.Series([120, 135, 128, 142, 138])
         after = pd.Series([115, 130, 125, 138, 135])

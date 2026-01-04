@@ -7,6 +7,7 @@ from scipy import stats
 
 from kma_pas.distributions import (
     dnorm, pnorm, qnorm, rnorm,
+    qt,
     dunif, punif, runif,
     dbinom, pbinom, qbinom, rbinom,
     dpois, ppois, qpois, rpois,
@@ -95,6 +96,38 @@ def test_rnorm_mean_sd():
     result = rnorm(10000, mean=10, sd=3)
     assert np.isclose(result.mean(), 10, atol=0.1)
     assert np.isclose(result.std(), 3, atol=0.1)
+
+
+# ============================================================================
+# T-Distribution Tests
+# ============================================================================
+
+def test_qt_median():
+    """Test t-distribution quantile at p=0.5 should be 0."""
+    result = qt(0.5, df=10)
+    assert np.isclose(result, 0, atol=1e-10)
+
+
+def test_qt_975_df10():
+    """Test t-distribution 97.5% quantile with df=10."""
+    result = qt(0.975, df=10)
+    expected = stats.t.ppf(0.975, 10)
+    assert np.isclose(result, expected, rtol=1e-10)
+
+
+def test_qt_array():
+    """Test t-distribution quantiles with array input."""
+    p = np.array([0.025, 0.5, 0.975])
+    result = qt(p, df=20)
+    expected = stats.t.ppf(p, 20)
+    assert np.allclose(result, expected, rtol=1e-10)
+
+
+def test_qt_lower_tail_false():
+    """Test t-distribution quantile with lower_tail=False."""
+    result = qt(0.05, df=15, lower_tail=False)
+    expected = stats.t.isf(0.05, 15)
+    assert np.isclose(result, expected, rtol=1e-10)
 
 
 # ============================================================================
@@ -306,43 +339,43 @@ def test_rhyper_shape():
 
 def test_dlnorm_basic():
     """Test lognormal density."""
-    result = dlnorm(1, meanlog=0, sdlog=1)
+    result = dlnorm(1, mean=0, sd=1)
     expected = stats.lognorm.pdf(1, s=1, scale=np.exp(0))
     assert np.isclose(result, expected, rtol=1e-10)
 
 
 def test_dlnorm_custom_params():
     """Test lognormal density with custom parameters."""
-    result = dlnorm(2, meanlog=1, sdlog=0.5)
+    result = dlnorm(2, mean=1, sd=0.5)
     expected = stats.lognorm.pdf(2, s=0.5, scale=np.exp(1))
     assert np.isclose(result, expected, rtol=1e-10)
 
 
 def test_plnorm_basic():
     """Test lognormal CDF."""
-    result = plnorm(1, meanlog=0, sdlog=1)
+    result = plnorm(1, mean=0, sd=1)
     expected = stats.lognorm.cdf(1, s=1, scale=np.exp(0))
     assert np.isclose(result, expected, rtol=1e-10)
 
 
 def test_plnorm_median():
     """Test lognormal CDF at median."""
-    # Median of lognormal is exp(meanlog)
-    result = plnorm(np.exp(2), meanlog=2, sdlog=1)
+    # Median of lognormal is exp(mean)
+    result = plnorm(np.exp(2), mean=2, sd=1)
     assert np.isclose(result, 0.5, rtol=1e-10)
 
 
 def test_qlnorm_median():
     """Test lognormal quantile at 50%."""
-    result = qlnorm(0.5, meanlog=2, sdlog=1)
+    result = qlnorm(0.5, mean=2, sd=1)
     expected = np.exp(2)
     assert np.isclose(result, expected, rtol=1e-10)
 
 
 def test_qlnorm_quartiles():
     """Test lognormal quartiles."""
-    q1 = qlnorm(0.25, meanlog=0, sdlog=1)
-    q3 = qlnorm(0.75, meanlog=0, sdlog=1)
+    q1 = qlnorm(0.25, mean=0, sd=1)
+    q3 = qlnorm(0.75, mean=0, sd=1)
     assert q1 < q3
     assert q1 > 0
 
@@ -642,7 +675,7 @@ def test_distribution_negative_values():
     assert dnorm(-1, mean=0, sd=1) > 0
     
     # Lognormal returns 0 for negative x
-    assert dlnorm(-1, meanlog=0, sdlog=1) == 0
+    assert dlnorm(-1, mean=0, sd=1) == 0
     
     # Exponential returns 0 for negative x
     assert dexp(-1, rate=1) == 0

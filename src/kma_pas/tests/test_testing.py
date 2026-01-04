@@ -12,7 +12,9 @@ from kma_pas.testing import (
     ks_test,
     lillie_test,
     anderson_test,
-    wilcox_test
+    wilcox_test,
+    chi2_test,
+    cramers_v,
 )
 
 
@@ -488,11 +490,121 @@ def test_comparison_t_vs_wilcox():
     """Compare t-test and Wilcoxon test on same data."""
     np.random.seed(42)
     data = pd.Series(np.random.normal(10, 2, 30))
-    
+
     t_result = t_test(data, mu=10)
     w_result = wilcox_test(data, mu=10)
-    
+
     # Both should give similar conclusions for normal data
     # (both should not reject H0: location = 10)
     assert t_result["p_value"] > 0.05
     assert w_result["p_value"] > 0.05
+
+
+# Tests for chi2_test
+def test_chi2_test_independent(capsys):
+    """Test chi2_test with independent variables."""
+    # Create a table where variables are roughly independent
+    data = pd.DataFrame(
+        [[10, 10, 10], [10, 10, 10], [10, 10, 10]],
+        index=["A", "B", "C"],
+        columns=["X", "Y", "Z"],
+    )
+    result = chi2_test(data)
+
+    assert "statistic" in result
+    assert "p_value" in result
+    assert "dof" in result
+    assert "expected" in result
+    assert result["p_value"] > 0.05  # Should not reject independence
+
+
+def test_chi2_test_dependent(capsys):
+    """Test chi2_test with dependent variables."""
+    # Create a table with clear dependency (diagonal dominance)
+    data = pd.DataFrame(
+        [[50, 1, 1], [1, 50, 1], [1, 1, 50]],
+        index=["A", "B", "C"],
+        columns=["X", "Y", "Z"],
+    )
+    result = chi2_test(data)
+
+    assert result["p_value"] < 0.05  # Should reject independence
+
+
+def test_chi2_test_returns_expected(capsys):
+    """Test chi2_test returns expected frequencies."""
+    data = pd.DataFrame(
+        [[10, 20], [30, 40]],
+        index=["A", "B"],
+        columns=["X", "Y"],
+    )
+    result = chi2_test(data)
+
+    assert isinstance(result["expected"], pd.DataFrame)
+    assert result["expected"].shape == data.shape
+
+
+def test_chi2_test_dof(capsys):
+    """Test chi2_test degrees of freedom calculation."""
+    # dof = (rows - 1) * (cols - 1)
+    data = pd.DataFrame(
+        [[10, 20, 30], [40, 50, 60]],
+        index=["A", "B"],
+        columns=["X", "Y", "Z"],
+    )
+    result = chi2_test(data)
+
+    # (2-1) * (3-1) = 2
+    assert result["dof"] == 2
+
+
+# Tests for cramers_v
+def test_cramers_v_independent(capsys):
+    """Test cramers_v with independent variables."""
+    data = pd.DataFrame(
+        [[10, 10, 10], [10, 10, 10], [10, 10, 10]],
+        index=["A", "B", "C"],
+        columns=["X", "Y", "Z"],
+    )
+    result = cramers_v(data)
+
+    assert isinstance(result, float)
+    assert result < 0.1  # Negligible association
+
+
+def test_cramers_v_strong_association(capsys):
+    """Test cramers_v with strong association."""
+    # Perfect diagonal association
+    data = pd.DataFrame(
+        [[50, 0, 0], [0, 50, 0], [0, 0, 50]],
+        index=["A", "B", "C"],
+        columns=["X", "Y", "Z"],
+    )
+    result = cramers_v(data)
+
+    assert result > 0.9  # Should be very high (close to 1)
+
+
+def test_cramers_v_range(capsys):
+    """Test cramers_v is in valid range [0, 1]."""
+    data = pd.DataFrame(
+        [[5, 15, 10], [20, 10, 5], [15, 5, 20]],
+        index=["A", "B", "C"],
+        columns=["X", "Y", "Z"],
+    )
+    result = cramers_v(data)
+
+    assert 0 <= result <= 1
+
+
+def test_cramers_v_2x2_table(capsys):
+    """Test cramers_v with 2x2 table."""
+    data = pd.DataFrame(
+        [[30, 10], [10, 30]],
+        index=["A", "B"],
+        columns=["X", "Y"],
+    )
+    result = cramers_v(data)
+
+    assert isinstance(result, float)
+    assert result > 0.3  # Should show moderate association

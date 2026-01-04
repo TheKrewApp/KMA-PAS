@@ -1,16 +1,19 @@
 # Table of Contents
 
-* [kma\_pas.testing](#kma_pas.testing)
-  * [shapiro\_test](#kma_pas.testing.shapiro_test)
-  * [t\_test](#kma_pas.testing.t_test)
-  * [var\_test](#kma_pas.testing.var_test)
-  * [ks\_test](#kma_pas.testing.ks_test)
-  * [lillie\_test](#kma_pas.testing.lillie_test)
-  * [anderson\_test](#kma_pas.testing.anderson_test)
+* [kma\_pas.testing](#testing)
+  * [shapiro\_test](#shapiro_test)
+  * [t\_test](#t_test)
+  * [var\_test](#var_test)
+  * [ks\_test](#ks_test)
+  * [lillie\_test](#lillie_test)
+  * [anderson\_test](#anderson_test)
+  * [chi2\_test](#chi2_test)
+  * [cramers\_v](#cramers_v)
+  * [wilcox\_test](#wilcox_test)
 
-<a id="kma_pas.testing"></a>
 
-# kma\_pas.testing
+---
+### kma_pas.testing
 
 Statistical hypothesis testing functions (like R's test functions).
 
@@ -19,12 +22,15 @@ Functions for testing statistical hypotheses:
 - lillie_test: Lilliefors test for normality
 - anderson_test: Anderson-Darling test for normality
 - t_test: One-sample, two-sample, and paired t-tests
+- wilcox_test: Wilcoxon rank sum test (one-sample or two-sample)
 - var_test: F-test for equality of variances
 - ks_test: Kolmogorov-Smirnov test
+- chi2_test: Chi-square test of independence for categorical variables
+- cramers_v: Cramér's V measure of association for categorical variables
 
-<a id="kma_pas.testing.shapiro_test"></a>
 
-#### shapiro\_test
+---
+### shapiro_test
 
 ```python
 def shapiro_test(data: pd.Series) -> Tuple[float, float]
@@ -35,12 +41,12 @@ Perform Shapiro-Wilk test for normality (like R's shapiro.test()).
 The Shapiro-Wilk test tests the null hypothesis that the data was drawn
 from a normal distribution.
 
-**Arguments**:
+<h4>Arguments:</h4>
 
 - `data` _pd.Series_ - Input data (sample size should be between 3 and 5000)
   
 
-**Returns**:
+<h4>Returns:</h4>
 
   Tuple[float, float]: (statistic, p_value)
   - statistic: W statistic (closer to 1 indicates more normality)
@@ -49,20 +55,20 @@ from a normal distribution.
   If p >= 0.05, fail to reject (data could be normal)
   
 
-**Example**:
+<h4>Example:</h4>
 
-    ```py
-    data = pd.Series(np.random.normal(0, 1, 100))
-    stat, p = shapiro_test(data)
-    print(f"W = {stat:.4f}, p-value = {p:.4f}")
-    if p < 0.05:
-    print("Data is NOT normally distributed")
-    else:
-    print("Data could be normally distributed")
-    ```
+```python
+data = pd.Series(np.random.normal(0, 1, 100))
+stat, p = shapiro_test(data)
+print(f"W = {stat:.4f}, p-value = {p:.4f}")
+if p < 0.05:
+print("Data is NOT normally distributed")
+else:
+print("Data could be normally distributed")
+```
   
 
-**Notes**:
+<h4>Notes:</h4>
 
   - For small samples (n < 50), test may lack power
   - For large samples (n > 5000), even small deviations may be significant
@@ -71,9 +77,9 @@ from a normal distribution.
   R equivalent:
   shapiro.test(x)
 
-<a id="kma_pas.testing.t_test"></a>
 
-#### t\_test
+---
+### t_test
 
 ```python
 def t_test(x: pd.Series,
@@ -89,7 +95,7 @@ Perform Student's t-test (like R's t.test()).
 
 Performs one-sample, two-sample, or paired t-test depending on parameters.
 
-**Arguments**:
+<h4>Arguments:</h4>
 
 - `x` _pd.Series_ - First sample (or only sample for one-sample test)
 - `y` _pd.Series, optional_ - Second sample for two-sample test. Default: None
@@ -104,7 +110,7 @@ Performs one-sample, two-sample, or paired t-test depending on parameters.
 - `conf_level` _float, optional_ - Confidence level (0-1). Default: 0.95
   
 
-**Returns**:
+<h4>Returns:</h4>
 
 - `dict` - Dictionary containing:
   - 'statistic': t-statistic
@@ -114,35 +120,35 @@ Performs one-sample, two-sample, or paired t-test depending on parameters.
   - 'df': Degrees of freedom
   
 
-**Example**:
+<h4>Example:</h4>
 
-    ```py
-    # One-sample t-test: Is mean = 0?
-    data = pd.Series([1.2, 2.3, 1.8, 2.1, 1.9])
-    result = t_test(data, mu=0)
-    print(f"t = {result['statistic']:.3f}, p = {result['p_value']:.3f}")
-    ```
+```python
+# One-sample t-test: Is mean = 0?
+data = pd.Series([1.2, 2.3, 1.8, 2.1, 1.9])
+result = t_test(data, mu=0)
+print(f"t = {result['statistic']:.3f}, p = {result['p_value']:.3f}")
+```
   
-    ```py
-    # Two-sample t-test: Are means equal?
-    group1 = pd.Series([23, 25, 27, 29, 31])
-    group2 = pd.Series([18, 20, 22, 24, 26])
-    result = t_test(group1, group2)
-    ```
+```python
+# Two-sample t-test: Are means equal?
+group1 = pd.Series([23, 25, 27, 29, 31])
+group2 = pd.Series([18, 20, 22, 24, 26])
+result = t_test(group1, group2)
+```
   
-    ```py
-    # Paired t-test
-    before = pd.Series([120, 135, 128, 142, 138])
-    after = pd.Series([115, 130, 125, 138, 135])
-    result = t_test(before, after, paired=True)
-    ```
+```python
+# Paired t-test
+before = pd.Series([120, 135, 128, 142, 138])
+after = pd.Series([115, 130, 125, 138, 135])
+result = t_test(before, after, paired=True)
+```
   
   R equivalent:
   t.test(x, y, mu=0, alternative="two.sided", paired=FALSE, var.equal=TRUE)
 
-<a id="kma_pas.testing.var_test"></a>
 
-#### var\_test
+---
+### var_test
 
 ```python
 def var_test(x: pd.Series,
@@ -157,7 +163,7 @@ Perform F-test for equality of variances (like R's var.test()).
 
 Tests the null hypothesis that the ratio of variances equals 'ratio'.
 
-**Arguments**:
+<h4>Arguments:</h4>
 
 - `x` _pd.Series_ - First sample
 - `y` _pd.Series_ - Second sample
@@ -169,7 +175,7 @@ Tests the null hypothesis that the ratio of variances equals 'ratio'.
 - `conf_level` _float, optional_ - Confidence level. Default: 0.95
   
 
-**Returns**:
+<h4>Returns:</h4>
 
 - `dict` - Dictionary containing:
   - 'statistic': F-statistic
@@ -179,23 +185,23 @@ Tests the null hypothesis that the ratio of variances equals 'ratio'.
   - 'df': Tuple of (df1, df2)
   
 
-**Example**:
+<h4>Example:</h4>
 
-    ```py
-    group1 = pd.Series([23, 25, 27, 29, 31, 24, 26])
-    group2 = pd.Series([18, 20, 22, 24, 26, 19, 21, 23])
-    result = var_test(group1, group2)
-    print(f"F = {result['statistic']:.3f}, p = {result['p_value']:.3f}")
-    if result['p_value'] > 0.05:
-    print("Equal variances (use var.equal=TRUE)")
-    ```
+```python
+group1 = pd.Series([23, 25, 27, 29, 31, 24, 26])
+group2 = pd.Series([18, 20, 22, 24, 26, 19, 21, 23])
+result = var_test(group1, group2)
+print(f"F = {result['statistic']:.3f}, p = {result['p_value']:.3f}")
+if result['p_value'] > 0.05:
+print("Equal variances (use var.equal=TRUE)")
+```
   
   R equivalent:
   var.test(x, y, ratio=1, alternative="two.sided")
 
-<a id="kma_pas.testing.ks_test"></a>
 
-#### ks\_test
+---
+### ks_test
 
 ```python
 def ks_test(x: pd.Series,
@@ -207,7 +213,7 @@ Perform Kolmogorov-Smirnov test (like R's ks.test()).
 Tests whether a sample follows a specified distribution, or whether
 two samples come from the same distribution.
 
-**Arguments**:
+<h4>Arguments:</h4>
 
 - `x` _pd.Series_ - Sample data
 - `y` _pd.Series | str, optional_ - Either a second sample (two-sample test)
@@ -215,36 +221,36 @@ two samples come from the same distribution.
   Distribution names: "norm", "uniform", "expon"
   
 
-**Returns**:
+<h4>Returns:</h4>
 
   Tuple[float, float]: (statistic, p_value)
   - statistic: D statistic (maximum distance between CDFs)
   - p_value: p-value for the test
   
 
-**Example**:
+<h4>Example:</h4>
 
-    ```py
-    # Test for normality
-    data = pd.Series(np.random.normal(0, 1, 100))
-    stat, p = ks_test(data, "norm")
-    print(f"D = {stat:.4f}, p = {p:.4f}")
-    ```
+```python
+# Test for normality
+data = pd.Series(np.random.normal(0, 1, 100))
+stat, p = ks_test(data, "norm")
+print(f"D = {stat:.4f}, p = {p:.4f}")
+```
   
-    ```py
-    # Compare two samples
-    sample1 = pd.Series(np.random.normal(0, 1, 50))
-    sample2 = pd.Series(np.random.normal(0.5, 1, 50))
-    stat, p = ks_test(sample1, sample2)
-    ```
+```python
+# Compare two samples
+sample1 = pd.Series(np.random.normal(0, 1, 50))
+sample2 = pd.Series(np.random.normal(0.5, 1, 50))
+stat, p = ks_test(sample1, sample2)
+```
   
   R equivalent:
   ks.test(x, "pnorm")  # One-sample
   ks.test(x, y)        # Two-sample
 
-<a id="kma_pas.testing.lillie_test"></a>
 
-#### lillie\_test
+---
+### lillie_test
 
 ```python
 def lillie_test(data: pd.Series) -> Tuple[float, float]
@@ -256,12 +262,12 @@ The Lilliefors test is a modified Kolmogorov-Smirnov test for normality.
 Unlike the standard KS test, it estimates parameters from the data,
 making it more appropriate for testing normality.
 
-**Arguments**:
+<h4>Arguments:</h4>
 
 - `data` _pd.Series_ - Input data
   
 
-**Returns**:
+<h4>Returns:</h4>
 
   Tuple[float, float]: (statistic, p_value)
   - statistic: D statistic (maximum distance from normal CDF)
@@ -269,18 +275,18 @@ making it more appropriate for testing normality.
   If p < 0.05, reject H0 (data not normal)
   
 
-**Example**:
+<h4>Example:</h4>
 
-    ```py
-    data = pd.Series(np.random.normal(0, 1, 100))
-    stat, p = lillie_test(data)
-    print(f"Lilliefors: D = {stat:.4f}, p = {p:.4f}")
-    if p > 0.05:
-    print("Data is normally distributed")
-    ```
+```python
+data = pd.Series(np.random.normal(0, 1, 100))
+stat, p = lillie_test(data)
+print(f"Lilliefors: D = {stat:.4f}, p = {p:.4f}")
+if p > 0.05:
+print("Data is normally distributed")
+```
   
 
-**Notes**:
+<h4>Notes:</h4>
 
   - More powerful than KS test for normality
   - Parameters estimated from data (not pre-specified)
@@ -290,9 +296,9 @@ making it more appropriate for testing normality.
   library(nortest)
   lillie.test(x)
 
-<a id="kma_pas.testing.anderson_test"></a>
 
-#### anderson\_test
+---
+### anderson_test
 
 ```python
 def anderson_test(data: pd.Series,
@@ -307,7 +313,7 @@ Perform Anderson-Darling test for distribution fit (like R's ad.test()).
 The Anderson-Darling test is a modification of the Kolmogorov-Smirnov test
 that gives more weight to the tails of the distribution.
 
-**Arguments**:
+<h4>Arguments:</h4>
 
 - `data` _pd.Series_ - Input data
 - `dist` _str, optional_ - Distribution to test against. Default: "pnorm"
@@ -317,7 +323,7 @@ that gives more weight to the tails of the distribution.
 - `**kwargs` - Additional parameters for other distributions
   
 
-**Returns**:
+<h4>Returns:</h4>
 
 - `dict` - Dictionary containing:
   - 'statistic': A² statistic
@@ -326,23 +332,23 @@ that gives more weight to the tails of the distribution.
   - 'p_value': Approximate p-value (for normal distribution)
   
 
-**Example**:
+<h4>Example:</h4>
 
-    ```py
-    from kma_pas import anderson_test, mean, sd
-    data = pd.Series(np.random.normal(5, 2, 100))
-    # Test with estimated parameters (default)
-    result = anderson_test(data, "pnorm")
-    # Test with specified parameters (like R)
-    result = anderson_test(data, "pnorm", mean=mean(data), sd=sd(data))
-    print(f"A² = {result['statistic']:.4f}, p = {result['p_value']:.4f}")
-    # Check at 5% significance level
-    if result['statistic'] < result['critical_values'][2]:  # 5% level
-    print("Data is normally distributed (at 5% level)")
-    ```
+```python
+from kma_pas import anderson_test, mean, sd
+data = pd.Series(np.random.normal(5, 2, 100))
+# Test with estimated parameters (default)
+result = anderson_test(data, "pnorm")
+# Test with specified parameters (like R)
+result = anderson_test(data, "pnorm", mean=mean(data), sd=sd(data))
+print(f"A² = {result['statistic']:.4f}, p = {result['p_value']:.4f}")
+# Check at 5% significance level
+if result['statistic'] < result['critical_values'][2]:  # 5% level
+print("Data is normally distributed (at 5% level)")
+```
   
 
-**Notes**:
+<h4>Notes:</h4>
 
   - More powerful than KS test, especially for tail behavior
   - Critical values provided for different significance levels
@@ -354,4 +360,151 @@ that gives more weight to the tails of the distribution.
   ad.test(x)
   # Or with parameters:
   AndersonDarlingTest(x, "pnorm", mean=mean(x), sd=sd(x))
+
+
+---
+### chi2_test
+
+```python
+def chi2_test(table: pd.DataFrame) -> dict
+```
+
+Perform Chi-square test of independence for a contingency table.
+
+Tests whether two categorical variables are independent.
+
+<h4>Arguments:</h4>
+
+- `table` - Contingency table (from table() function)
+  
+
+<h4>Returns:</h4>
+
+  dict with:
+  - statistic: Chi-square statistic
+  - p_value: p-value
+  - dof: degrees of freedom
+  - expected: expected frequencies
+  
+
+<h4>Example:</h4>
+
+```python
+t = table(clarity, color)
+result = chi2_test(t)
+# p < 0.05 → variables are related
+# p >= 0.05 → cannot reject independence
+```
+
+
+---
+### cramers_v
+
+```python
+def cramers_v(table: pd.DataFrame) -> float
+```
+
+Calculate Cramér's V - measure of association between categorical variables.
+
+Cramér's V is based on chi-square statistic and measures the strength
+of association between two categorical variables.
+
+<h4>Arguments:</h4>
+
+- `table` - Contingency table (from table() function)
+  
+
+<h4>Returns:</h4>
+
+- `float` - Cramér's V coefficient (0 to 1)
+  
+  Interpretation:
+  - < 0.1: Negligible (zanedbatelný)
+  - 0.1 - 0.3: Weak (slabý)
+  - 0.3 - 0.5: Moderate (střední)
+  - > 0.5: Strong (silný)
+  
+
+<h4>Example:</h4>
+
+```python
+t = table(clarity, color)
+v = cramers_v(t)
+print(f"Cramér's V = {v:.4f}")
+```
+
+
+---
+### wilcox_test
+
+```python
+def wilcox_test(x: pd.Series,
+                y: Optional[pd.Series] = None,
+                mu: float = 0,
+                alternative: Literal["two.sided", "less",
+                                     "greater"] = "two.sided",
+                paired: bool = False,
+                conf_level: float = 0.95) -> dict
+```
+
+Perform Wilcoxon rank sum or signed rank test (like R's wilcox.test()).
+
+Performs one-sample Wilcoxon signed rank test or two-sample Wilcoxon rank sum test
+(Mann-Whitney U test) depending on parameters. Non-parametric alternative to t-test.
+
+<h4>Arguments:</h4>
+
+- `x` _pd.Series_ - First sample (or only sample for one-sample test)
+- `y` _pd.Series, optional_ - Second sample for two-sample test. Default: None
+- `mu` _float, optional_ - Hypothesized location shift for one-sample/paired test. Default: 0
+- `alternative` _str, optional_ - Alternative hypothesis. Default: "two.sided"
+  - "two.sided": Location differs from mu (or two samples differ)
+  - "less": Location is less than mu (or x < y)
+  - "greater": Location is greater than mu (or x > y)
+- `paired` _bool, optional_ - If True, perform paired test. Default: False
+- `conf_level` _float, optional_ - Confidence level (not computed). Default: 0.95
+  
+
+<h4>Returns:</h4>
+
+- `dict` - Dictionary containing:
+  - 'statistic': Test statistic (W for signed rank, U for rank sum)
+  - 'p_value': p-value
+  - 'method': Description of test performed
+  
+
+<h4>Example:</h4>
+
+```python
+# One-sample Wilcoxon signed rank test
+data = pd.Series([12, 15, 18, 21, 24, 19, 16])
+result = wilcox_test(data, mu=20, alternative="less")
+print(f"W = {result['statistic']:.0f}, p = {result['p_value']:.4f}")
+```
+  
+```python
+# Two-sample Wilcoxon rank sum test (Mann-Whitney U)
+group1 = pd.Series([23, 25, 27, 29, 31])
+group2 = pd.Series([18, 20, 22, 24, 26])
+result = wilcox_test(group1, group2)
+```
+  
+```python
+# Paired Wilcoxon signed rank test
+before = pd.Series([120, 135, 128, 142, 138])
+after = pd.Series([115, 130, 125, 138, 135])
+result = wilcox_test(before, after, paired=True)
+```
+  
+
+<h4>Notes:</h4>
+
+  - Non-parametric alternative to t-test
+  - Does not assume normality
+  - Tests median (not mean)
+  - One-sample test: Wilcoxon signed rank test
+  - Two-sample test: Wilcoxon rank sum test (= Mann-Whitney U test)
+  
+  R equivalent:
+  wilcox.test(x, y, mu=0, alternative="two.sided", paired=FALSE)
 

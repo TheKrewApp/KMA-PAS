@@ -18,7 +18,7 @@ functions:
 - plot_line: Create a line graph.
 - plot_scatter: Create a scatter plot.
 - plot_box: Create a box plot (single or multiple, accepts DataFrame from pivot).
-- plot_distribution: Create a distribution plot.
+- plot_dist: Create a distribution plot.
 - plot_poly: Create a frequency polygon.
 - plot_qq: Create a Q-Q plot for normality testing.
 - plot_pmf: Plot probability mass function for discrete distributions.
@@ -144,20 +144,20 @@ def setup_plots(
                 - 2D array of Axes if nrows>1 and ncols>1
 
     Example:
-        ```py
+        ```python
         # Single plot
         fig, ax = setup_plots()
         plot_bar(ax, values, labels=labels)
         ```
 
-        ```py
+        ```python
         # Multiple plots in grid
         fig, axes = setup_plots(nrows=2, ncols=2, figsize=(12, 10))
         plot_hist(axes[0, 0], data1)
         plot_scatter(axes[0, 1], data2)
         ```
 
-        ```py
+        ```python
         # With custom gap between plots (15mm)
         fig, axes = setup_plots(nrows=4, ncols=2, gap=15, experimental=True)
         ```
@@ -209,7 +209,7 @@ def show_plots():
         None
 
     Example:
-        ```py
+        ```python
         fig, ax = setup_plots()
         plot_hist(ax, data)
         show_plots()  # Opens plot window
@@ -247,8 +247,8 @@ def plot_bar(
             - pd.DataFrame: Creates grouped or stacked bars (one group per row, one series per column)
         xlabel (str, optional): Label for the x-axis. Default: "Categories"
         ylabel (str, optional): Label for the y-axis. Default: "Frequency"
-        color (str | List[str], optional): 
-            - Single color string (e.g., "red", "#FF0000"): All bars use this color
+        color (str | List[str], optional):
+            - Single color string (e.g., "red", `#FF0000`): All bars use this color
             - List of colors: Each bar/series gets a different color
             - Empty string "": Automatically selects colors from palette (default)
         labels (Sequence[str | int], optional): Custom labels for categories on x-axis. 
@@ -265,14 +265,14 @@ def plot_bar(
         None: Modifies the axes object in place
 
     Example:
-        ```py
+        ```python
         fig, ax = plt.subplots()
         values = pd.Series([10, 20, 15, 25])
         labels = ['A', 'B', 'C', 'D']
         plot_bar(ax, values, labels=labels, title="Sales by Category", color="skyblue")
         ```
         
-        ```py
+        ```python
         # Grouped bars with DataFrame
         df = pd.DataFrame({'Q1': [10, 20], 'Q2': [15, 25]}, index=['Product A', 'Product B'])
         plot_bar(ax, df, title="Quarterly Sales")
@@ -394,7 +394,7 @@ def plot_pie(
         None: Modifies the axes object in place
 
     Example:
-        ```py
+        ```python
         fig, ax = plt.subplots()
         values = pd.Series([30, 50, 20])
         labels = ['Category A', 'Category B', 'Category C']
@@ -449,6 +449,8 @@ def plot_hist(
     break_type: str = "pretty",
     show_values: bool = False,
     density: bool = False,
+    percentiles: List[float] | None = None,
+    show_mean: bool = False,
 ):
     """Create a histogram showing the distribution of continuous data.
 
@@ -476,23 +478,33 @@ def plot_hist(
         density (bool, optional): If True, plots probability density instead of frequency.
             This makes the histogram compatible with density curves from dnorm().
             Area under histogram = 1. Default: False
+        percentiles (List[float], optional): List of percentiles to mark on the plot (e.g., [2.5, 97.5] for 95% CI).
+            Draws red dashed vertical lines at the specified percentiles. Default: None
+        show_mean (bool, optional): If True, draws a navy solid vertical line at the mean.
+            Useful for bootstrap distributions. Default: False
 
     Returns:
         None: Modifies the axes object in place
 
     Example:
-        ```py
+        ```python
         fig, ax = plt.subplots()
         data = pd.Series([1, 2, 2, 3, 3, 3, 4, 4, 5])
         plot_hist(ax, data, breaks=5, title="Data Distribution", xlabel="Value")
         ```
         
-        ```py
+        ```python
         # With density for overlaying normal curve
         plot_hist(ax, data, density=True)
         x = seq(min(data), max(data), by=0.1)
         y = dnorm(x, mean(data), sd(data))
         plot_line(ax, y, x=x, color='red')
+        ```
+        
+        ```py
+        # Bootstrap distribution with confidence intervals
+        plot_hist(ax, bootstrap_means, percentiles=[2.5, 97.5], show_mean=True,
+                  title='Bootstrap Distribution', color='honeydew')
         ```
     """
     if values is None:
@@ -553,6 +565,24 @@ def plot_hist(
                 else:
                     ax.text(x_pos, y_pos, str(int(height)), ha="center", va="bottom", fontsize=9)
 
+    # Draw percentile lines if requested
+    if percentiles is not None:
+        percentile_values = np.percentile(values.dropna(), percentiles)
+        for pct, val in zip(percentiles, percentile_values):
+            ax.axvline(val, color='red', linewidth=2, linestyle='--', 
+                      label=f'{pct}% = {val:.2f}')
+    
+    # Draw mean line if requested
+    if show_mean:
+        from kma_pas.descriptive import mean as kma_mean
+        mean_val = kma_mean(values.dropna())
+        ax.axvline(mean_val, color='navy', linewidth=3, 
+                  label=f'Průměr = {mean_val:.2f}')
+    
+    # Add legend if percentiles or mean were drawn
+    if percentiles is not None or show_mean:
+        ax.legend()
+
     # Set x-axis ticks to match bin edges for clarity
     ax.set_xticks(bin_edges)
 
@@ -575,12 +605,14 @@ def plot_line(
     x: List[Union[int, float]] | pd.Series | None = None,
     title: str = "",
     linestyle: str = "-",
+    fill: str | None = None,
+    fill_alpha: float = 0.3,
 ):
     """Create a line graph connecting data points.
 
     Args:
         ax (Axes): Matplotlib axes object to draw the plot on
-        values (pd.Series | pd.DataFrame | Sequence): 
+        values (pd.Series | pd.DataFrame | Sequence):
             - If x parameter provided: y-values for the line
             - pd.DataFrame with 2 columns: First column = x, second column = y
             - pd.Series: y-values, uses indices as x-values
@@ -590,21 +622,30 @@ def plot_line(
         x (pd.Series | List, optional): X-values for the line. If None, derives from values. Default: None
         title (str, optional): Title of the plot. If empty, preserves existing title. Default: ""
         linestyle (str, optional): Line style ('-', '--', '-.', ':'). Default: "-"
+        fill (str, optional): Fill color for area under the curve. If None, no fill. Default: None
+        fill_alpha (float, optional): Transparency of fill (0.0-1.0). Default: 0.3
 
     Returns:
         None: Modifies the axes object in place. Preserves existing labels if not explicitly provided.
 
     Example:
-        ```py
+        ```python
         fig, ax = plt.subplots()
         x = pd.Series([1, 2, 3, 4, 5])
         y = pd.Series([2, 4, 6, 8, 10])
         plot_line(ax, y, x=x, title="Linear Growth", xlabel="Time", ylabel="Value")
         ```
-        
-        ```py
+
+        ```python
         # Overlay on existing plot without changing labels
         plot_line(ax, y2, x=x, color="red")  # Labels preserved
+        ```
+
+        ```python
+        # Fill area under curve (e.g., for probability density)
+        x = seq(150, 170, by=0.5)
+        y = dnorm(x, mean=180, sd=7)
+        plot_line(ax, y, x=x, fill="blue")
         ```
     """
     # Save current labels to preserve them if not explicitly provided
@@ -630,7 +671,11 @@ def plot_line(
     plot_color = color if isinstance(color, str) else (color[0] if color else "blue")
     df = pd.Series(clean_y.values, index=clean_x.values)
     df.plot(kind="line", ax=ax, color=plot_color, linestyle=linestyle, legend=False)
-    
+
+    # Fill area under curve if requested
+    if fill is not None:
+        ax.fill_between(clean_x.values, clean_y.values, alpha=fill_alpha, color=fill)
+
     # Set labels only if explicitly provided, otherwise restore previous
     ax.set_title(title if title else current_title)
     ax.set_xlabel(xlabel if xlabel else current_xlabel)
@@ -669,7 +714,7 @@ def plot_scatter(
         None: Modifies the axes object in place. Preserves existing labels if not explicitly provided.
 
     Example:
-        ```py
+        ```python
         # Simple scatter
         fig, ax = plt.subplots()
         x = pd.Series([1, 2, 3, 4, 5])
@@ -677,7 +722,7 @@ def plot_scatter(
         plot_scatter(ax, y, x=x, title="Correlation Plot")
         ```
         
-        ```py
+        ```python
         # From crosstab (frequency table)
         t = crosstab(depth, table)
         plot_scatter(ax, t)  # Plots depth vs table with size = frequency
@@ -781,13 +826,13 @@ def plot_box(
         None: Modifies the axes object in place
 
     Example:
-        ```py
+        ```python
         fig, ax = plt.subplots()
         data = pd.Series([1, 2, 3, 4, 5, 6, 7, 8, 9])
         plot_box(ax, data, title="Data Distribution", ylabel="Values")
         ```
         
-        ```py
+        ```python
         # Multiple box plots from DataFrame
         df = pd.DataFrame({'Group A': [1, 2, 3], 'Group B': [4, 5, 6]})
         plot_box(ax, df, title="Group Comparison", show_desc=True)
@@ -910,56 +955,119 @@ def plot_box(
         ax.set_xlabel(xlabel)
 
 
-def plot_distribution(
+def plot_dist(
     ax: Axes,
     values: pd.Series | pd.DataFrame | Sequence[Union[int, float]],
-    xlabel: str = "Values",
-    ylabel: str = "Density",
-    color: str | List[str] = "blue",
-    bins: int = 10,
-    title: str = "Distribution Plot",
-    edgecolor: str = "black",
+    qdist: pd.Series | pd.DataFrame | Sequence[Union[int, float]],
+    xlabel: str = "Theoretical Quantiles",
+    ylabel: str = "Sample Quantiles",
+    title: str = "Distribution Q-Q Plot",
+    color: str | List[str] = "black",
+    linecolor: str = "red",
+    alpha: float = 0.6,
+    show_bands: bool = True,
+    band_alpha: float = 0.2,
 ):
-    """Create a distribution plot (density histogram) showing probability density.
+    """Create a Q-Q plot comparing sample quantiles against theoretical distribution quantiles.
 
     Args:
         ax (Axes): Matplotlib axes object to draw the plot on
-        values (pd.Series | pd.DataFrame | Sequence): Data values for the distribution.
-            If DataFrame, uses first column only
-        xlabel (str, optional): Label for the x-axis. If empty, preserves existing label. Default: "Values"
-        ylabel (str, optional): Label for the y-axis. If empty, preserves existing label. Default: "Density"
-        color (str | List[str], optional): Color for the histogram. Default: "blue"
-        bins (int, optional): Number of bins for the histogram. Default: 10
-        title (str, optional): Title of the plot. If empty, preserves existing title. Default: "Distribution Plot"
-        edgecolor (str, optional): Color of bin edges. Default: "black"
+        values (pd.Series | pd.DataFrame | Sequence): Sample data values
+        qdist (pd.Series | pd.DataFrame | Sequence): Theoretical quantiles from a distribution
+            (e.g., from qnorm, qlnorm, qgamma, etc.)
+        xlabel (str, optional): Label for the x-axis. Default: "Theoretical Quantiles"
+        ylabel (str, optional): Label for the y-axis. Default: "Sample Quantiles"
+        title (str, optional): Title of the plot. Default: "Distribution Q-Q Plot"
+        color (str, optional): Color for the scatter points. Default: "black"
+        linecolor (str, optional): Color for the reference line and bands. Default: "red"
+        alpha (float, optional): Transparency for scatter points. Default: 0.6
+        show_bands (bool, optional): If True, shows 95% confidence bands. Default: True
+        band_alpha (float, optional): Transparency of confidence bands. Default: 0.2
 
     Returns:
-        None: Modifies the axes object in place. Preserves existing labels if not explicitly provided.
+        None: Modifies the axes object in place.
 
     Note:
-        Unlike plot_hist which shows frequencies, this shows density (probabilities).
-        The area under the curve integrates to 1.0.
+        If the data follows the theoretical distribution, points will fall along the
+        diagonal reference line (y = x) and within the confidence bands.
 
     Example:
-        ```py
+        ```python
+        from kma_pas import qnorm, fit_dist
+
+        # Get fitted parameters
+        res = fit_dist(data)
+        params = res[res["dist_name"] == "norm"]["params"].iloc[0]
+
+        # Calculate theoretical quantiles
+        n = len(data)
+        p = (np.arange(1, n + 1) - 0.5) / n
+        theo = qnorm(p, **params)
+
+        # Create Q-Q plot
         fig, ax = plt.subplots()
-        data = pd.Series(np.random.randn(1000))
-        plot_distribution(ax, data, title="Normal Distribution", bins=30)
+        plot_dist(ax, data, theo, title="Normal Q-Q Plot")
         ```
     """
-    clean_data = clean_series(values)
-    plot_color = color if isinstance(color, str) else (color[0] if color else "blue")
+    from scipy.stats import norm
 
-    # Use pandas plot method with density parameter
-    clean_data.plot(
-        kind="hist",
-        ax=ax,
-        bins=bins,
-        density=True,
-        color=plot_color,
-        edgecolor=edgecolor,
-        legend=False,
-    )
+    clean_data = clean_series(values)
+    sdata = np.sort(clean_data)
+    qdist_arr = np.array(qdist)
+    n = len(sdata)
+
+    # Calculate min/max across both axes
+    min_val = min(qdist_arr.min(), sdata.min())
+    max_val = max(qdist_arr.max(), sdata.max())
+
+    # Add 5% buffer zone on each side
+    range_val = max_val - min_val
+    buffer = range_val * 0.15
+    max_val -= buffer
+
+    # Plot confidence bands
+    if show_bands:
+        # Calculate positions (probabilities) for each point
+        # Using Blom's approximation: (i - 3/8) / (n + 1/4)
+        positions = (np.arange(1, n + 1) - 0.375) / (n + 0.25)
+
+        # Standard error approximation for Q-Q plot
+        # SE ≈ sqrt(p(1-p)/n) / φ(Φ^(-1)(p))
+        z_scores = norm.ppf(positions)
+        se = np.sqrt(positions * (1 - positions) / n) / norm.pdf(z_scores)
+
+        # Scale by standard deviation of data
+        se_scaled = se * sdata.std()
+
+        # Extrapolate SE to the full range using linear extrapolation
+        # This continues the natural widening curve at the tails
+
+        # Left edge extrapolation (SE grows as we go further left)
+        slope_left = (se_scaled[1] - se_scaled[0]) / (qdist_arr[1] - qdist_arr[0])
+        se_min = se_scaled[0] + slope_left * (min_val - qdist_arr[0])
+
+        # Right edge extrapolation (SE grows as we go further right)
+        slope_right = (se_scaled[-1] - se_scaled[-2]) / (qdist_arr[-1] - qdist_arr[-2])
+        se_max = se_scaled[-1] + slope_right * (max_val - qdist_arr[-1])
+
+        # Create extended arrays
+        x_band = np.concatenate([[min_val], qdist_arr, [max_val]])
+        se_extended = np.concatenate([[se_min], se_scaled, [se_max]])
+
+        # 95% confidence bands around the diagonal (y = x)
+        upper_band = x_band + 1.96 * se_extended
+        lower_band = x_band - 1.96 * se_extended
+
+        # Plot the bands
+        ax.fill_between(x_band, lower_band, upper_band,
+                        color=linecolor, alpha=band_alpha, zorder=1)
+
+    # Plot scatter points
+    plot_scatter(ax=ax, x=qdist_arr, values=sdata, color=color, alpha=alpha)
+
+    # Plot reference line (y = x)
+    plot_line(ax=ax, x=[min_val, max_val], values=[min_val, max_val], color=linecolor)  
+
     if title:
         ax.set_title(title)
     if xlabel:
@@ -1005,7 +1113,7 @@ def plot_poly(
         their position on the x-axis for proper category spacing.
 
     Example:
-        ```py
+        ```python
         fig, ax = plt.subplots()
         labels = ['A', 'B', 'C', 'D', 'E']
         values = pd.Series([10, 20, 15, 25, 18])
@@ -1086,69 +1194,87 @@ def plot_poly(
 def plot_qq(
     ax: Axes,
     values: pd.Series | Sequence[Union[int, float]],
+    dist: str = "norm",
     xlabel: str = "Theoretical Quantiles",
     ylabel: str = "Sample Quantiles",
     color: str = "#2c3e50",
-    title: str = "Q-Q Plot",
+    title: str | None = None,
     line_color: str = "#e74c3c",
     show_legend: bool = True,
     show_bands: bool = True,
     band_alpha: float = 0.2,
 ) -> None:
-    """Create a Q-Q (Quantile-Quantile) plot to assess normality.
-    
+    """Create a Q-Q (Quantile-Quantile) plot to assess distribution fit.
+
     A Q-Q plot compares the quantiles of the sample data against the quantiles
-    of a theoretical normal distribution. If the data is normally distributed,
+    of a theoretical distribution. If the data follows the distribution,
     the points will approximately lie on a straight line.
-    
+
     Args:
         ax (Axes): Matplotlib axes object to draw the plot on
-        values (pd.Series | Sequence): Input data to test for normality
-        xlabel (str, optional): Label for x-axis (theoretical quantiles). Default: "Theoretical Quantiles"
-        ylabel (str, optional): Label for y-axis (sample quantiles). Default: "Sample Quantiles"
-        color (str, optional): Color for data points. Default: "#2c3e50"
-        title (str, optional): Plot title. Default: "Q-Q Plot"
-        line_color (str, optional): Color for reference line. Default: "#e74c3c"
-        show_legend (bool, optional): If True, shows legend with regression line equation. Default: True
-        show_bands (bool, optional): If True, shows confidence bands around the line (like R). Default: True
+        values (pd.Series | Sequence): Input data to test
+        dist (str, optional): Distribution to compare against. Default: "norm"
+            Available: "norm", "lognorm", "gamma", "expon", "weibull", "logistic", "uniform"
+        xlabel (str, optional): Label for x-axis. Default: "Theoretical Quantiles"
+        ylabel (str, optional): Label for y-axis. Default: "Sample Quantiles"
+        color (str, optional): Color for data points. Default: `#2c3e50`
+        title (str, optional): Plot title. Default: auto-generated from dist name
+        line_color (str, optional): Color for reference line. Default: `#e74c3c`
+        show_legend (bool, optional): If True, shows legend. Default: True
+        show_bands (bool, optional): If True, shows confidence bands (only for norm). Default: True
         band_alpha (float, optional): Transparency of confidence bands. Default: 0.2
-    
+
     Returns:
         None: Modifies the axes object in place
-    
+
     Example:
-        ```py
-        fig, ax = plt.subplots()
-        import numpy as np
-        # Normal data - points should lie on line
-        normal_data = pd.Series(np.random.normal(0, 1, 100))
-        plot_qq(ax, normal_data, title="Normal Data Q-Q Plot")
-        plt.show()
-        # Without confidence bands
-        plot_qq(ax, normal_data, show_bands=False)
-        plt.show()
-        # Skewed data - points will deviate from line
-        skewed_data = pd.Series(np.random.exponential(1, 100))
-        plot_qq(ax, skewed_data, title="Skewed Data Q-Q Plot")
-        plt.show()
+        ```python
+        # Test normality
+        plot_qq(ax, data, dist="norm", title="Q-Q Normal")
+
+        # Test lognormality
+        plot_qq(ax, data, dist="lognorm", title="Q-Q Lognormal")
+
+        # Compare multiple distributions
+        fig, axes = setup_plots(nrows=2, ncols=2)
+        for ax, d in zip(axes.flat, ["norm", "lognorm", "gamma", "expon"]):
+            plot_qq(ax, data, dist=d)
         ```
-    
+
     Interpretation:
-        - Points on the line: Data follows normal distribution
-        - Points within bands: Acceptable deviation from normality
-        - S-shaped curve: Heavy-tailed distribution
-        - Inverted S-curve: Light-tailed distribution
-        - Points above line at ends: Right-skewed
-        - Points below line at ends: Left-skewed
+        - Points on the line: Data follows the distribution
+        - Points within bands: Acceptable deviation (norm only)
+        - Systematic deviations: Data doesn't follow the distribution
     """
     from scipy import stats
-    
+
     clean_data = clean_series(values)
     n = len(clean_data)
-    
-    # Calculate theoretical quantiles and sample quantiles
+
+    # Distribution mapping
+    dist_map = {
+        "norm": (stats.norm, "Normální"),
+        "lognorm": (stats.lognorm, "Lognormální"),
+        "gamma": (stats.gamma, "Gamma"),
+        "expon": (stats.expon, "Exponenciální"),
+        "weibull": (stats.weibull_min, "Weibull"),
+        "logistic": (stats.logistic, "Logistické"),
+        "uniform": (stats.uniform, "Uniformní"),
+    }
+
+    if dist not in dist_map:
+        raise ValueError(f"Unknown distribution '{dist}'. Available: {list(dist_map.keys())}")
+
+    scipy_dist, dist_display_name = dist_map[dist]
+
+    # Auto-generate title if not provided
+    if title is None:
+        title = f"Q-Q Plot: {dist_display_name}"
+
+    # Fit distribution and get probplot data
+    params = scipy_dist.fit(clean_data)
     (theoretical_quantiles, sample_quantiles), (slope, intercept, r) = stats.probplot(
-        clean_data, dist="norm", plot=None
+        clean_data, dist=scipy_dist, sparams=params[:-2] if len(params) > 2 else (), plot=None
     )
     
     # Plot confidence bands (like R's qqplot)
@@ -1211,7 +1337,7 @@ def plot_qq(
 def plot_pmf(
     ax: Axes,
     x: Union[np.ndarray, List[int], pd.Series],
-    pmf_values: Union[np.ndarray, List[float], pd.Series],
+    values: Union[np.ndarray, List[float], pd.Series],
     xlabel: str = "x",
     ylabel: str = "P(X = x)",
     color: str = "green",
@@ -1237,7 +1363,7 @@ def plot_pmf(
         None: Modifies the axes object in place
     
     Example:
-        ```py
+        ```python
         from kma_pas import dbinom, plot_pmf, setup_plots, show_plots
         import numpy as np
         # Plot binomial PMF
@@ -1258,10 +1384,10 @@ def plot_pmf(
     else:
         x_vals = np.array(x)
     
-    if isinstance(pmf_values, pd.Series):
-        pmf_vals = pmf_values.values
+    if isinstance(values, pd.Series):
+        pmf_vals = values.values
     else:
-        pmf_vals = np.array(pmf_values)
+        pmf_vals = np.array(values)
     
     # Create stem plot (vertical lines from baseline to points)
     markerline, stemlines, baseline = ax.stem(x_vals, pmf_vals, linefmt=color, 
@@ -1284,7 +1410,7 @@ def plot_pmf(
 def plot_cdf(
     ax: Axes,
     x: Union[np.ndarray, List[int], pd.Series],
-    cdf_values: Union[np.ndarray, List[float], pd.Series],
+    values: Union[np.ndarray, List[float], pd.Series],
     xlabel: str = "x",
     ylabel: str = "P(X ≤ x)",
     color: str = "green",
@@ -1312,7 +1438,7 @@ def plot_cdf(
         None: Modifies the axes object in place
     
     Example:
-        ```py
+        ```python
         from kma_pas import pbinom, plot_cdf, setup_plots, show_plots
         import numpy as np
         # Plot binomial CDF
@@ -1336,10 +1462,10 @@ def plot_cdf(
     else:
         x_vals = np.array(x)
     
-    if isinstance(cdf_values, pd.Series):
-        cdf_vals = cdf_values.values
+    if isinstance(values, pd.Series):
+        cdf_vals = values.values
     else:
-        cdf_vals = np.array(cdf_values)
+        cdf_vals = np.array(values)
     
     # Plot points at each discrete value
     ax.plot(x_vals, cdf_vals, 'o', color=color, markersize=marker_size, zorder=3)
@@ -1416,7 +1542,7 @@ def plot_heatmap(
         None: Modifies the axes object in place
 
     Example:
-        ```py
+        ```python
         # Correlation matrix
         fig, ax = setup_plots()
         corr = df[['x', 'y', 'z']].corr()
@@ -1424,7 +1550,7 @@ def plot_heatmap(
         show_plots()
         ```
 
-        ```py
+        ```python
         # Contingency table
         fig, ax = setup_plots()
         ct = pd.crosstab(df['category'], df['group'])

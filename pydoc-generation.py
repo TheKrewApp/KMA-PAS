@@ -1,8 +1,65 @@
 import subprocess
+import re
 
 # CONSTANTS
 FILE_NAME_TEMPLATE = "docs/kma_pas."
 FILE_EXTENSION = ".md"
+
+
+def fix_headers(filepath: str):
+    """Convert docs to HTML-based Markdown for GitLab compatibility.
+
+    1. Main headers: Converts <a id="..."></a>...#### func -> <h3 id="clean_id">func</h3>
+       (Removes backslashes from the title text for clean display).
+    2. Sub-headers: Converts **Arguments**: -> <h4>Arguments:</h4>
+    3. Code blocks: Removes indentation.
+    4. TOC links: Fixes dots to underscores in links (#kma_pas.mod) -> (#kma_pas_mod)
+    """
+    with open(filepath, "r") as f:
+        content = f.read()
+
+    # --- KROK 1: Hlavní nadpis na HTML <h3 id="..."> ---
+    pattern_main = r'<a id="(kma_pas\.[^"]+)"></a>\n\n(#{1,6}) ([^\n]+)'
+
+    def replacer_main(match):
+        raw_path = match.group(1)  # kma_pas.module.func
+        title = match.group(3)  # kma\_pas.io
+
+        # ID pro odkaz (bez teček)
+        clean_id = raw_path.split(".")[-1]  # Pouze název funkce/modulu
+
+        # Text nadpisu (bez zpětných lomítek, aby to vypadalo hezky)
+        clean_title = title.replace("\\", "")
+
+        # Vrátíme HTML h3
+        return f"\n---\n### {clean_title}"
+
+    content = re.sub(pattern_main, replacer_main, content)
+
+    # --- KROK 2: Podnadpisy na HTML <h4> ---
+    pattern_sub = r"\*\*(Arguments|Returns|Example|Notes)\*\*:"
+    content = re.sub(pattern_sub, r"<h4>\1:</h4>", content)
+
+    # --- KROK 3: Oprava odsazení kódových bloků ---
+    pattern_code = r"(?ms)^(    ```python.*?^    ```)"
+
+    def dedent_block(match):
+        block = match.group(1)
+        return re.sub(r"(?m)^    ", "", block)
+
+    content = re.sub(pattern_code, dedent_block, content)
+
+    # --- KROK 4: Oprava odkazů v TOC ---
+    # (#kma_pas.mod.func) -> (#kma_pas_mod_func)
+    pattern_toc = r"\(#kma_pas\.[^)]+\)"
+
+    def fix_toc_link(match):
+        return "(#" + match.group(0).split(".")[-1]
+
+    content = re.sub(pattern_toc, fix_toc_link, content)
+
+    with open(filepath, "w") as f:
+        f.write(content)
 
 
 modules = {
@@ -24,11 +81,16 @@ for name, module in modules.items():
     modules:
       - {module}
 
+processors:
+  - type: filter
+  - type: smart
+
 renderer:
   type: markdown
   render_toc: true
   descriptive_class_title: false
   render_module_header: true
+  add_module_prefix: true
   filename: {FILE_NAME_TEMPLATE}{name}{FILE_EXTENSION}
 """
 
@@ -40,7 +102,10 @@ renderer:
     result = subprocess.run(["poetry", "run", "pydoc-markdown", config_file])
 
     if result.returncode == 0:
-        print(f"✓ Generated {FILE_NAME_TEMPLATE}{name}{FILE_EXTENSION}")
+        # Post-process to fix headers
+        output_file = f"{FILE_NAME_TEMPLATE}{name}{FILE_EXTENSION}"
+        fix_headers(output_file)
+        print(f"✓ Generated {output_file}")
     else:
         print(f"✗ Failed to generate {FILE_NAME_TEMPLATE}{name}{FILE_EXTENSION}")
 

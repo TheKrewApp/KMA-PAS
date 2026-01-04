@@ -41,7 +41,7 @@ def table(
         pd.DataFrame: If multiple variables provided (contingency table)
     
     Example:
-        ```py
+        ```python
         # Single variable frequency table
         table(diam['cut'])
         # cut
@@ -52,7 +52,7 @@ def table(
         # Very Good   12082
         ```
         
-        ```py
+        ```python
         # Two-way contingency table (like R)
         table(diam['cut'], diam['color'])
         # color       D     E     F     G     H     I     J
@@ -96,7 +96,7 @@ def prop_table(
         pd.Series | pd.DataFrame: Proportion table matching input type
     
     Example:
-        ```py
+        ```python
         # Single variable
         data = pd.Series(['A', 'A', 'B', 'B', 'B'])
         prop_table(data)  # Proportions
@@ -104,18 +104,18 @@ def prop_table(
         # B    0.6
         ```
         
-        ```py
+        ```python
         # Contingency table - all proportions
         tab = table(cut, color)
         prop_table(tab)  # Each cell / grand total
         ```
         
-        ```py
+        ```python
         # Row proportions (R: prop.table(tab, 1))
         prop_table(tab, margin=1)  # Each row sums to 1.0
         ```
         
-        ```py
+        ```python
         # Column proportions (R: prop.table(tab, 2))
         prop_table(tab, margin=2)  # Each column sums to 1.0
         ```
@@ -126,7 +126,13 @@ def prop_table(
     """
     if isinstance(data, pd.Series):
         # Single variable - frequency proportions
-        result = data.value_counts(normalize=True).sort_index()
+        # If it's already a frequency table (from table()), just normalize
+        if data.name == 'count':
+            # This is output from table() - preserve index
+            result = pd.Series(data.values / data.sum(), index=data.index, name='proportion')
+        else:
+            # Raw data - compute frequencies
+            result = data.value_counts(normalize=True).sort_index()
     elif isinstance(data, pd.DataFrame):
         # Contingency table
         if margin is None:
@@ -166,7 +172,7 @@ def addmargins(
         pd.DataFrame: Table with row and column totals added
     
     Example:
-        ```py
+        ```python
         tab = table(cut, color)
         addmargins(tab)
         # color      D    E    F    G    H    I    J  Sum
@@ -176,7 +182,7 @@ def addmargins(
         # Sum      100  150  120  140  160  180  110  960
         ```
         
-        ```py
+        ```python
         # With proportions
         prop_tab = prop_table(tab)
         addmargins(prop_tab)  # Margins will sum to 1.0
@@ -292,7 +298,7 @@ def pivot(
         Groups may have different lengths - shorter groups are padded with NaN.
     
     Examples:
-        ```py
+        ```python
         heights = pd.Series([170, 165, 180, 175, 168, 172])
         gender = pd.Series(['M', 'F', 'M', 'M', 'F', 'F'])
         pivot(heights, gender)
@@ -350,7 +356,7 @@ def tapply(
         pd.Series or pd.DataFrame: Results indexed by unique values of index
         
     Examples:
-        ```py
+        ```python
         prices = pd.Series([100, 150, 120, 200, 180, 90])
         origin = pd.Series(['US', 'EU', 'US', 'EU', 'EU', 'US'])
         tapply(prices, origin, np.mean)
@@ -360,7 +366,7 @@ def tapply(
         # dtype: float64
         ```
         
-        ```py
+        ```python
         from kma_pas.utilities import summary
         tapply(prices, origin, summary)
         # # Returns summary statistics for each group

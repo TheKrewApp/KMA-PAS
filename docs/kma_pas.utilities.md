@@ -1,23 +1,24 @@
 # Table of Contents
 
-* [kma\_pas.utilities](#kma_pas.utilities)
-  * [hist](#kma_pas.utilities.hist)
-  * [factor](#kma_pas.utilities.factor)
-  * [sort](#kma_pas.utilities.sort)
-  * [poly\_data](#kma_pas.utilities.poly_data)
-  * [density](#kma_pas.utilities.density)
-  * [nrow](#kma_pas.utilities.nrow)
-  * [sample](#kma_pas.utilities.sample)
-  * [ifelse](#kma_pas.utilities.ifelse)
-  * [seq](#kma_pas.utilities.seq)
+* [kma\_pas.utilities](#utilities)
+  * [hist](#hist)
+  * [factor](#factor)
+  * [sort](#sort)
+  * [poly\_data](#poly_data)
+  * [density](#density)
+  * [nrow](#nrow)
+  * [sample](#sample)
+  * [ifelse](#ifelse)
+  * [seq](#seq)
+  * [clt\_examp](#clt_examp)
 
-<a id="kma_pas.utilities"></a>
 
-# kma\_pas.utilities
+---
+### kma_pas.utilities
 
-<a id="kma_pas.utilities.hist"></a>
 
-#### hist
+---
+### hist
 
 ```python
 def hist(data: pd.Series,
@@ -29,7 +30,7 @@ def hist(data: pd.Series,
 
 Generate histogram data - mimics R's hist() function.
 
-**Arguments**:
+<h4>Arguments:</h4>
 
 - `data` - Input data series
 - `breaks` - Number of bins or method name (default "Sturges" like R)
@@ -46,7 +47,7 @@ Generate histogram data - mimics R's hist() function.
 - `right` - If True, bins are right-closed (a, b] like R. If False, left-closed [a, b)
   
 
-**Returns**:
+<h4>Returns:</h4>
 
   pd.DataFrame with columns:
   - breaks: All bin edges (length n+1, where n is number of bins)
@@ -55,15 +56,15 @@ Generate histogram data - mimics R's hist() function.
   - density: Density values per bin (length n, last value is NaN)
   
 
-**Notes**:
+<h4>Notes:</h4>
 
   Due to "pretty" rounding, the actual number of bins may differ slightly
   from the requested/calculated number to maintain nice round bin edges.
   To match R exactly, you may need to specify the bin count manually.
 
-<a id="kma_pas.utilities.factor"></a>
 
-#### factor
+---
+### factor
 
 ```python
 def factor(data: Union[pd.Series, list, np.ndarray],
@@ -74,7 +75,7 @@ def factor(data: Union[pd.Series, list, np.ndarray],
 
 Mimics R's factor() function - converts data to categorical.
 
-**Arguments**:
+<h4>Arguments:</h4>
 
 - `data` _pd.Series | list | np.ndarray_ - The input data
 - `labels` _List[str], optional_ - New human-readable labels.
@@ -84,38 +85,38 @@ Mimics R's factor() function - converts data to categorical.
 - `ordered` _bool, optional_ - Whether the categorical is ordinal. Default: False
   
 
-**Returns**:
+<h4>Returns:</h4>
 
 - `pd.Series` - A Series with 'category' dtype
   
 
-**Example**:
+<h4>Example:</h4>
 
-    ```py
-    # With labels (remapping)
-    data = pd.Series([1, 2, 3, 1, 2])
-    factor(data, labels=["low", "medium", "high"])
-    # 0       low
-    # 1    medium
-    # 2      high
-    # 3       low
-    # 4    medium
-    ```
+```python
+# With labels (remapping)
+data = pd.Series([1, 2, 3, 1, 2])
+factor(data, labels=["low", "medium", "high"])
+# 0       low
+# 1    medium
+# 2      high
+# 3       low
+# 4    medium
+```
   
-    ```py
-    # Without labels (use values as-is)
-    data = pd.Series(['A', 'B', 'C', 'A'])
-    factor(data, levels=['A', 'B', 'C', 'D'])  # D not in data but in levels
-    # 0    A
-    # 1    B
-    # 2    C
-    # 3    A
-    # Categories: ['A', 'B', 'C', 'D']
-    ```
+```python
+# Without labels (use values as-is)
+data = pd.Series(['A', 'B', 'C', 'A'])
+factor(data, levels=['A', 'B', 'C', 'D'])  # D not in data but in levels
+# 0    A
+# 1    B
+# 2    C
+# 3    A
+# Categories: ['A', 'B', 'C', 'D']
+```
 
-<a id="kma_pas.utilities.sort"></a>
 
-#### sort
+---
+### sort
 
 ```python
 def sort(data: pd.Series, ascending: bool = True) -> pd.Series
@@ -123,9 +124,9 @@ def sort(data: pd.Series, ascending: bool = True) -> pd.Series
 
 Sort the Series.
 
-<a id="kma_pas.utilities.poly_data"></a>
 
-#### poly\_data
+---
+### poly_data
 
 ```python
 def poly_data(labels: pd.Series, values: pd.Series) -> pd.DataFrame
@@ -133,19 +134,19 @@ def poly_data(labels: pd.Series, values: pd.Series) -> pd.DataFrame
 
 Generate frequency polygon data.
 
-**Arguments**:
+<h4>Arguments:</h4>
 
 - `labels` - Series of x values (bin centers)
 - `values` - Series of y values (frequencies)
   
 
-**Returns**:
+<h4>Returns:</h4>
 
 - `pd.DataFrame` - DataFrame with 'x' and 'y' columns for frequency polygon.
 
-<a id="kma_pas.utilities.density"></a>
 
-#### density
+---
+### density
 
 ```python
 def density(
@@ -162,7 +163,7 @@ Kernel Density Estimation (KDE) - mimics R's density() function.
 Computes kernel density estimate for continuous data, providing a smooth
 estimate of the probability density function.
 
-**Arguments**:
+<h4>Arguments:</h4>
 
 - `data` _pd.Series_ - Input data series
 - `bw` _str | float, optional_ - Bandwidth selection method or numeric value. Default: "nrd0"
@@ -179,39 +180,39 @@ estimate of the probability density function.
   - numeric: Scales density by (n * scale) for overlay on frequency histograms
   
 
-**Returns**:
+<h4>Returns:</h4>
 
   Tuple[np.ndarray, np.ndarray]: (x, y) coordinates where:
   - x: Array of points where density is estimated
   - y: Array of estimated density values
   
 
-**Example**:
+<h4>Example:</h4>
 
-    ```py
-    # For density histogram (plot_hist with density=True)
-    data = pd.Series([1, 2, 2, 3, 3, 3, 4, 4, 5])
-    x, y = density(data, bw=1)
-    plot_hist(ax, data, density=True)
-    plot_line(ax, y, x=x)
-    ```
+```python
+# For density histogram (plot_hist with density=True)
+data = pd.Series([1, 2, 2, 3, 3, 3, 4, 4, 5])
+x, y = density(data, bw=1)
+plot_hist(ax, data, density=True)
+plot_line(ax, y, x=x)
+```
   
-    ```py
-    # For frequency histogram (old style, needs scaling)
-    x, y = density(data, bw=1, scale=2)
-    plot_hist(ax, data, density=False)
-    plot_line(ax, y, x=x)
-    ```
+```python
+# For frequency histogram (old style, needs scaling)
+x, y = density(data, bw=1, scale=2)
+plot_hist(ax, data, density=False)
+plot_line(ax, y, x=x)
+```
   
 
-**Notes**:
+<h4>Notes:</h4>
 
   Changed in version: scale default changed from 2 to None for better
   compatibility with density histograms. Use scale=2 for frequency histograms.
 
-<a id="kma_pas.utilities.nrow"></a>
 
-#### nrow
+---
+### nrow
 
 ```python
 def nrow(data: pd.DataFrame) -> int
@@ -219,33 +220,33 @@ def nrow(data: pd.DataFrame) -> int
 
 Get number of rows in a DataFrame - mimics R's nrow() function.
 
-**Arguments**:
+<h4>Arguments:</h4>
 
 - `data` _pd.DataFrame_ - Input DataFrame
   
 
-**Returns**:
+<h4>Returns:</h4>
 
 - `int` - Number of rows in the DataFrame
   
 
-**Example**:
+<h4>Example:</h4>
 
-    ```py
-    df = pd.DataFrame({'a': [1, 2, 3], 'b': [4, 5, 6]})
-    nrow(df)
-    # 3
-    ```
+```python
+df = pd.DataFrame({'a': [1, 2, 3], 'b': [4, 5, 6]})
+nrow(df)
+# 3
+```
   
-    ```py
-    # R equivalent: nrow(diamonds)
-    nrow(diamonds)
-    # 53940
-    ```
+```python
+# R equivalent: nrow(diamonds)
+nrow(diamonds)
+# 53940
+```
 
-<a id="kma_pas.utilities.sample"></a>
 
-#### sample
+---
+### sample
 
 ```python
 def sample(
@@ -259,7 +260,7 @@ Random sampling - mimics R's sample() function.
 
 Samples random rows from a DataFrame/Series or random integers from a range.
 
-**Arguments**:
+<h4>Arguments:</h4>
 
   data (pd.DataFrame | pd.Series | int):
   - DataFrame or Series: Sample rows from this data
@@ -273,47 +274,47 @@ Samples random rows from a DataFrame/Series or random integers from a range.
   Use same value to get same results. Default: None
   
 
-**Returns**:
+<h4>Returns:</h4>
 
   pd.DataFrame | pd.Series: Sampled data with reset index (0-indexed)
   
 
 **Examples**:
 
-    ```py
-    # Sample 500 rows from DataFrame (R: diamonds[sample(nrow(diamonds), 500), ])
-    diam = sample(diamonds, 500)
-    ```
+```python
+# Sample 500 rows from DataFrame (R: diamonds[sample(nrow(diamonds), 500), ])
+diam = sample(diamonds, 500)
+```
   
-    ```py
-    # Sample with reproducible results
-    sample(diamonds, 100, random_state=42)
-    ```
+```python
+# Sample with reproducible results
+sample(diamonds, 100, random_state=42)
+```
   
-    ```py
-    # Sample WITH replacement (can get duplicates)
-    sample(diamonds, 1000, replace=True)
-    ```
+```python
+# Sample WITH replacement (can get duplicates)
+sample(diamonds, 1000, replace=True)
+```
   
-    ```py
-    # Sample integers from 1 to 10 (R: sample(10, 5))
-    sample(10, 5)
-    # 0    7
-    # 1    3
-    # 2    9
-    # 3    1
-    # 4    5
-    ```
+```python
+# Sample integers from 1 to 10 (R: sample(10, 5))
+sample(10, 5)
+# 0    7
+# 1    3
+# 2    9
+# 3    1
+# 4    5
+```
   
 
-**Notes**:
+<h4>Notes:</h4>
 
   When sampling from DataFrame, returns a new DataFrame with original column structure
   but with index reset to 0, 1, 2, ...
 
-<a id="kma_pas.utilities.ifelse"></a>
 
-#### ifelse
+---
+### ifelse
 
 ```python
 def ifelse(condition, yes, no)
@@ -323,59 +324,59 @@ Conditional element selection (like R's ifelse()).
 
 Vectorized conditional: returns 'yes' where condition is True, 'no' otherwise.
 
-**Arguments**:
+<h4>Arguments:</h4>
 
 - `condition` _pd.Series | np.ndarray | list_ - Boolean condition(s)
 - `yes` - Value(s) to return when condition is True
 - `no` - Value(s) to return when condition is False
   
 
-**Returns**:
+<h4>Returns:</h4>
 
   pd.Series | np.ndarray: Selected values based on condition
   
 
-**Example**:
+<h4>Example:</h4>
 
-    ```py
-    x = pd.Series([1, 2, 3, 4, 5])
-    ifelse(x > 3, 'high', 'low')
-    # 0     low
-    # 1     low
-    # 2     low
-    # 3    high
-    # 4    high
-    ```
+```python
+x = pd.Series([1, 2, 3, 4, 5])
+ifelse(x > 3, 'high', 'low')
+# 0     low
+# 1     low
+# 2     low
+# 3    high
+# 4    high
+```
   
-    ```py
-    # Nested ifelse for multiple conditions
-    ifelse(x <= 2, 'low', ifelse(x <= 4, 'medium', 'high'))
-    # 0       low
-    # 1       low
-    # 2    medium
-    # 3    medium
-    # 4      high
-    ```
+```python
+# Nested ifelse for multiple conditions
+ifelse(x <= 2, 'low', ifelse(x <= 4, 'medium', 'high'))
+# 0       low
+# 1       low
+# 2    medium
+# 3    medium
+# 4      high
+```
   
-    ```py
-    # With numeric returns
-    ifelse(x > 3, x * 2, x)
-    # 0    1
-    # 1    2
-    # 2    3
-    # 3    8
-    # 4   10
-    ```
+```python
+# With numeric returns
+ifelse(x > 3, x * 2, x)
+# 0    1
+# 1    2
+# 2    3
+# 3    8
+# 4   10
+```
   
 
-**Notes**:
+<h4>Notes:</h4>
 
   This mimics R's ifelse() function for vectorized conditionals.
   For DataFrame operations, consider using df.where() or np.where().
 
-<a id="kma_pas.utilities.seq"></a>
 
-#### seq
+---
+### seq
 
 ```python
 def seq(start, stop, by=1, length_out=None)
@@ -383,7 +384,7 @@ def seq(start, stop, by=1, length_out=None)
 
 Generate regular sequences (like R's seq()).
 
-**Arguments**:
+<h4>Arguments:</h4>
 
 - `start` _float_ - Starting value of the sequence
 - `stop` _float_ - End value of the sequence (inclusive)
@@ -392,37 +393,84 @@ Generate regular sequences (like R's seq()).
   If provided, 'by' is ignored. Default: None
   
 
-**Returns**:
+<h4>Returns:</h4>
 
 - `np.ndarray` - Regular sequence from start to stop
   
 
-**Example**:
+<h4>Example:</h4>
 
-    ```py
-    seq(1, 10)
-    # array([ 1,  2,  3,  4,  5,  6,  7,  8,  9, 10])
-    ```
+```python
+seq(1, 10)
+# array([ 1,  2,  3,  4,  5,  6,  7,  8,  9, 10])
+```
   
-    ```py
-    seq(0, 1, by=0.1)
-    # array([0. , 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1. ])
-    ```
+```python
+seq(0, 1, by=0.1)
+# array([0. , 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1. ])
+```
   
-    ```py
-    seq(1, 10, length_out=5)
-    # array([ 1.  ,  3.25,  5.5 ,  7.75, 10.  ])
-    ```
+```python
+seq(1, 10, length_out=5)
+# array([ 1.  ,  3.25,  5.5 ,  7.75, 10.  ])
+```
   
-    ```py
-    # R equivalent
-    seq(4, 8, by=0.02)
-    seq(1, 100, length.out=50)
-    ```
+```python
+# R equivalent
+seq(4, 8, by=0.02)
+seq(1, 100, length.out=50)
+```
   
 
-**Notes**:
+<h4>Notes:</h4>
 
   Unlike Python's range(), the endpoint (stop) is included.
   This matches R's seq() behavior.
+
+
+---
+### clt_examp
+
+```python
+def clt_examp(n: int = 1,
+              reps: int = 10000,
+              nclass: int = 16,
+              norm_param: dict = None,
+              gamma_param: dict = None,
+              unif_param: dict = None,
+              beta_param: dict = None) -> None
+```
+
+Demonstrate the Central Limit Theorem with 4 distributions.
+
+Takes samples of size n from 4 different distributions and plots
+histograms of the means along with a normal curve. Shows how the
+distribution of sample means approaches normal as n increases.
+
+<h4>Arguments:</h4>
+
+- `n` _int_ - Size of individual samples (default: 1)
+- `reps` _int_ - Number of samples to take from each distribution (default: 10000)
+- `nclass` _int_ - Number of bars in the histograms (default: 16)
+- `norm_param` _dict_ - Parameters for normal distribution
+- `(default` - {"mean": 0, "sd": 1})
+- `gamma_param` _dict_ - Parameters for gamma distribution
+- `(default` - {"shape": 1, "rate": 1/3})
+- `unif_param` _dict_ - Parameters for uniform distribution
+- `(default` - {"min": 0, "max": 1})
+- `beta_param` _dict_ - Parameters for beta distribution
+- `(default` - {"shape1": 0.35, "shape2": 0.25})
+  
+
+<h4>Example:</h4>
+
+```python
+clt_examp(1)   # Shows original distributions
+clt_examp(5)   # Sample size 5
+clt_examp(30)  # Sample size 30 - should look very normal
+```
+  
+  Reference:
+  R's TeachingDemos::clt.examp()
+  https://rdrr.io/rforge/TeachingDemos/man/clt.examp.html
 

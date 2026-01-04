@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 from scipy import stats
-from typing import Union
+from typing import Union, Protocol, Any
 
 """
 Statistical distribution functions (like R's d*, p*, q*, r* functions).
@@ -38,6 +38,73 @@ Functions for common distributions:
 - rhyper: Random hypergeometric variates
 """
 
+# =====================================================
+# Interface for distribution functions
+# =====================================================
+
+
+class DensityFunction(Protocol):
+    """Protocol for density/mass functions (d*).
+
+    All d* functions take x value(s) and distribution-specific parameters.
+    """
+
+    def __call__(
+        self,
+        x: Union[float, np.ndarray, pd.Series],
+        *args: Any,
+        **kwargs: Any,
+    ) -> Union[float, np.ndarray]: ...
+
+
+class CumulativeFunction(Protocol):
+    """Protocol for cumulative distribution functions (p*).
+
+    All p* functions take q value(s), distribution-specific parameters,
+    and lower_tail parameter.
+    """
+
+    def __call__(
+        self,
+        q: Union[float, np.ndarray, pd.Series],
+        *args: Any,
+        lower_tail: bool = True,
+        **kwargs: Any,
+    ) -> Union[float, np.ndarray]: ...
+
+
+class QuantileFunction(Protocol):
+    """Protocol for quantile functions (q*).
+
+    All q* functions take p value(s), distribution-specific parameters,
+    and lower_tail parameter.
+    """
+
+    def __call__(
+        self,
+        p: Union[float, np.ndarray, pd.Series],
+        *args: Any,
+        lower_tail: bool = True,
+        **kwargs: Any,
+    ) -> Union[float, np.ndarray]: ...
+
+
+class RandomFunction(Protocol):
+    """Protocol for random variate generators (r*).
+
+    All r* functions take n (number of samples) and distribution-specific parameters.
+    """
+
+    def __call__(
+        self,
+        n: int,
+        *args: Any,
+        **kwargs: Any,
+    ) -> np.ndarray: ...
+
+
+# =====================================================
+
 
 def dnorm(
     x: Union[float, np.ndarray, pd.Series], mean: float = 0, sd: float = 1
@@ -55,19 +122,19 @@ def dnorm(
         float | np.ndarray: Density value(s) at x
 
     Example:
-        ```py
+        ```python
         # Single value
         dnorm(0)  # Density at mean
         # 0.3989422804014327
         ```
 
-        ```py
+        ```python
         # Array of values
         x = np.array([0, 1, 2])
         dnorm(x, mean=0, sd=1)
         ```
 
-        ```py
+        ```python
         # For plotting
         x = seq(-3, 3, by=0.1)
         y = dnorm(x, mean=0, sd=1)
@@ -101,18 +168,18 @@ def pnorm(
         float | np.ndarray: Probability value(s)
 
     Example:
-        ```py
+        ```python
         # Probability of value <= 0 in standard normal
         pnorm(0)
         # 0.5
         ```
 
-        ```py
+        ```python
         # Probability of value <= 1.96 in standard normal
         pnorm(1.96)  # ~0.975 (95% confidence)
         ```
 
-        ```py
+        ```python
         # Upper tail probability
         pnorm(1.96, lower_tail=False)  # P(X > 1.96) = 0.025
         ```
@@ -143,19 +210,19 @@ def qnorm(
         float | np.ndarray: Quantile value(s)
 
     Example:
-        ```py
+        ```python
         # 50th percentile (median) of standard normal
         qnorm(0.5)
         # 0.0
         ```
 
-        ```py
+        ```python
         # 97.5th percentile (for 95% confidence interval)
         qnorm(0.975)
         # 1.959963984540054
         ```
 
-        ```py
+        ```python
         # Multiple quantiles
         qnorm([0.025, 0.5, 0.975])
         # array([-1.96,  0.  ,  1.96])
@@ -179,12 +246,12 @@ def rnorm(n: int, mean: float = 0, sd: float = 1) -> np.ndarray:
         np.ndarray: Array of n random values from normal distribution
 
     Example:
-        ```py
+        ```python
         # Generate 10 random values from standard normal
         rnorm(10)
         ```
 
-        ```py
+        ```python
         # Generate 100 values from N(5, 2)
         rnorm(100, mean=5, sd=2)
         ```
@@ -193,6 +260,48 @@ def rnorm(n: int, mean: float = 0, sd: float = 1) -> np.ndarray:
         Use np.random.seed() to set seed for reproducibility.
     """
     return stats.norm.rvs(loc=mean, scale=sd, size=n)
+
+
+def qt(
+    p: Union[float, np.ndarray, pd.Series],
+    df: float,
+    lower_tail: bool = True,
+) -> Union[float, np.ndarray]:
+    """Calculate t-distribution quantiles (like R's qt()).
+
+    Returns the value x such that P(X <= x) = p for a Student's t-distribution.
+
+    Args:
+        p (float | np.ndarray | pd.Series): Probability value(s) between 0 and 1
+        df (float): Degrees of freedom
+        lower_tail (bool, optional): If True, p is P(X <= x), else P(X > x). Default: True
+
+    Returns:
+        float | np.ndarray: Quantile value(s)
+
+    Example:
+        ```py
+        # 97.5th percentile with 10 degrees of freedom
+        qt(0.975, df=10)
+        # 2.228138852
+        ```
+
+        ```py
+        # For 95% confidence interval with 20 df
+        qt([0.025, 0.975], df=20)
+        # array([-2.08596, 2.08596])
+        ```
+
+        ```py
+        # Critical value for one-sided test
+        qt(0.95, df=30)
+        # 1.697260887
+        ```
+    """
+    if lower_tail:
+        return stats.t.ppf(p, df)
+    else:
+        return stats.t.isf(p, df)
 
 
 def dunif(
@@ -263,12 +372,12 @@ def dbinom(
         float | np.ndarray: Probability mass at x
 
     Example:
-        ```py
+        ```python
         # P(X = 3) for 10 coin flips
         dbinom(3, 10, 0.5)
         ```
 
-        ```py
+        ```python
         # Probabilities for 0 to 5 successes
         dbinom(np.arange(0, 6), 10, 0.5)
         ```
@@ -297,12 +406,12 @@ def pbinom(
         float | np.ndarray: Cumulative probability
 
     Example:
-        ```py
+        ```python
         # P(X <= 3) for 10 coin flips
         pbinom(3, 10, 0.5)
         ```
 
-        ```py
+        ```python
         # P(X > 3)
         pbinom(3, 10, 0.5, lower_tail=False)
         ```
@@ -334,7 +443,7 @@ def qbinom(
         int | np.ndarray: Quantile value(s)
 
     Example:
-        ```py
+        ```python
         # How many successes for 50th percentile?
         qbinom(0.5, 10, 0.5)
         ```
@@ -357,7 +466,7 @@ def rbinom(n: int, size: int, prob: float) -> np.ndarray:
         np.ndarray: Array of n random values
 
     Example:
-        ```py
+        ```python
         # Simulate 100 sets of 10 coin flips
         rbinom(100, 10, 0.5)
         ```
@@ -379,12 +488,12 @@ def dpois(
         float | np.ndarray: Probability mass at x
 
     Example:
-        ```py
+        ```python
         # P(X = 3) when average is 5 events
         dpois(3, 5)
         ```
 
-        ```py
+        ```python
         # Probabilities for 0 to 15 events
         dpois(np.arange(0, 16), 5)
         ```
@@ -409,12 +518,12 @@ def ppois(
         float | np.ndarray: Cumulative probability
 
     Example:
-        ```py
+        ```python
         # P(X <= 5) when average is 5
         ppois(5, 5)
         ```
 
-        ```py
+        ```python
         # Cumulative probabilities for 0 to 15
         ppois(np.arange(0, 16), 5)
         ```
@@ -458,7 +567,7 @@ def rpois(n: int, lambda_: float) -> np.ndarray:
         np.ndarray: Array of n random values
 
     Example:
-        ```py
+        ```python
         # Simulate 100 observations with mean 5
         rpois(100, 5)
         ```
@@ -482,12 +591,12 @@ def dgeom(
         float | np.ndarray: Probability mass at x
 
     Example:
-        ```py
+        ```python
         # P(X = 5) - probability of 5 failures before first success
         dgeom(5, 1/6)  # Rolling a die
         ```
 
-        ```py
+        ```python
         # Probabilities for 0 to 20 failures
         dgeom(np.arange(0, 21), 1/6)
         ```
@@ -512,12 +621,12 @@ def pgeom(
         float | np.ndarray: Cumulative probability
 
     Example:
-        ```py
+        ```python
         # P(X <= 5) - probability of at most 5 failures
         pgeom(5, 1/6)
         ```
 
-        ```py
+        ```python
         # Cumulative probabilities
         pgeom(np.arange(0, 21), 1/6)
         ```
@@ -562,7 +671,7 @@ def rgeom(n: int, prob: float) -> np.ndarray:
         np.ndarray: Array of n random values (number of failures)
 
     Example:
-        ```py
+        ```python
         # Simulate 100 rolls of a die until getting a 6
         rgeom(100, 1/6)
         ```
@@ -588,7 +697,7 @@ def dhyper(
         float | np.ndarray: Probability mass at x
 
     Example:
-        ```py
+        ```python
         # Deck of cards: 10 hearts, 15 other red cards
         # Draw 18 cards, what's P(X hearts)?
         dhyper(np.arange(0, 12), 10, 15, 18)
@@ -620,7 +729,7 @@ def phyper(
         float | np.ndarray: Cumulative probability
 
     Example:
-        ```py
+        ```python
         # P(X <= i) for i in 0:11
         i = np.arange(0, 12)
         phyper(i, 10, 15, 18)
@@ -673,7 +782,7 @@ def rhyper(nn: int, m: int, n: int, k: int) -> np.ndarray:
         np.ndarray: Array of nn random values
 
     Example:
-        ```py
+        ```python
         # Simulate 100 draws
         rhyper(100, 10, 15, 18)
         ```
@@ -685,46 +794,45 @@ def rhyper(nn: int, m: int, n: int, k: int) -> np.ndarray:
 # Lognormal distribution
 # ==================================================
 
+
 def dlnorm(
-    x: Union[float, np.ndarray, pd.Series],
-    meanlog: float = 0,
-    sdlog: float = 1
+    x: Union[float, np.ndarray, pd.Series], mean: float = 0, sd: float = 1
 ) -> Union[float, np.ndarray]:
     """Calculate lognormal distribution density (like R's dlnorm()).
 
     Returns the probability density function (PDF) value at x for a lognormal distribution.
-    
-    A variable X has lognormal distribution if ln(X) ~ N(meanlog, sdlog^2).
+
+    A variable X has lognormal distribution if ln(X) ~ N(mean, sd^2).
 
     Args:
         x (float | np.ndarray | pd.Series): Value(s) at which to evaluate density (must be > 0)
-        meanlog (float, optional): Mean of log(X). Default: 0
-        sdlog (float, optional): Standard deviation of log(X). Default: 1
+        mean (float, optional): Mean of log(X). Default: 0
+        sd (float, optional): Standard deviation of log(X). Default: 1
 
     Returns:
         float | np.ndarray: Density value(s) at x
 
     Example:
-        ```py
+        ```python
         # Density at x = 1
-        dlnorm(1, meanlog=0, sdlog=1)
+        dlnorm(1, mean=0, sd=1)
         ```
 
     Note:
-        - Mean of X: exp(meanlog + sdlog^2/2)
-        - Variance of X: (exp(sdlog^2) - 1) * exp(2*meanlog + sdlog^2)
+        - Mean of X: exp(mean + sd^2/2)
+        - Variance of X: (exp(sd^2) - 1) * exp(2*mean + sd^2)
 
     R equivalent:
-        dlnorm(x, meanlog, sdlog)
+        dlnorm(x, mean, sd)
     """
-    return stats.lognorm.pdf(x, s=sdlog, scale=np.exp(meanlog))
+    return stats.lognorm.pdf(x, s=sd, scale=np.exp(mean))
 
 
 def plnorm(
     q: Union[float, np.ndarray, pd.Series],
-    meanlog: float = 0,
-    sdlog: float = 1,
-    lower_tail: bool = True
+    mean: float = 0,
+    sd: float = 1,
+    lower_tail: bool = True,
 ) -> Union[float, np.ndarray]:
     """Calculate lognormal distribution cumulative probability (like R's plnorm()).
 
@@ -732,23 +840,23 @@ def plnorm(
 
     Args:
         q (float | np.ndarray | pd.Series): Quantile value(s)
-        meanlog (float, optional): Mean of log(X). Default: 0
-        sdlog (float, optional): Standard deviation of log(X). Default: 1
+        mean (float, optional): Mean of log(X). Default: 0
+        sd (float, optional): Standard deviation of log(X). Default: 1
         lower_tail (bool, optional): If True, returns P(X <= q), else P(X > q). Default: True
 
     Returns:
         float | np.ndarray: Probability value(s)
 
     Example:
-        ```py
+        ```python
         # P(X <= 1) for LN(0, 1)
-        plnorm(1, meanlog=0, sdlog=1)  # Should be 0.5 (median)
+        plnorm(1, mean=0, sd=1)  # Should be 0.5 (median)
         ```
 
     R equivalent:
-        plnorm(q, meanlog, sdlog, lower.tail=TRUE)
+        plnorm(q, mean, sd, lower.tail=TRUE)
     """
-    result = stats.lognorm.cdf(q, s=sdlog, scale=np.exp(meanlog))
+    result = stats.lognorm.cdf(q, s=sd, scale=np.exp(mean))
     if not lower_tail:
         result = 1 - result
     return result
@@ -756,9 +864,9 @@ def plnorm(
 
 def qlnorm(
     p: Union[float, np.ndarray, pd.Series],
-    meanlog: float = 0,
-    sdlog: float = 1,
-    lower_tail: bool = True
+    mean: float = 0,
+    sd: float = 1,
+    lower_tail: bool = True,
 ) -> Union[float, np.ndarray]:
     """Calculate lognormal distribution quantiles (like R's qlnorm()).
 
@@ -766,37 +874,37 @@ def qlnorm(
 
     Args:
         p (float | np.ndarray | pd.Series): Probability value(s) between 0 and 1
-        meanlog (float, optional): Mean of log(X). Default: 0
-        sdlog (float, optional): Standard deviation of log(X). Default: 1
+        mean (float, optional): Mean of log(X). Default: 0
+        sd (float, optional): Standard deviation of log(X). Default: 1
         lower_tail (bool, optional): If True, p = P(X <= x), else p = P(X > x). Default: True
 
     Returns:
         float | np.ndarray: Quantile value(s)
 
     Example:
-        ```py
+        ```python
         # Median of LN(0, 1)
-        qlnorm(0.5, meanlog=0, sdlog=1)  # Returns 1.0
-        
+        qlnorm(0.5, mean=0, sd=1)  # Returns 1.0
+
         # First quartile
-        qlnorm(0.25, meanlog=0, sdlog=1)
+        qlnorm(0.25, mean=0, sd=1)
         ```
 
     R equivalent:
-        qlnorm(p, meanlog, sdlog, lower.tail=TRUE)
+        qlnorm(p, mean, sd, lower.tail=TRUE)
     """
     if not lower_tail:
         p = 1 - np.array(p)
-    return stats.lognorm.ppf(p, s=sdlog, scale=np.exp(meanlog))
+    return stats.lognorm.ppf(p, s=sd, scale=np.exp(mean))
 
 
 # ==================================================
 # Exponential distribution
 # ==================================================
 
+
 def dexp(
-    x: Union[float, np.ndarray, pd.Series],
-    rate: float = 1
+    x: Union[float, np.ndarray, pd.Series], rate: float = 1
 ) -> Union[float, np.ndarray]:
     """Calculate exponential distribution density (like R's dexp()).
 
@@ -810,7 +918,7 @@ def dexp(
         float | np.ndarray: Density value(s) at x
 
     Example:
-        ```py
+        ```python
         # Density at x = 1 with rate = 2
         dexp(1, rate=2)
         ```
@@ -823,13 +931,11 @@ def dexp(
     R equivalent:
         dexp(x, rate)
     """
-    return stats.expon.pdf(x, scale=1/rate)
+    return stats.expon.pdf(x, scale=1 / rate)
 
 
 def pexp(
-    q: Union[float, np.ndarray, pd.Series],
-    rate: float = 1,
-    lower_tail: bool = True
+    q: Union[float, np.ndarray, pd.Series], rate: float = 1, lower_tail: bool = True
 ) -> Union[float, np.ndarray]:
     """Calculate exponential distribution cumulative probability (like R's pexp()).
 
@@ -844,10 +950,10 @@ def pexp(
         float | np.ndarray: Probability value(s)
 
     Example:
-        ```py
+        ```python
         # P(X <= 2) with rate = 0.5
         pexp(2, rate=0.5)
-        
+
         # P(X > 2) with rate = 0.5
         pexp(2, rate=0.5, lower_tail=False)
         ```
@@ -858,16 +964,14 @@ def pexp(
     R equivalent:
         pexp(q, rate, lower.tail=TRUE)
     """
-    result = stats.expon.cdf(q, scale=1/rate)
+    result = stats.expon.cdf(q, scale=1 / rate)
     if not lower_tail:
         result = 1 - result
     return result
 
 
 def qexp(
-    p: Union[float, np.ndarray, pd.Series],
-    rate: float = 1,
-    lower_tail: bool = True
+    p: Union[float, np.ndarray, pd.Series], rate: float = 1, lower_tail: bool = True
 ) -> Union[float, np.ndarray]:
     """Calculate exponential distribution quantiles (like R's qexp()).
 
@@ -882,7 +986,7 @@ def qexp(
         float | np.ndarray: Quantile value(s)
 
     Example:
-        ```py
+        ```python
         # Median with rate = 0.5
         qexp(0.5, rate=0.5)
 
@@ -895,17 +999,16 @@ def qexp(
     """
     if not lower_tail:
         p = 1 - np.array(p)
-    return stats.expon.ppf(p, scale=1/rate)
+    return stats.expon.ppf(p, scale=1 / rate)
 
 
 # ==================================================
 # Logistic distribution
 # ==================================================
 
+
 def dlogis(
-    x: Union[float, np.ndarray, pd.Series],
-    location: float = 0,
-    scale: float = 1
+    x: Union[float, np.ndarray, pd.Series], location: float = 0, scale: float = 1
 ) -> Union[float, np.ndarray]:
     """Calculate logistic distribution density (like R's dlogis()).
 
@@ -920,7 +1023,7 @@ def dlogis(
         float | np.ndarray: Density value(s) at x
 
     Example:
-        ```py
+        ```python
         # Density at x = 0 for standard logistic
         dlogis(0)
 
@@ -940,7 +1043,7 @@ def plogis(
     q: Union[float, np.ndarray, pd.Series],
     location: float = 0,
     scale: float = 1,
-    lower_tail: bool = True
+    lower_tail: bool = True,
 ) -> Union[float, np.ndarray]:
     """Calculate logistic distribution cumulative probability (like R's plogis()).
 
@@ -956,7 +1059,7 @@ def plogis(
         float | np.ndarray: Probability value(s)
 
     Example:
-        ```py
+        ```python
         # P(X <= 0) for standard logistic
         plogis(0)  # Returns 0.5
         ```
@@ -974,7 +1077,7 @@ def qlogis(
     p: Union[float, np.ndarray, pd.Series],
     location: float = 0,
     scale: float = 1,
-    lower_tail: bool = True
+    lower_tail: bool = True,
 ) -> Union[float, np.ndarray]:
     """Calculate logistic distribution quantiles (like R's qlogis()).
 
@@ -990,7 +1093,7 @@ def qlogis(
         float | np.ndarray: Quantile value(s)
 
     Example:
-        ```py
+        ```python
         # Median of standard logistic
         qlogis(0.5)  # Returns 0.0
         ```
@@ -1007,10 +1110,9 @@ def qlogis(
 # Beta distribution
 # ==================================================
 
+
 def dbeta(
-    x: Union[float, np.ndarray, pd.Series],
-    shape1: float,
-    shape2: float
+    x: Union[float, np.ndarray, pd.Series], shape1: float, shape2: float
 ) -> Union[float, np.ndarray]:
     """Calculate beta distribution density (like R's dbeta()).
 
@@ -1025,7 +1127,7 @@ def dbeta(
         float | np.ndarray: Density value(s) at x
 
     Example:
-        ```py
+        ```python
         # Density for Beta(2, 5)
         x = seq(0, 1, length_out=200)
         y = dbeta(x, shape1=2, shape2=5)
@@ -1046,7 +1148,7 @@ def pbeta(
     q: Union[float, np.ndarray, pd.Series],
     shape1: float,
     shape2: float,
-    lower_tail: bool = True
+    lower_tail: bool = True,
 ) -> Union[float, np.ndarray]:
     """Calculate beta distribution cumulative probability (like R's pbeta()).
 
@@ -1062,7 +1164,7 @@ def pbeta(
         float | np.ndarray: Probability value(s)
 
     Example:
-        ```py
+        ```python
         # P(X <= 0.5) for Beta(2, 5)
         pbeta(0.5, shape1=2, shape2=5)
         ```
@@ -1080,7 +1182,7 @@ def qbeta(
     p: Union[float, np.ndarray, pd.Series],
     shape1: float,
     shape2: float,
-    lower_tail: bool = True
+    lower_tail: bool = True,
 ) -> Union[float, np.ndarray]:
     """Calculate beta distribution quantiles (like R's qbeta()).
 
@@ -1096,7 +1198,7 @@ def qbeta(
         float | np.ndarray: Quantile value(s)
 
     Example:
-        ```py
+        ```python
         # Median of Beta(2, 5)
         qbeta(0.5, shape1=2, shape2=5)
         ```
@@ -1113,11 +1215,12 @@ def qbeta(
 # Gamma distribution
 # ==================================================
 
+
 def dgamma(
     x: Union[float, np.ndarray, pd.Series],
     shape: float,
     rate: float = None,
-    scale: float = None
+    scale: float = None,
 ) -> Union[float, np.ndarray]:
     """Calculate gamma distribution density (like R's dgamma()).
 
@@ -1134,7 +1237,7 @@ def dgamma(
         float | np.ndarray: Density value(s) at x
 
     Example:
-        ```py
+        ```python
         # Density for Gamma(3, rate=1.5)
         x = seq(0, 10, length_out=200)
         y = dgamma(x, shape=3, rate=1.5)
@@ -1165,7 +1268,7 @@ def pgamma(
     shape: float,
     rate: float = None,
     scale: float = None,
-    lower_tail: bool = True
+    lower_tail: bool = True,
 ) -> Union[float, np.ndarray]:
     """Calculate gamma distribution cumulative probability (like R's pgamma()).
 
@@ -1182,7 +1285,7 @@ def pgamma(
         float | np.ndarray: Probability value(s)
 
     Example:
-        ```py
+        ```python
         # P(X <= 2) for Gamma(3, rate=1.5)
         pgamma(2, shape=3, rate=1.5)
         ```
@@ -1207,7 +1310,7 @@ def qgamma(
     shape: float,
     rate: float = None,
     scale: float = None,
-    lower_tail: bool = True
+    lower_tail: bool = True,
 ) -> Union[float, np.ndarray]:
     """Calculate gamma distribution quantiles (like R's qgamma()).
 
@@ -1224,7 +1327,7 @@ def qgamma(
         float | np.ndarray: Quantile value(s)
 
     Example:
-        ```py
+        ```python
         # Median of Gamma(3, rate=1.5)
         qgamma(0.5, shape=3, rate=1.5)
         ```
@@ -1241,3 +1344,221 @@ def qgamma(
     if not lower_tail:
         p = 1 - np.array(p)
     return stats.gamma.ppf(p, a=shape, scale=scale)
+
+
+def rgamma(
+    n: int,
+    shape: float,
+    rate: float = None,
+    scale: float = None,
+) -> np.ndarray:
+    """Generate random gamma variates (like R's rgamma()).
+
+    Args:
+        n (int): Number of observations to generate
+        shape (float): Shape parameter (k, alpha)
+        rate (float, optional): Rate parameter (1/scale). Default: None
+        scale (float, optional): Scale parameter (1/rate). Default: None
+
+    Returns:
+        np.ndarray: Array of n random values from gamma distribution
+
+    Example:
+        ```python
+        rgamma(100, shape=2, rate=0.5)
+        ```
+
+    R equivalent:
+        rgamma(n, shape, rate)
+    """
+    if rate is not None and scale is not None:
+        raise ValueError("Specify either rate or scale, not both")
+    if rate is not None:
+        scale = 1 / rate
+    elif scale is None:
+        scale = 1
+    return stats.gamma.rvs(a=shape, scale=scale, size=n)
+
+
+def rbeta(
+    n: int,
+    shape1: float,
+    shape2: float,
+) -> np.ndarray:
+    """Generate random beta variates (like R's rbeta()).
+
+    Args:
+        n (int): Number of observations to generate
+        shape1 (float): First shape parameter (alpha)
+        shape2 (float): Second shape parameter (beta)
+
+    Returns:
+        np.ndarray: Array of n random values from beta distribution
+
+    Example:
+        ```python
+        rbeta(100, shape1=2, shape2=5)
+        ```
+
+    R equivalent:
+        rbeta(n, shape1, shape2)
+    """
+    return stats.beta.rvs(a=shape1, b=shape2, size=n)
+
+
+def rexp(n: int, rate: float = 1) -> np.ndarray:
+    """Generate random exponential variates (like R's rexp()).
+
+    Args:
+        n (int): Number of observations to generate
+        rate (float, optional): Rate parameter (1/mean). Default: 1
+
+    Returns:
+        np.ndarray: Array of n random values from exponential distribution
+
+    Example:
+        ```python
+        rexp(100, rate=0.5)  # mean = 2
+        ```
+
+    R equivalent:
+        rexp(n, rate)
+    """
+    return stats.expon.rvs(scale=1 / rate, size=n)
+
+
+# ==================================================
+# Weibull distribution
+# ==================================================
+
+
+def dweibull(
+    x: Union[float, np.ndarray, pd.Series], shape: float, scale: float = 1
+) -> Union[float, np.ndarray]:
+    """Calculate Weibull distribution density (like R's dweibull()).
+
+    Returns the probability density function (PDF) value at x for a Weibull distribution.
+
+    Args:
+        x (float | np.ndarray | pd.Series): Value(s) at which to evaluate density (x >= 0)
+        shape (float): Shape parameter (k > 0)
+        scale (float, optional): Scale parameter (lambda > 0). Default: 1
+
+    Returns:
+        float | np.ndarray: Density value(s) at x
+
+    Example:
+        ```python
+        # Density at x = 1
+        dweibull(1, shape=2, scale=1)
+
+        # For plotting
+        x = seq(0, 5, length_out=200)
+        y = dweibull(x, shape=2, scale=1)
+        plot_line(ax, y, x=x)
+        ```
+
+    Note:
+        - Mean: scale * Γ(1 + 1/shape)
+        - When shape=1, Weibull reduces to exponential distribution
+        - When shape=2, it's the Rayleigh distribution
+
+    R equivalent:
+        dweibull(x, shape, scale)
+    """
+    return stats.weibull_min.pdf(x, c=shape, scale=scale)
+
+
+def pweibull(
+    q: Union[float, np.ndarray, pd.Series],
+    shape: float,
+    scale: float = 1,
+    lower_tail: bool = True,
+) -> Union[float, np.ndarray]:
+    """Calculate Weibull distribution cumulative probability (like R's pweibull()).
+
+    Returns P(X <= q) for a Weibull distribution.
+
+    Args:
+        q (float | np.ndarray | pd.Series): Quantile value(s)
+        shape (float): Shape parameter (k)
+        scale (float, optional): Scale parameter (lambda). Default: 1
+        lower_tail (bool, optional): If True, returns P(X <= q), else P(X > q). Default: True
+
+    Returns:
+        float | np.ndarray: Probability value(s)
+
+    Example:
+        ```python
+        # P(X <= 1) for Weibull(shape=2, scale=1)
+        pweibull(1, shape=2, scale=1)
+
+        # P(X > 2)
+        pweibull(2, shape=2, scale=1, lower_tail=False)
+        ```
+
+    R equivalent:
+        pweibull(q, shape, scale, lower.tail=TRUE)
+    """
+    result = stats.weibull_min.cdf(q, c=shape, scale=scale)
+    if not lower_tail:
+        result = 1 - result
+    return result
+
+
+def qweibull(
+    p: Union[float, np.ndarray, pd.Series],
+    shape: float,
+    scale: float = 1,
+    lower_tail: bool = True,
+) -> Union[float, np.ndarray]:
+    """Calculate Weibull distribution quantiles (like R's qweibull()).
+
+    Returns the value x such that P(X <= x) = p for a Weibull distribution.
+
+    Args:
+        p (float | np.ndarray | pd.Series): Probability value(s) between 0 and 1
+        shape (float): Shape parameter (k)
+        scale (float, optional): Scale parameter (lambda). Default: 1
+        lower_tail (bool, optional): If True, p = P(X <= x), else p = P(X > x). Default: True
+
+    Returns:
+        float | np.ndarray: Quantile value(s)
+
+    Example:
+        ```python
+        # Median of Weibull(shape=2, scale=1)
+        qweibull(0.5, shape=2, scale=1)
+
+        # 90th percentile
+        qweibull(0.9, shape=2, scale=1)
+        ```
+
+    R equivalent:
+        qweibull(p, shape, scale, lower.tail=TRUE)
+    """
+    if not lower_tail:
+        p = 1 - np.array(p)
+    return stats.weibull_min.ppf(p, c=shape, scale=scale)
+
+
+def rweibull(n: int, shape: float, scale: float = 1) -> np.ndarray:
+    """Generate random Weibull variates (like R's rweibull()).
+
+    Args:
+        n (int): Number of observations to generate
+        shape (float): Shape parameter (k)
+        scale (float, optional): Scale parameter (lambda). Default: 1
+
+    Returns:
+        np.ndarray: Array of n random values from Weibull distribution
+
+    Example:
+        ```python
+        rweibull(100, shape=2, scale=1)
+        ```
+
+    R equivalent:
+        rweibull(n, shape, scale)
+    """
+    return stats.weibull_min.rvs(c=shape, scale=scale, size=n)

@@ -1,20 +1,20 @@
 # Table of Contents
 
-* [kma\_pas.frequency](#kma_pas.frequency)
-  * [freq\_abs](#kma_pas.frequency.freq_abs)
-  * [freq\_rel](#kma_pas.frequency.freq_rel)
-  * [freq\_cum\_abs](#kma_pas.frequency.freq_cum_abs)
-  * [freq\_cum\_rel](#kma_pas.frequency.freq_cum_rel)
-  * [freq\_dist](#kma_pas.frequency.freq_dist)
-  * [freq\_dist\_grouped](#kma_pas.frequency.freq_dist_grouped)
+* [kma\_pas.frequency](#frequency)
+  * [freq\_abs](#freq_abs)
+  * [freq\_rel](#freq_rel)
+  * [freq\_cum\_abs](#freq_cum_abs)
+  * [freq\_cum\_rel](#freq_cum_rel)
+  * [freq\_dist](#freq_dist)
+  * [freq\_dist\_grouped](#freq_dist_grouped)
 
-<a id="kma_pas.frequency"></a>
 
-# kma\_pas.frequency
+---
+### kma_pas.frequency
 
-<a id="kma_pas.frequency.freq_abs"></a>
 
-#### freq\_abs
+---
+### freq_abs
 
 ```python
 def freq_abs(data: pd.Series) -> pd.Series
@@ -22,9 +22,9 @@ def freq_abs(data: pd.Series) -> pd.Series
 
 Calculate absolute frequency of elements in the list.
 
-<a id="kma_pas.frequency.freq_rel"></a>
 
-#### freq\_rel
+---
+### freq_rel
 
 ```python
 def freq_rel(data: pd.Series,
@@ -34,9 +34,9 @@ def freq_rel(data: pd.Series,
 
 Calculate relative frequency of elements in the list.
 
-<a id="kma_pas.frequency.freq_cum_abs"></a>
 
-#### freq\_cum\_abs
+---
+### freq_cum_abs
 
 ```python
 def freq_cum_abs(data: pd.Series) -> pd.Series
@@ -44,9 +44,9 @@ def freq_cum_abs(data: pd.Series) -> pd.Series
 
 Calculate cumulative absolute frequency of elements in the list.
 
-<a id="kma_pas.frequency.freq_cum_rel"></a>
 
-#### freq\_cum\_rel
+---
+### freq_cum_rel
 
 ```python
 def freq_cum_rel(data: pd.Series,
@@ -56,9 +56,9 @@ def freq_cum_rel(data: pd.Series,
 
 Calculate cumulative relative frequency of elements in the list.
 
-<a id="kma_pas.frequency.freq_dist"></a>
 
-#### freq\_dist
+---
+### freq_dist
 
 ```python
 def freq_dist(data: pd.Series,
@@ -69,9 +69,9 @@ def freq_dist(data: pd.Series,
 
 Generate a frequency distribution table.
 
-<a id="kma_pas.frequency.freq_dist_grouped"></a>
 
-#### freq\_dist\_grouped
+---
+### freq_dist_grouped
 
 ```python
 def freq_dist_grouped(data: pd.Series,

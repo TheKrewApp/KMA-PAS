@@ -11,7 +11,7 @@ from kma_pas.graphs import (
     plot_line,
     plot_scatter,
     plot_box,
-    plot_distribution,
+    plot_dist,
     plot_poly,
     plot_heatmap,
 )
@@ -239,20 +239,28 @@ def test_plot_box_with_desc():
     plt.close(fig)
 
 
-def test_plot_distribution_basic():
-    """Test plot_distribution with basic data."""
+def test_plot_dist_basic():
+    """Test plot_dist Q-Q plot with basic data."""
     fig, ax = plt.subplots(1, 1)
     data = pd.Series(np.random.randn(100))
-    plot_distribution(ax, data, title="Test Distribution", bins=20)
-    assert ax.get_title() == "Test Distribution"
+    n = len(data)
+    p = (np.arange(1, n + 1) - 0.5) / n
+    from scipy import stats
+    qdist = stats.norm.ppf(p)
+    plot_dist(ax, data, qdist, title="Test Q-Q Plot")
+    assert ax.get_title() == "Test Q-Q Plot"
     plt.close(fig)
 
 
-def test_plot_distribution_custom_params():
-    """Test plot_distribution with custom parameters."""
+def test_plot_dist_custom_params():
+    """Test plot_dist with custom parameters."""
     fig, ax = plt.subplots(1, 1)
     data = pd.Series([1, 2, 2, 3, 3, 3, 4, 4, 5])
-    plot_distribution(ax, data, bins=5, color="purple", edgecolor="yellow")
+    n = len(data)
+    p = (np.arange(1, n + 1) - 0.5) / n
+    from scipy import stats
+    qdist = stats.norm.ppf(p, loc=3, scale=1)
+    plot_dist(ax, data, qdist, color="purple", linecolor="green")
     plt.close(fig)
 
 
