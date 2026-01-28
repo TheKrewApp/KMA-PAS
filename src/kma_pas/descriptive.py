@@ -41,7 +41,25 @@ Functions:
 
 
 def min(data: pd.Series) -> float:
-    """Return the minimum value from the Series."""
+    """Return the minimum value from the Series (like R's min()).
+
+    Args:
+        data (pd.Series): Input data series
+
+    Returns:
+        float: Minimum value
+
+    Example:
+        ```python
+        data = pd.Series([5, 2, 8, 1, 9])
+        min(data)
+        # 1.0
+        ```
+
+    Note:
+        - NA/NaN values are automatically removed
+        - Non-numeric data is converted to numeric (errors become NaN)
+    """
     # Convert non-numeric data to numeric, coercing errors to NaN
     if not pd.api.types.is_numeric_dtype(data):
         numeric_data = pd.to_numeric(data, errors="coerce")
@@ -52,7 +70,25 @@ def min(data: pd.Series) -> float:
 
 
 def max(data: pd.Series) -> float:
-    """Return the maximum value from the Series."""
+    """Return the maximum value from the Series (like R's max()).
+
+    Args:
+        data (pd.Series): Input data series
+
+    Returns:
+        float: Maximum value
+
+    Example:
+        ```python
+        data = pd.Series([5, 2, 8, 1, 9])
+        max(data)
+        # 9.0
+        ```
+
+    Note:
+        - NA/NaN values are automatically removed
+        - Non-numeric data is converted to numeric (errors become NaN)
+    """
     # Convert non-numeric data to numeric, coercing errors to NaN
     if not pd.api.types.is_numeric_dtype(data):
         numeric_data = pd.to_numeric(data, errors="coerce")
@@ -98,13 +134,69 @@ def quantile(
 
 
 def median(data: pd.Series) -> float:
-    """Return the median value from the Series."""
+    """Return the median (50th percentile) of the Series (like R's median()).
+
+    Args:
+        data (pd.Series): Input data series
+
+    Returns:
+        float: Median value
+
+    Example:
+        ```python
+        data = pd.Series([1, 2, 3, 4, 5])
+        median(data)
+        # 3.0
+        ```
+
+        ```python
+        # Even number of values - returns average of middle two
+        data = pd.Series([1, 2, 3, 4])
+        median(data)
+        # 2.5
+        ```
+
+    Note:
+        - NA/NaN values are automatically removed
+        - For even-length data, returns average of two middle values
+    """
     clean_data = clean_series(data)
     return float(clean_data.median())
 
 
 def fivenum(data: pd.Series) -> pd.Series:
-    """Return Tukey's five-number summary: min, Q1, median, Q3, max."""
+    """Return Tukey's five-number summary (like R's fivenum()).
+
+    The five-number summary provides a concise description of the distribution:
+    minimum, first quartile, median, third quartile, and maximum.
+
+    Args:
+        data (pd.Series): Input data series
+
+    Returns:
+        pd.Series: Five-number summary with labeled values:
+            - min: Minimum value
+            - Q1: First quartile (25th percentile)
+            - median: Median (50th percentile)
+            - Q3: Third quartile (75th percentile)
+            - max: Maximum value
+
+    Example:
+        ```python
+        data = pd.Series([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+        fivenum(data)
+        # min       1.00
+        # Q1        3.25
+        # median    5.50
+        # Q3        7.75
+        # max      10.00
+        ```
+
+    Note:
+        - Foundation of box plots (box shows Q1-Q3, line at median, whiskers to min/max)
+        - More robust than mean/std for skewed or outlier-prone data
+        - Quartiles computed using R's type 7 method (default)
+    """
     clean_data = clean_series(data)
     return pd.Series(
         [
@@ -179,19 +271,79 @@ def mean(data: pd.Series, trim: float = 0.0) -> float:
 
 
 def var(data: pd.Series) -> float:
-    """Return the variance of the Series."""
+    """Return the sample variance of the Series (like R's var()).
+
+    Args:
+        data (pd.Series): Input data series
+
+    Returns:
+        float: Sample variance (using n-1 denominator)
+
+    Example:
+        ```python
+        data = pd.Series([1, 2, 3, 4, 5])
+        var(data)
+        # 2.5
+        ```
+
+    Note:
+        - Uses Bessel's correction (n-1 denominator) for unbiased estimate
+        - NA/NaN values are automatically removed
+        - Formula: Σ(x - mean)² / (n - 1)
+    """
     clean_data = clean_series(data)
     return float(clean_data.var())
 
 
 def sd(data: pd.Series) -> float:
-    """Return the standard deviation of the Series."""
+    """Return the sample standard deviation of the Series (like R's sd()).
+
+    Args:
+        data (pd.Series): Input data series
+
+    Returns:
+        float: Sample standard deviation (using n-1 denominator)
+
+    Example:
+        ```python
+        data = pd.Series([1, 2, 3, 4, 5])
+        sd(data)
+        # 1.5811388300841898
+        ```
+
+    Note:
+        - Uses Bessel's correction (n-1 denominator) for unbiased estimate
+        - NA/NaN values are automatically removed
+        - Formula: sqrt(Σ(x - mean)² / (n - 1))
+    """
     clean_data = clean_series(data)
     return float(clean_data.std())
 
 
 def IQR(data: pd.Series) -> float:
-    """Return the interquartile range (IQR) of the Series."""
+    """Return the interquartile range (IQR) of the Series (like R's IQR()).
+
+    The IQR is the difference between the 75th and 25th percentiles (Q3 - Q1).
+    It measures the spread of the middle 50% of the data and is robust to outliers.
+
+    Args:
+        data (pd.Series): Input data series
+
+    Returns:
+        float: Interquartile range (Q3 - Q1)
+
+    Example:
+        ```python
+        data = pd.Series([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+        IQR(data)
+        # 4.5  (Q3=7.75, Q1=3.25)
+        ```
+
+    Note:
+        - Robust measure of spread (not affected by outliers)
+        - Used in outlier detection (values beyond Q1-1.5*IQR or Q3+1.5*IQR)
+        - NA/NaN values are automatically removed
+    """
     clean_data = clean_series(data)
     Q1 = quantile(clean_data, 0.25)
     Q3 = quantile(clean_data, 0.75)
@@ -216,7 +368,33 @@ def MAD(data: pd.Series, constant: float = 1.4826) -> float:
 
 
 def coef_var(data: pd.Series) -> float:
-    """Return the coefficient of variation (CV) of the Series."""
+    """Return the coefficient of variation (CV) of the Series.
+
+    The CV is the ratio of standard deviation to mean, expressed as a decimal.
+    It measures relative variability and allows comparison of variability
+    between datasets with different units or scales.
+
+    Args:
+        data (pd.Series): Input data series
+
+    Returns:
+        float: Coefficient of variation (sd / mean)
+            Returns NaN if mean is zero
+
+    Example:
+        ```python
+        data = pd.Series([10, 12, 14, 16, 18])
+        coef_var(data)
+        # 0.2357  (23.57% relative variability)
+        ```
+
+    Note:
+        - Dimensionless measure (no units)
+        - Useful for comparing variability of datasets with different scales
+        - CV < 0.1: Low variability
+        - CV > 1.0: High variability (sd exceeds mean)
+        - Multiply by 100 for percentage form
+    """
     clean_data = clean_series(data)
     mean_value = clean_data.mean()
     std_dev = clean_data.std()
@@ -227,7 +405,54 @@ def coef_var(data: pd.Series) -> float:
 
 
 def summary(data: pd.Series) -> pd.Series:
-    """Return a summary of statistics for the Series."""
+    """Return a comprehensive summary of statistics for the Series (like R's summary()).
+
+    Provides a complete statistical overview including location, spread, shape,
+    and distributional characteristics.
+
+    Args:
+        data (pd.Series): Input data series
+
+    Returns:
+        pd.Series: Series containing 14 summary statistics:
+            - min: Minimum value
+            - Q1: First quartile (25th percentile)
+            - median: Median (50th percentile)
+            - mean: Arithmetic mean
+            - Q3: Third quartile (75th percentile)
+            - max: Maximum value
+            - std: Standard deviation
+            - var: Variance
+            - IQR: Interquartile range
+            - MAD: Median absolute deviation
+            - skew: Skewness
+            - kurt: Excess kurtosis
+            - CoefVar: Coefficient of variation
+            - count: Number of non-NA observations
+
+    Example:
+        ```python
+        data = pd.Series([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+        summary(data)
+        # min       1.00
+        # Q1        3.25
+        # median    5.50
+        # mean      5.50
+        # Q3        7.75
+        # max      10.00
+        # std       3.03
+        # var       9.17
+        # IQR       4.50
+        # MAD       3.71
+        # skew      0.00
+        # kurt     -1.22
+        # CoefVar   0.55
+        # count    10.00
+        ```
+
+    Note:
+        More comprehensive than R's summary() which only shows min, Q1, median, mean, Q3, max.
+    """
     clean_data = clean_series(data)
     summary_stats = {
         "min": clean_data.min(),
@@ -249,7 +474,40 @@ def summary(data: pd.Series) -> pd.Series:
 
 
 def scale(data: pd.Series) -> Tuple[pd.Series, float, float]:
-    """Return a standardized Series (z-scores)."""
+    """Return a standardized Series (z-scores) with mean and standard deviation (like R's scale()).
+
+    Standardization transforms data to have mean=0 and standard deviation=1.
+    This is useful for comparing variables on different scales.
+
+    Args:
+        data (pd.Series): Input data series
+
+    Returns:
+        Tuple[pd.Series, float, float]: (standardized_data, mean, std_dev)
+            - standardized_data: Z-scores (mean=0, sd=1)
+            - mean: Original mean (for back-transformation)
+            - std_dev: Original standard deviation (for back-transformation)
+
+    Example:
+        ```python
+        data = pd.Series([10, 20, 30, 40, 50])
+        z_scores, mu, sigma = scale(data)
+        print(z_scores)
+        # 0   -1.414214
+        # 1   -0.707107
+        # 2    0.000000
+        # 3    0.707107
+        # 4    1.414214
+        print(f"mean={mu}, sd={sigma}")
+        # mean=30.0, sd=15.811388300841896
+        ```
+
+    Note:
+        - Formula: z = (x - mean) / sd
+        - Useful for comparing variables with different units
+        - Required for many statistical tests and machine learning algorithms
+        - Back-transform: x = z * sd + mean
+    """
     clean_data = clean_series(data)
     mean_value = clean_data.mean()
     std_dev = clean_data.std()
@@ -328,14 +586,44 @@ def kurt(data: pd.Series, method: int = 3) -> float:
 
 
 def modus(data: pd.Series) -> str | pd.Series:
-    """Return the mode(s) of the Series.
+    """Return the mode(s) of the Series - the most frequently occurring value(s).
 
     Args:
-        data: Input data series
+        data (pd.Series): Input data series (can be numeric or categorical)
 
     Returns:
-        Mode value. If multiple modes exist, returns all modes as a Series.
+        Single value or pd.Series:
+            - If one mode: Returns that value
+            - If multiple modes (multimodal): Returns Series of all modes
 
+    Example:
+        ```python
+        # Single mode
+        data = pd.Series([1, 2, 2, 3, 3, 3, 4])
+        modus(data)
+        # 3
+        ```
+
+        ```python
+        # Multiple modes (bimodal)
+        data = pd.Series([1, 2, 2, 3, 3, 4])
+        modus(data)
+        # 0    2
+        # 1    3
+        # dtype: int64
+        ```
+
+        ```python
+        # Works with categorical data
+        data = pd.Series(['A', 'B', 'B', 'C', 'B', 'A', 'B'])
+        modus(data)
+        # 'B'
+        ```
+
+    Note:
+        - Unlike mean/median, mode works with both numeric and categorical data
+        - If all values occur with same frequency, all are considered modes
+        - NA/NaN values are ignored
     """
     clean_data = clean_series(data)
     mode_series = clean_data.mode()

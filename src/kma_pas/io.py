@@ -21,7 +21,37 @@ Functions:
 
 
 def load_rdata(filepath: str) -> Dict[str, pd.DataFrame]:
-    """Loads RData and returns a dict of DataFrames."""
+    """Load RData file and return dictionary of DataFrames.
+
+    Reads R data files (.rda, .RData) and extracts all DataFrame objects.
+
+    Args:
+        filepath (str): Path to the RData file
+
+    Returns:
+        Dict[str, pd.DataFrame]: Dictionary mapping object names to DataFrames.
+            If file contains a single DataFrame, returns {"data": DataFrame}.
+            If file contains multiple objects, returns only the DataFrames.
+
+    Example:
+        ```python
+        # Load single dataset
+        data = load_rdata("diamonds.rda")
+        df = data["data"]  # Access the DataFrame
+        ```
+
+        ```python
+        # Load file with multiple datasets
+        datasets = load_rdata("multiple_data.rda")
+        df1 = datasets["dataset1"]
+        df2 = datasets["dataset2"]
+        ```
+
+    Note:
+        - Uses cp1250 encoding for Czech/Central European characters
+        - Non-DataFrame objects are filtered out
+        - Returns empty dict if file cannot be loaded
+    """
     try:
         parsed = rdata.parser.parse_file(filepath)
         converted = rdata.conversion.convert(parsed, default_encoding="cp1250")
@@ -34,7 +64,24 @@ def load_rdata(filepath: str) -> Dict[str, pd.DataFrame]:
 
 
 def load_json(filepath: str) -> pd.DataFrame:
-    """Loads JSON file into a DataFrame."""
+    """Load JSON file into a DataFrame.
+
+    Args:
+        filepath (str): Path to the JSON file
+
+    Returns:
+        pd.DataFrame: DataFrame containing the JSON data.
+            Returns empty DataFrame if file cannot be loaded.
+
+    Example:
+        ```python
+        df = load_json("data.json")
+        ```
+
+    Note:
+        - Uses UTF-8 encoding
+        - Expects JSON format compatible with pandas (array of objects or nested structure)
+    """
     try:
         df = pd.read_json(filepath, encoding="utf-8")
         return df
@@ -44,7 +91,25 @@ def load_json(filepath: str) -> pd.DataFrame:
 
 
 def load_csv(filepath: str) -> pd.DataFrame:
-    """Loads CSV file into a DataFrame."""
+    """Load CSV file into a DataFrame.
+
+    Args:
+        filepath (str): Path to the CSV file
+
+    Returns:
+        pd.DataFrame: DataFrame containing the CSV data.
+            Returns empty DataFrame if file cannot be loaded.
+
+    Example:
+        ```python
+        df = load_csv("data.csv")
+        ```
+
+    Note:
+        - Uses UTF-8 encoding
+        - Assumes standard CSV format with comma separator
+        - First row is treated as column headers
+    """
     try:
         df = pd.read_csv(filepath, encoding="utf-8")
         return df
@@ -54,7 +119,28 @@ def load_csv(filepath: str) -> pd.DataFrame:
 
 
 def save_rdata(data: Dict[str, pd.DataFrame], filepath: str):
-    """Saves dict of DataFrames to RData file."""
+    """Save DataFrame(s) to RData file.
+
+    Args:
+        data (Dict[str, pd.DataFrame]): Dictionary with DataFrame name as key
+            and DataFrame as value. Currently supports single DataFrame only.
+        filepath (str): Path where RData file will be saved
+
+    Returns:
+        None: Prints success or error message
+
+    Example:
+        ```python
+        df = pd.DataFrame({'a': [1, 2, 3], 'b': [4, 5, 6]})
+        save_rdata({"mydata": df}, "output.rda")
+        # ✅ Exported to output.rda
+        ```
+
+    Note:
+        - Currently supports single DataFrame only
+        - Multiple DataFrames support is not yet implemented
+        - Compatible with R's load() function
+    """
     try:
         if len(data) == 1:
             df_name, df = next(iter(data.items()))
@@ -67,7 +153,31 @@ def save_rdata(data: Dict[str, pd.DataFrame], filepath: str):
 
 
 def save_json(data: Any, filepath: str):
-    """Saves dict to JSON, handling Numpy types automatically."""
+    """Save data to JSON file, handling NumPy types automatically.
+
+    Converts NumPy integers, floats, and arrays to standard Python types
+    before saving to ensure JSON compatibility.
+
+    Args:
+        data (Any): Data to save (dict, list, DataFrame, Series, etc.)
+        filepath (str): Path where JSON file will be saved
+
+    Returns:
+        None: Prints success message
+
+    Example:
+        ```python
+        data = {"values": np.array([1, 2, 3]), "mean": np.float64(2.5)}
+        save_json(data, "output.json")
+        # ✅ Exported to output.json
+        ```
+
+    Note:
+        - Automatically converts NumPy int64/float64 to Python int/float
+        - Converts NumPy arrays to lists
+        - Uses UTF-8 encoding
+        - Pretty-prints with 2-space indentation
+    """
 
     class NumpyEncoder(json.JSONEncoder):
         def default(self, o):
@@ -85,6 +195,26 @@ def save_json(data: Any, filepath: str):
 
 
 def save_csv(data: pd.DataFrame, filepath: str):
-    """Saves DataFrame to CSV."""
+    """Save DataFrame to CSV file.
+
+    Args:
+        data (pd.DataFrame): DataFrame to save
+        filepath (str): Path where CSV file will be saved
+
+    Returns:
+        None: Prints success message
+
+    Example:
+        ```python
+        df = pd.DataFrame({'a': [1, 2, 3], 'b': [4, 5, 6]})
+        save_csv(df, "output.csv")
+        # ✅ Exported to output.csv
+        ```
+
+    Note:
+        - Does not save index column
+        - Uses UTF-8 encoding
+        - Uses comma as separator
+    """
     data.to_csv(filepath, index=False, encoding="utf-8")
     print(f"✅ Exported to {filepath}")

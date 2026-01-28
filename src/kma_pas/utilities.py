@@ -266,20 +266,75 @@ def factor(
 
 
 def sort(data: pd.Series, ascending: bool = True) -> pd.Series:
-    """Sort the Series."""
+    """Sort a Series in ascending or descending order (like R's sort()).
+
+    Args:
+        data (pd.Series): Input data series
+        ascending (bool, optional): Sort order. Default: True
+            - True: Sort from smallest to largest
+            - False: Sort from largest to smallest
+
+    Returns:
+        pd.Series: Sorted series with reset index (0-indexed)
+
+    Example:
+        ```python
+        data = pd.Series([5, 2, 8, 1, 9])
+        sort(data)
+        # 0    1
+        # 1    2
+        # 2    5
+        # 3    8
+        # 4    9
+        ```
+
+        ```python
+        sort(data, ascending=False)
+        # 0    9
+        # 1    8
+        # 2    5
+        # 3    2
+        # 4    1
+        ```
+
+    Note:
+        - NA/NaN values are removed before sorting
+        - Index is reset to 0, 1, 2, ...
+    """
     clean_data = clean_series(data)
     return clean_data.sort_values(ascending=ascending).reset_index(drop=True)
 
 
 def poly_data(labels: pd.Series, values: pd.Series) -> pd.DataFrame:
-    """Generate frequency polygon data.
+    """Generate frequency polygon data for plotting.
+
+    Creates a DataFrame suitable for plotting frequency polygons by filling
+    in missing integer bins with None values.
 
     Args:
-        labels: Series of x values (bin centers)
-        values: Series of y values (frequencies)
+        labels (pd.Series): Series of x values (bin centers or labels)
+        values (pd.Series): Series of y values (frequencies)
 
     Returns:
-        pd.DataFrame: DataFrame with 'x' and 'y' columns for frequency polygon.
+        pd.DataFrame: DataFrame with 'labels' and 'values' columns,
+            including all integer bins between min and max
+
+    Example:
+        ```python
+        labels = pd.Series([1, 3, 5])
+        values = pd.Series([10, 20, 15])
+        poly_data(labels, values)
+        #    labels  values
+        # 0       1    10.0
+        # 1       2     NaN
+        # 2       3    20.0
+        # 3       4     NaN
+        # 4       5    15.0
+        ```
+
+    Note:
+        Useful for creating continuous frequency polygon lines that
+        properly show gaps in the data.
     """
     x_min, x_max = min(labels), max(labels)
 
