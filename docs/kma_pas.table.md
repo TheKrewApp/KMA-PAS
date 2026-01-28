@@ -23,7 +23,36 @@
 def unique(data: pd.Series, dropna: bool = True) -> pd.Series
 ```
 
-Return unique elements from the Series.
+Return unique elements from a Series (like R's unique()).
+
+<h4>Arguments:</h4>
+
+- `data` _pd.Series_ - Input data series
+- `dropna` _bool, optional_ - If True, remove NA/NaN values. Default: True
+  
+
+<h4>Returns:</h4>
+
+- `pd.Series` - Series containing only unique values with reset index
+  
+
+<h4>Example:</h4>
+
+```python
+data = pd.Series(['A', 'B', 'A', 'C', 'B', 'A', None])
+unique(data)
+# 0    A
+# 1    B
+# 2    C
+```
+  
+```python
+unique(data, dropna=False)
+# 0    A
+# 1    B
+# 2    C
+# 3    None
+```
 
 
 ---
@@ -182,17 +211,80 @@ addmargins(prop_tab)  # Margins will sum to 1.0
 def cbind(data: List[Tuple[str, pd.Series]]) -> pd.DataFrame
 ```
 
-Combine Series as columns (like R's cbind()).
+Combine Series as columns into a DataFrame (like R's cbind()).
+
+<h4>Arguments:</h4>
+
+- `data` _List[Tuple[str, pd.Series]]_ - List of (column_name, Series) tuples
+  
+
+<h4>Returns:</h4>
+
+- `pd.DataFrame` - DataFrame with Series combined as columns
+  
+
+<h4>Example:</h4>
+
+```python
+col1 = pd.Series([1, 2, 3], name='a')
+col2 = pd.Series([4, 5, 6], name='b')
+cbind([('x', col1), ('y', col2)])
+#    x  y
+# 0  1  4
+# 1  2  5
+# 2  3  6
+```
+  
+
+<h4>Notes:</h4>
+
+  This mimics R's cbind() function for column-binding.
+  Series lengths must be compatible.
 
 
 ---
 ### droplevels
 
 ```python
-def droplevels(data: pd.Series, categories: List[str]) -> pd.Series
+def droplevels(data: pd.Series, categories: List[str] = []) -> pd.Series
 ```
 
-Drop selected levels from a categorical Series. If not selected drop unused levels from all.
+Drop unused or specified levels from a categorical Series (like R's droplevels()).
+
+<h4>Arguments:</h4>
+
+- `data` _pd.Series_ - Input categorical series
+- `categories` _List[str], optional_ - Specific categories to remove.
+  If empty list (default), removes all unused categories. Default: []
+  
+
+<h4>Returns:</h4>
+
+- `pd.Series` - Categorical series with specified levels removed
+  
+
+<h4>Example:</h4>
+
+```python
+# Create categorical with unused levels
+data = pd.Categorical(['A', 'B', 'A'], categories=['A', 'B', 'C', 'D'])
+data = pd.Series(data)
+
+# Drop all unused levels
+droplevels(data)
+# Categories: ['A', 'B']  (C and D removed)
+```
+  
+```python
+# Drop specific levels
+droplevels(data, categories=['C'])
+# Categories: ['A', 'B', 'D']  (only C removed)
+```
+  
+
+<h4>Notes:</h4>
+
+  If data is not categorical, it will be converted to categorical first.
 
 
 ---

@@ -122,7 +122,47 @@ factor(data, levels=['A', 'B', 'C', 'D'])  # D not in data but in levels
 def sort(data: pd.Series, ascending: bool = True) -> pd.Series
 ```
 
-Sort the Series.
+Sort a Series in ascending or descending order (like R's sort()).
+
+<h4>Arguments:</h4>
+
+- `data` _pd.Series_ - Input data series
+- `ascending` _bool, optional_ - Sort order. Default: True
+  - True: Sort from smallest to largest
+  - False: Sort from largest to smallest
+  
+
+<h4>Returns:</h4>
+
+- `pd.Series` - Sorted series with reset index (0-indexed)
+  
+
+<h4>Example:</h4>
+
+```python
+data = pd.Series([5, 2, 8, 1, 9])
+sort(data)
+# 0    1
+# 1    2
+# 2    5
+# 3    8
+# 4    9
+```
+  
+```python
+sort(data, ascending=False)
+# 0    9
+# 1    8
+# 2    5
+# 3    2
+# 4    1
+```
+  
+
+<h4>Notes:</h4>
+
+  - NA/NaN values are removed before sorting
+  - Index is reset to 0, 1, 2, ...
 
 
 ---
@@ -132,17 +172,42 @@ Sort the Series.
 def poly_data(labels: pd.Series, values: pd.Series) -> pd.DataFrame
 ```
 
-Generate frequency polygon data.
+Generate frequency polygon data for plotting.
+
+Creates a DataFrame suitable for plotting frequency polygons by filling
+in missing integer bins with None values.
 
 <h4>Arguments:</h4>
 
-- `labels` - Series of x values (bin centers)
-- `values` - Series of y values (frequencies)
+- `labels` _pd.Series_ - Series of x values (bin centers or labels)
+- `values` _pd.Series_ - Series of y values (frequencies)
   
 
 <h4>Returns:</h4>
 
-- `pd.DataFrame` - DataFrame with 'x' and 'y' columns for frequency polygon.
+- `pd.DataFrame` - DataFrame with 'labels' and 'values' columns,
+  including all integer bins between min and max
+  
+
+<h4>Example:</h4>
+
+```python
+labels = pd.Series([1, 3, 5])
+values = pd.Series([10, 20, 15])
+poly_data(labels, values)
+#    labels  values
+# 0       1    10.0
+# 1       2     NaN
+# 2       3    20.0
+# 3       4     NaN
+# 4       5    15.0
+```
+  
+
+<h4>Notes:</h4>
+
+  Useful for creating continuous frequency polygon lines that
+  properly show gaps in the data.
 
 
 ---

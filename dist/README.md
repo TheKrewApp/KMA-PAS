@@ -5,13 +5,19 @@ This directory contains all distribution formats for the kma-pas library.
 ## Available Formats
 
 ### 1. Standalone Package (Recommended for end users)
-**File:** `kma-pas-standalone.zip` (97KB)
+**File:** `kma-pas-standalone.zip` (132KB)
 
 **Contains:**
-- Complete library source code
-- Full API documentation (11 markdown files)
+- Complete library source code with enhanced docstrings
+- Full API documentation (11 markdown files) - **UPDATED**
 - Requirements.txt
 - Installation guide
+
+**What's New:**
+- ✨ Enhanced docstrings with complete parameter descriptions
+- ✨ Practical usage examples in every function
+- ✨ Updated API documentation reflecting all improvements
+- ✨ Better IDE autocomplete support
 
 **Best for:**
 - Users without Poetry
@@ -59,7 +65,7 @@ pip install kma_pas-0.2.0.tar.gz
 
 | Format | Size | Includes Docs | Requires pip | Best Use Case |
 |--------|------|---------------|--------------|---------------|
-| Standalone ZIP | 97KB | ✓ Yes | Only for deps | Course distribution |
+| Standalone ZIP | 132KB | ✓ Yes (Updated) | Only for deps | Course distribution |
 | Wheel (.whl) | 94KB | ✗ No | ✓ Yes | Standard install |
 | Source (.tar.gz) | 86KB | ✗ No | ✓ Yes | Building/PyPI |
 

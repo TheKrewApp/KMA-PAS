@@ -231,7 +231,9 @@ def plot_hist(ax: Axes,
               breaks: int | str = "Sturges",
               break_type: str = "pretty",
               show_values: bool = False,
-              density: bool = False)
+              density: bool = False,
+              percentiles: List[float] | None = None,
+              show_mean: bool = False)
 ```
 
 Create a histogram showing the distribution of continuous data.
@@ -261,6 +263,10 @@ Create a histogram showing the distribution of continuous data.
 - `density` _bool, optional_ - If True, plots probability density instead of frequency.
   This makes the histogram compatible with density curves from dnorm().
   Area under histogram = 1. Default: False
+- `percentiles` _List[float], optional_ - List of percentiles to mark on the plot (e.g., [2.5, 97.5] for 95% CI).
+  Draws red dashed vertical lines at the specified percentiles. Default: None
+- `show_mean` _bool, optional_ - If True, draws a navy solid vertical line at the mean.
+  Useful for bootstrap distributions. Default: False
   
 
 <h4>Returns:</h4>
@@ -283,6 +289,12 @@ x = seq(min(data), max(data), by=0.1)
 y = dnorm(x, mean(data), sd(data))
 plot_line(ax, y, x=x, color='red')
 ```
+  
+    ```py
+    # Bootstrap distribution with confidence intervals
+    plot_hist(ax, bootstrap_means, percentiles=[2.5, 97.5], show_mean=True,
+              title='Bootstrap Distribution', color='honeydew')
+    ```
 
 
 ---

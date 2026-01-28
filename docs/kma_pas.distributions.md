@@ -9,6 +9,7 @@
   * [pnorm](#pnorm)
   * [qnorm](#qnorm)
   * [rnorm](#rnorm)
+  * [qt](#qt)
   * [dunif](#dunif)
   * [punif](#punif)
   * [runif](#runif)
@@ -290,6 +291,52 @@ rnorm(100, mean=5, sd=2)
 <h4>Notes:</h4>
 
   Use np.random.seed() to set seed for reproducibility.
+
+
+---
+### qt
+
+```python
+def qt(p: Union[float, np.ndarray, pd.Series],
+       df: float,
+       lower_tail: bool = True) -> Union[float, np.ndarray]
+```
+
+Calculate t-distribution quantiles (like R's qt()).
+
+Returns the value x such that P(X <= x) = p for a Student's t-distribution.
+
+<h4>Arguments:</h4>
+
+- `p` _float | np.ndarray | pd.Series_ - Probability value(s) between 0 and 1
+- `df` _float_ - Degrees of freedom
+- `lower_tail` _bool, optional_ - If True, p is P(X <= x), else P(X > x). Default: True
+  
+
+<h4>Returns:</h4>
+
+  float | np.ndarray: Quantile value(s)
+  
+
+<h4>Example:</h4>
+
+    ```py
+    # 97.5th percentile with 10 degrees of freedom
+    qt(0.975, df=10)
+    # 2.228138852
+    ```
+  
+    ```py
+    # For 95% confidence interval with 20 df
+    qt([0.025, 0.975], df=20)
+    # array([-2.08596, 2.08596])
+    ```
+  
+    ```py
+    # Critical value for one-sided test
+    qt(0.95, df=30)
+    # 1.697260887
+    ```
 
 
 ---
