@@ -1,0 +1,68 @@
+═══════════════════════════════════════════════════════════════
+  KMA-PAS STANDALONE PACKAGE - READY FOR DISTRIBUTION
+═══════════════════════════════════════════════════════════════
+
+📦 PACKAGE FILE
+  kma-pas-standalone.zip (97KB)
+
+📁 CONTENTS
+  ✓ kma_pas/              - Full library source code
+  ✓ docs/                 - Complete API documentation (11 files)
+  ✓ requirements.txt      - Dependencies list
+  ✓ setup.py             - Optional pip install script
+  ✓ INSTALL_STANDALONE.md - Installation guide
+  ✓ README.md            - Project documentation
+
+📚 INCLUDED DOCUMENTATION
+  • docs/index.md                    - Main documentation index
+  • docs/kma_pas.descriptive.md      - Descriptive statistics
+  • docs/kma_pas.distributions.md    - Probability distributions  
+  • docs/kma_pas.frequency.md        - Frequency tables
+  • docs/kma_pas.graphs.md           - Plotting functions
+  • docs/kma_pas.io.md               - Data I/O operations
+  • docs/kma_pas.math.md             - Mathematical functions
+  • docs/kma_pas.table.md            - Table manipulation
+  • docs/kma_pas.testing.md          - Statistical tests
+  • docs/kma_pas.utilities.md        - Utility functions
+  • docs/testing_docs.md             - Testing documentation
+
+🚀 QUICK START FOR USERS
+
+  1. Extract the zip file:
+     unzip kma-pas-standalone.zip
+     cd kma-pas-standalone
+
+  2. Create virtual environment:
+     python -m venv .venv
+     source .venv/bin/activate
+
+  3. Install dependencies:
+     pip install -r requirements.txt
+
+  4. Use in Python scripts (same directory):
+     import kma_pas as kp
+     print(kp.mean([1, 2, 3, 4, 5]))
+
+  5. Or install properly:
+     pip install -e .
+
+📖 DOCUMENTATION ACCESS
+
+  Users can read the docs by opening any markdown file in docs/:
+  - Use any text editor
+  - Use markdown viewer
+  - Use `cat docs/index.md` to start
+
+💡 NO POETRY OR BUILD TOOLS NEEDED
+
+  This package is completely self-contained. Users only need:
+  ✓ Python 3.13+
+  ✓ pip (for dependencies)
+  ✓ Standard venv
+
+🔗 ADDITIONAL INFO
+
+  See STANDALONE_USAGE.md for detailed usage examples
+  See INSTALL_STANDALONE.md (inside zip) for complete guide
+
+═══════════════════════════════════════════════════════════════
