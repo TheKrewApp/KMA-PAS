@@ -538,7 +538,8 @@ def lm(
         if response_var not in data.columns:
             raise ValueError(f"Response variable '{response_var}' not found in data")
 
-        y_data = data[response_var].values
+        # Convert to numpy, handling nullable dtypes
+        y_data = np.asarray(data[response_var], dtype=float)
         response_name = response_var
 
         # Handle predictors
@@ -549,29 +550,29 @@ def lm(
         for pred in predictor_list:
             if pred not in data.columns:
                 raise ValueError(f"Predictor variable '{pred}' not found in data")
-            X_data.append(data[pred].values)
+            X_data.append(np.asarray(data[pred], dtype=float))
             predictor_names.append(pred)
 
         X_data = np.column_stack(X_data) if len(X_data) > 1 else X_data[0].reshape(-1, 1)
 
     elif x is not None and y is not None:
         # Direct x, y specification
-        # Convert to numpy arrays
+        # Convert to numpy arrays, handling nullable dtypes
         if isinstance(y, pd.Series):
-            y_data = y.values
+            y_data = np.asarray(y, dtype=float)
             response_name = y.name if y.name else "y"
         else:
-            y_data = np.asarray(y)
+            y_data = np.asarray(y, dtype=float)
             response_name = "y"
 
         if isinstance(x, pd.Series):
-            X_data = x.values.reshape(-1, 1)
+            X_data = np.asarray(x, dtype=float).reshape(-1, 1)
             predictor_names = [x.name if x.name else "x"]
         elif isinstance(x, pd.DataFrame):
-            X_data = x.values
+            X_data = np.asarray(x, dtype=float)
             predictor_names = list(x.columns)
         else:
-            X_data = np.asarray(x)
+            X_data = np.asarray(x, dtype=float)
             if X_data.ndim == 1:
                 X_data = X_data.reshape(-1, 1)
                 predictor_names = ["x"]
