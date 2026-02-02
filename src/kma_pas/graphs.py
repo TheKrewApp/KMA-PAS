@@ -24,6 +24,7 @@ functions:
 - plot_pmf: Plot probability mass function for discrete distributions.
 - plot_cdf: Plot cumulative distribution function for discrete distributions.
 - plot_heatmap: Create a heatmap for matrix data (correlation, contingency tables).
+- abline: Add reference lines to plots (horizontal, vertical, slope/intercept, or regression lines).
 """ 
 
 
@@ -1772,3 +1773,180 @@ def _plot_cullen_frey_discrete(ax: Axes) -> None:
     ax.scatter(0, 3, marker='*', s=200, c='black', zorder=5)
     ax.text(0.15, 3, 'normal', fontsize=9, va='center')
 
+
+def abline(
+    ax: Axes,
+    a: float | None = None,
+    b: float | None = None,
+    h: float | None = None,
+    v: float | None = None,
+    model = None,
+    color: str = "red",
+    linestyle: str = "-",
+    linewidth: float = 1.5,
+    alpha: float = 0.8,
+    label: str | None = None,
+    **kwargs
+):
+    """Add straight lines to a plot (like R's abline()).
+
+    This function adds reference lines to an existing plot. You can specify:
+    - A line with intercept and slope (a, b)
+    - A horizontal line at y=h
+    - A vertical line at x=v
+    - A regression line from a LinearModel object
+
+    Args:
+        ax (Axes): Matplotlib axes object to draw the line on
+        a (float, optional): Intercept of the line (used with b)
+        b (float, optional): Slope of the line (used with a)
+        h (float, optional): Y-value for horizontal line
+        v (float, optional): X-value for vertical line
+        model (LinearModel, optional): Linear model object (from lm()).
+            If provided, draws the regression line using model coefficients.
+            For simple regression only (one predictor).
+        color (str, optional): Line color. Default: "red"
+        linestyle (str, optional): Line style ('-', '--', '-.', ':'). Default: "-"
+        linewidth (float, optional): Line width. Default: 1.5
+        alpha (float, optional): Line transparency (0-1). Default: 0.8
+        label (str, optional): Label for legend. Default: None
+        **kwargs: Additional arguments passed to ax.axline() or ax.axhline()/axvline()
+
+    Returns:
+        The line object that was added to the plot
+
+    Examples:
+        ```python
+        from kma_pas.graphs import setup_plots, plot_scatter, abline
+        from kma_pas import lm
+        import pandas as pd
+
+        # Setup
+        _, ax = setup_plots()
+        df = pd.DataFrame({"x": [1, 2, 3, 4, 5], "y": [2, 4, 5, 4, 5]})
+        plot_scatter(ax, df["y"], x=df["x"])
+
+        # Add regression line from model
+        model = lm("y ~ x", data=df)
+        abline(ax, model=model, color="red")
+
+        # Add horizontal reference line
+        abline(ax, h=3, color="blue", linestyle="--")
+
+        # Add line with slope=2, intercept=1
+        abline(ax, a=1, b=2, color="green")
+        ```
+
+    R equivalent:
+        abline(a, b)
+        abline(h=value)
+        abline(v=value)
+        abline(lm_model)
+
+    Note:
+        - Exactly one of (a,b), h, v, or model must be specified
+        - When using model, it must be a simple linear regression (one predictor)
+    """
+    # Count how many line specifications were provided
+    specs_provided = sum([
+        a is not None and b is not None,
+        h is not None,
+        v is not None,
+        model is not None
+    ])
+
+    if specs_provided == 0:
+        raise ValueError("Must specify one of: (a, b), h, v, or model")
+    if specs_provided > 1:
+        raise ValueError("Specify only one of: (a, b), h, v, or model")
+
+    # Handle different line types
+    if h is not None:
+        # Horizontal line
+        line = ax.axhline(
+            y=h,
+            color=color,
+            linestyle=linestyle,
+            linewidth=linewidth,
+            alpha=alpha,
+            label=label,
+            **kwargs
+        )
+    elif v is not None:
+        # Vertical line
+        line = ax.axvline(
+            x=v,
+            color=color,
+            linestyle=linestyle,
+            linewidth=linewidth,
+            alpha=alpha,
+            label=label,
+            **kwargs
+        )
+    elif model is not None:
+        # Regression line from LinearModel
+        try:
+            # Import here to avoid circular dependency
+            from kma_pas.regression import LinearModel
+
+            if not isinstance(model, LinearModel):
+                raise TypeError("model must be a LinearModel object (from lm())")
+
+            # Check if simple regression
+            if model._X.shape[1] != 2:
+                raise ValueError(
+                    "abline with model only works for simple linear regression (one predictor). "
+                    "For multiple regression, use plot() method instead."
+                )
+
+            # Extract intercept and slope
+            intercept = model.coefficients[0]
+            slope = model.coefficients[1]
+
+            # Get current axis limits
+            xlim = ax.get_xlim()
+
+            # Calculate y values at the limits
+            y1 = intercept + slope * xlim[0]
+            y2 = intercept + slope * xlim[1]
+
+            # Draw line using two points
+            line = ax.plot(
+                xlim,
+                [y1, y2],
+                color=color,
+                linestyle=linestyle,
+                linewidth=linewidth,
+                alpha=alpha,
+                label=label,
+                **kwargs
+            )[0]
+
+        except ImportError:
+            raise ImportError("LinearModel not available. Install kma_pas.regression module.")
+
+    else:
+        # Line with intercept (a) and slope (b)
+        if a is None or b is None:
+            raise ValueError("Both a (intercept) and b (slope) must be provided")
+
+        # Get current axis limits
+        xlim = ax.get_xlim()
+
+        # Calculate y values at the limits: y = a + b*x
+        y1 = a + b * xlim[0]
+        y2 = a + b * xlim[1]
+
+        # Draw line using two points
+        line = ax.plot(
+            xlim,
+            [y1, y2],
+            color=color,
+            linestyle=linestyle,
+            linewidth=linewidth,
+            alpha=alpha,
+            label=label,
+            **kwargs
+        )[0]
+
+    return line

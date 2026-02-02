@@ -18,6 +18,7 @@ from .graphs import (
     plot_cdf,
     plot_heatmap,
     plot_cullen_frey,
+    abline,
 )
 from .utilities import (
     hist,
@@ -125,6 +126,9 @@ from .testing import (
     ks_test,
     chi2_test,
     cramers_v,
+)
+from .regression import (
+    lm,
 )
 from .table import (
     unique,
