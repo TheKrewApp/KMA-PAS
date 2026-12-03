@@ -1,4 +1,4 @@
-__version__ = "1.0.0"
+__version__ = "0.3.0"
 # Expose key functions to the top level
 from .io import load_rdata, save_json, save_csv
 from .frequency import freq_abs, freq_rel, freq_cum_abs, freq_cum_rel
