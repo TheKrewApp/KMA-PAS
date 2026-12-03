@@ -2,7 +2,6 @@ import pandas as pd
 import numpy as np
 import matplotlib
 import matplotlib.pyplot as plt
-from pandas._testing import Series
 from kma_pas.graphs import (
     setup_plots,
     plot_bar,
