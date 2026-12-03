@@ -1,0 +1,26 @@
+# science lift manifest for the Windows build (see `just bundle-windows`).
+# pex can't be used on Windows: its first-run install creates symlinks, which
+# normal Windows users aren't allowed to do (WinError 1314).
+[lift]
+name = "kma-pas"
+platforms = ["windows-x86_64"]
+
+[[lift.interpreters]]
+id = "cpython"
+provider = "PythonBuildStandalone"
+release = "20261201"
+version = "3.13"
+lazy = false
+
+# All libraries (installed with `uv pip install --target`) plus the launcher
+[[lift.files]]
+name = "site.tar.gz"
+type = "tar.gz"
+
+[[lift.commands]]
+exe = "#{cpython:python}"
+args = ["-m", "kma_pas_app"]
+
+[lift.commands.env.replace]
+PYTHONPATH = "{site.tar.gz}"
+PYTHONUTF8 = "1"
