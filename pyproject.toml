@@ -1,6 +1,6 @@
 [project]
 name = "kma-pas"
-version = "0.2.0"
+version = "0.3.0"
 description = "KMA-PAS: Exam preparation library for UJEP KMA PAS course"
 authors = [
     {name = "Martin Kopecký",email = "contact@thekrew.app"},
