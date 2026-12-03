@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-from kma_pas.regression import lm, LinearModel, _parse_formula
+from kma_pas.regression import lm, _parse_formula
 
 
 # ============================================================================

@@ -3,7 +3,6 @@
 import pytest
 import numpy as np
 import pandas as pd
-import matplotlib.pyplot as plt
 
 from kma_pas.graphs import abline, setup_plots, plot_scatter
 from kma_pas.regression import lm

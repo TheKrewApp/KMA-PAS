@@ -1,0 +1,8 @@
+[tools]
+python = "3.13"
+poetry = "latest"
+just = "latest"
+
+[env]
+# Make poetry create/use the in-project .venv with mise's Python
+POETRY_VIRTUALENVS_PREFER_ACTIVE_PYTHON = "true"

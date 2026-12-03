@@ -1,5 +1,4 @@
 import pandas as pd
-import numpy as np
 from typing import List
 
 from kma_pas.table import cbind, prop_table, table

@@ -1,7 +1,6 @@
 from typing import Tuple, Literal
 import pandas as pd
 import numpy as np
-from scipy import stats
 
 from kma_pas.internal import clean_series
 
@@ -1099,7 +1098,6 @@ def descdist(
         descdist(z, discrete=True, boot=100)
         ```
     """
-    from scipy.stats import beta as beta_dist
     
     # Clean data
     clean_data = clean_series(data)
@@ -1133,8 +1131,8 @@ def descdist(
         data_kurt = m4 / (m2 ** 2) if m2 > 0 else 3
     
     # Print results
-    print(f"summary statistics")
-    print(f"------")
+    print("summary statistics")
+    print("------")
     print(f"min:  {data_min:.6g}        max:  {data_max:.6g}")
     print(f"median:  {data_median:.6g}")
     print(f"mean:  {data_mean:.6g}")
@@ -1195,8 +1193,6 @@ def descdist(
             nb_kurts = []
             for size in np.linspace(0.1, 20, 50):
                 for prob in np.linspace(0.1, 0.9, 50):
-                    nb_mean = size * (1 - prob) / prob
-                    nb_var = size * (1 - prob) / (prob ** 2)
                     nb_skew = (2 - prob) / np.sqrt(size * (1 - prob))
                     nb_kurt = 3 + 6 / size + prob ** 2 / (size * (1 - prob))
                     nb_skews.append(nb_skew ** 2)
@@ -1212,7 +1208,6 @@ def descdist(
             beta_kurts = []
             for a in np.linspace(0.1, 10, 40):
                 for b in np.linspace(0.1, 10, 40):
-                    beta_mean = a / (a + b)
                     beta_var = (a * b) / ((a + b) ** 2 * (a + b + 1))
                     
                     if beta_var > 0:

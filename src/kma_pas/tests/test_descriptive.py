@@ -25,8 +25,6 @@ from kma_pas.descriptive import (
     cor,
     trimmed_mean,
     bowley,
-    moors,
-    outliers,
 )
 
 

@@ -10,7 +10,6 @@ import pandas as pd
 import numpy as np
 from scipy import stats
 
-from kma_pas.internal import clean_series
 
 
 class LinearModel:
@@ -333,7 +332,6 @@ class LinearModel:
         except ImportError:
             raise ImportError("kma_pas.graphs module required for plotting")
 
-        import matplotlib.pyplot as plt
 
         if ax is None:
             from kma_pas.graphs import setup_plots

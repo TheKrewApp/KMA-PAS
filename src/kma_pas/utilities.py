@@ -423,7 +423,6 @@ def density(
 
     # Create evaluation points
     data_min, data_max = clean_data.min(), clean_data.max()
-    data_range = data_max - data_min
 
     # Use custom range if provided, otherwise extend by 3*bandwidth
     x_min = data_min - 3 * bw_value

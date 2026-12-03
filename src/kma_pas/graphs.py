@@ -1,4 +1,4 @@
-from typing import List, Literal, Protocol, Tuple, Union, Sequence, Any, cast
+from typing import List, Protocol, Tuple, Union, Sequence, Any, cast
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 import pandas as pd
@@ -192,7 +192,7 @@ def setup_plots(
                 else:
                     try:
                         mgr.resize(*mgr.window.maxsize())
-                    except:
+                    except Exception:
                         pass
             except Exception:
                 pass
@@ -320,7 +320,7 @@ def plot_bar(
     )
 
     # Filter out None/NA from both simultaneously
-    clean_pairs = [(l, v) for l, v in zip(labels_list, values_list) if pd.notna(v)]
+    clean_pairs = [(lbl, v) for lbl, v in zip(labels_list, values_list) if pd.notna(v)]
 
     if not clean_pairs:
         ax.text(0.5, 0.5, "No data", ha="center", va="center", transform=ax.transAxes)
@@ -918,7 +918,7 @@ def plot_box(
             "medians": edgecolor,
             "caps": edgecolor,
         }
-        bp = df.plot(
+        df.plot(
             kind="box", ax=ax, whis=range, patch_artist=True, return_type="dict"
         )
 
@@ -1283,8 +1283,6 @@ def plot_qq(
         # Calculate standard error for each quantile
         # Using the approximation for normal Q-Q plot bands
         # Based on the quantile positions
-        sorted_data = np.sort(clean_data)
-        
         # Calculate positions (probabilities) for each point
         # Using Blom's approximation: (i - 3/8) / (n + 1/4)
         positions = (np.arange(1, n + 1) - 0.375) / (n + 0.25)

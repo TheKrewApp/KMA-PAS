@@ -3,7 +3,6 @@
 import pytest
 import numpy as np
 import pandas as pd
-from scipy import stats
 
 from kma_pas.testing import (
     shapiro_test,
